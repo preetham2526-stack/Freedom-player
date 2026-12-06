@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freedom Player - Actual Sketch Mockup</title>
+<style>
+  * { box-sizing: border-box; }
+  body { 
+    margin: 0; background: #222; display: flex; justify-content: center; align-items: center; 
+    height: 100vh; font-family: sans-serif; color: white; 
+  }
+  
+  .phone-screen {
+    position: relative; width: 948px; height: 500px; background: #000; 
+    border: 2px solid #444; display: flex; flex-direction: row; overflow: hidden;
+  }
+  
+  .main-flex { display: flex; flex-grow: 1; height: 100%; position: relative; }
+  
+  .player-container {
+    flex-grow: 1; height: 100%; position: relative; overflow: hidden;
+    background-image: url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=1280&h=720&auto=format&fit=crop');
+    background-size: contain; background-repeat: no-repeat; background-position: center; background-color: #000;
+  }
+  .player-container.crop-fill { background-size: cover; }
+  
+  /* --- SYSTEM BARS --- */
+  .status-bar {
+    position: absolute; top: 0; left: 0; right: 0; height: 24px;
+    background: rgba(0,0,0,0.8); display: flex; justify-content: space-between; align-items: center;
+    padding: 0 12px; font-size: 12px; font-weight: bold; z-index: 100;
+  }
+  .status-right { display: flex; gap: 8px; align-items: center; }
+  
+  .nav-bar {
+    width: 48px; height: 100%; background: #000; display: flex; flex-direction: column;
+    justify-content: space-around; align-items: center; padding: 60px 0; border-left: 1px solid #222;
+    transition: width 0.3s ease-in-out, opacity 0.3s ease-in-out; overflow: hidden;
+  }
+  .ui-hidden .nav-bar { width: 0px !important; opacity: 0 !important; border-left: 0px solid transparent !important; }
+  .nav-btn { font-size: 20px; font-weight: bold; cursor: pointer; color: #888; }
+  .nav-btn:hover { color: white; }
+  
+  /* --- APP UI OVERLAYS --- */
+  .top-bar { 
+    display: flex; justify-content: space-between; align-items: center; 
+    padding: 16px 24px; padding-top: 40px; 
+    background: rgba(0, 0, 0, 0.65); border-bottom: 2px solid #444; box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+  }
+  .top-left { display: flex; align-items: center; gap: 16px; }
+  .title { font-size: 18px; letter-spacing: 1px; }
+  .top-right { display: flex; align-items: center; gap: 24px; }
+  
+  .icon-btn { cursor: pointer; }
+  .icon-btn:hover { color: #aaa; }
+  
+  /* Three Dot Menu */
+  .three-dot-menu {
+    position: absolute; top: 76px; right: 24px; width: 240px;
+    background: rgba(20, 20, 20, 0.95); border: 1px solid #444; border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.8); display: flex; flex-direction: column; overflow: hidden;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 200;
+  }
+  .three-dot-menu.open { opacity: 1; pointer-events: auto; }
+  .hw-menu {
+    position: absolute; top: 76px; right: 100px; width: 180px;
+    background: rgba(20, 20, 20, 0.95); border: 1px solid #444; border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.8); display: flex; flex-direction: column; overflow: hidden;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 200;
+  }
+  .hw-menu.open { opacity: 1; pointer-events: auto; }
+  .menu-item {
+    padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer; font-size: 14px; border-bottom: 1px solid #333;
+  }
+  .menu-item:hover { background: rgba(255,255,255,0.1); }
+  .menu-item:last-child { border-bottom: none; }
+  .menu-back { background: #111; font-weight: bold; color: #aaa; }
+  
+  /* Chapters Sidebar */
+  .chapters-sidebar {
+    width: 0px; height: 100%; background: #0a0a0a; border-left: 1px solid #333;
+    transition: width 0.3s ease-in-out; overflow-y: auto; overflow-x: hidden;
+    display: flex; flex-direction: column; z-index: 50;
+  }
+  .sidebar-open .chapters-sidebar { width: 300px; }
+  .chapter-header { padding: 16px; font-weight: bold; font-size: 16px; border-bottom: 1px solid #333; width: 300px; display: flex; justify-content: space-between; align-items: center; }
+  .chapter-card { display: flex; gap: 12px; padding: 12px; border-bottom: 1px solid #222; cursor: pointer; width: 300px; }
+  .chapter-card:hover { background: #1a1a1a; }
+  .chapter-thumb { min-width: 100px; height: 56px; background: #333; border-radius: 4px; position: relative; background-image: url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=320&h=180&auto=format&fit=crop'); background-size: cover; }
+  .chapter-time { position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.8); font-size: 10px; padding: 2px 4px; border-radius: 2px; font-weight: bold; }
+  .chapter-title { font-size: 14px; font-weight: bold; padding-top: 4px;}
+  
+  /* Floating Bubbles */
+  .floating-bubbles { position: absolute; top: 110px; left: 24px; display: flex; gap: 12px; align-items: center; z-index: 40; }
+  .bubble {
+    width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid white; 
+    display: flex; justify-content: center; align-items: center; font-size: 12px; font-weight: bold;
+    background: rgba(0,0,0,0.6); cursor: pointer; transition: all 0.2s ease;
+  }
+  .bubble:hover { background: rgba(255,255,255,0.2); }
+  .bubble.active { background: white; color: black; }
+  .bubble.active svg path, .bubble.active svg rect, .bubble.active svg polygon { fill: black; stroke: black; }
+  .bubble svg { transition: all 0.2s ease; }
+  
+  /* Vertical Sliders */
+  .slider-container {
+    position: absolute; top: 160px; width: 24px; height: 180px; 
+    border: 1.5px solid white; display: flex; align-items: flex-end; padding: 2px;
+    background: rgba(0,0,0,0.4); opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 40;
+  }
+  .slider-left { left: 24px; }
+  .slider-right { right: 24px; }
+  .slider-left .slider-fill { width: 100%; background: #2196F3; }
+  .slider-right .slider-fill { width: 100%; background: #FFEB3B; }
+  
+  /* Center Indicators */
+  .center-indicators { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
+  .center-indicator { 
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    opacity: 0; transition: opacity 0.2s; display: flex; align-items: center; gap: 12px; 
+    font-size: 32px; font-weight: bold; text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+  }
+  
+  /* Bottom Section */
+  .bottom-section {
+    position: absolute; bottom: 0; left: 0; right: 0; padding: 16px 24px; 
+    background: rgba(0, 0, 0, 0.65); border-top: 2px solid #444; box-shadow: 0 -4px 10px rgba(0,0,0,0.6);
+    display: flex; flex-direction: column; gap: 12px; z-index: 40;
+  }
+  .chapter-text { font-size: 16px; display: flex; align-items: center; gap: 8px; cursor: pointer; display: inline-flex; width: fit-content; }
+  .chapter-text:hover { color: #aaa; }
+  .progress-row { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+  .progress-bar-container { flex-grow: 1; height: 3px; display: flex; gap: 4px; align-items: center; position: relative; }
+  .segment { height: 100%; background: rgba(255,255,255,0.3); border-radius: 2px; position: relative; }
+  .segment.filled { background: white; }
+  .thumb { position: absolute; right: -5px; top: -4.5px; width: 12px; height: 12px; background: white; border-radius: 50%; border: 2px solid #444; }
+  .bookmark-pin { position: absolute; left: 60%; top: -3px; width: 3px; height: 9px; background: #FFEB3B; border-radius: 1px; z-index: 10; box-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+  .bottom-controls { display: flex; justify-content: space-between; align-items: center; padding: 0 16px; margin-top: 8px; }
+  
+  /* Bookmark creation dialog */
+  .bookmark-dialog {
+    background: rgba(20, 20, 20, 0.97); border: 1px solid #444; border-radius: 10px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.8); z-index: 300; width: 100%;
+  }
+  .bookmark-dialog-time { font-size: 13px; color: #4FC3F7; font-weight: bold; }
+  .bookmark-dialog-thumb {
+    width: 100%; height: 60px; background: #222; border-radius: 4px;
+    background-size: cover; background-position: center;
+  }
+  .bookmark-name-input {
+    width: 100%; padding: 8px 10px; font-size: 13px; border-radius: 6px;
+    border: 1px solid #555; background: #1a1a1a; color: #eee; outline: none;
+  }
+  .bookmark-name-input:focus { border-color: #4FC3F7; }
+  .bookmark-name-input::placeholder { color: #666; }
+  .bookmark-dialog-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .bookmark-btn {
+    padding: 6px 16px; border-radius: 6px; border: none; font-size: 13px;
+    font-weight: bold; cursor: pointer; transition: background 0.15s;
+  }
+  .bookmark-btn-cancel { background: #333; color: #aaa; }
+  .bookmark-btn-cancel:hover { background: #444; }
+  .bookmark-btn-save { background: #4FC3F7; color: #000; }
+  .bookmark-btn-save:hover { background: #81D4FA; }
+  
+  svg { fill: currentColor; }
+  .ui-element { transition: opacity 0.3s ease-in-out; }
+  .ui-hidden .ui-element { opacity: 0 !important; pointer-events: none; }
+  .ui-hidden #cardStrip.visible { opacity: 1 !important; pointer-events: auto !important; }
+  .phone-screen.cards-visible .bottom-section { opacity: 1 !important; pointer-events: auto !important; }
+
+  /* Edit Mode */
+  body.edit-mode .player-container::after {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5); z-index: 35; pointer-events: none;
+  }
+  .remove-badge {
+    position: absolute; width: 20px; height: 20px;
+    background: #e53935; color: white; border-radius: 50%; font-size: 12px; font-weight: bold;
+    display: flex; justify-content: center; align-items: center; cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.8); border: 2px solid #222;
+    z-index: 500;
+  }
+  .removed { display: none !important; }
+  .sortable-ghost { opacity: 0.4; }
+
+
+  /* Edit Mode */
+  body.edit-mode .player-container::after {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5); z-index: 35; pointer-events: none;
+  }
+  .remove-badge {
+    position: absolute; width: 22px; height: 22px;
+    background: #e53935; color: white; border-radius: 50%; font-size: 12px; font-weight: bold;
+    display: flex; justify-content: center; align-items: center; cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.8); border: 2px solid #222;
+    z-index: 500;
+  }
+  .removed { display: none !important; }
+  .sortable-ghost { opacity: 0.4; }
+
+
+  .bubble, .icon-btn { user-select: none; -webkit-user-drag: none; }
+  .remove-badge { user-select: none; }
+
+
+  .drop-zone {
+    transition: all 0.2s ease;
+  }
+  
+  #chapterCards { display: none; }
+  #cardStrip { display: none; }
+  body.edit-mode .drop-zone:empty {
+    border: 2px dashed rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+  }
+
+
+  #aboveProgressDropZone { transition: all 0.2s ease; }
+  #aboveProgressDropZone:not(:empty) { min-height: 48px; margin-bottom: 8px; }
+  body.edit-mode #aboveProgressDropZone:empty { min-height: 48px; margin-bottom: 8px; }
+
+
+  body.edit-mode #centerDropZone {
+    min-width: 300px;
+    min-height: 120px;
+  }
+  body.edit-mode #centerDropZone:empty {
+    border: 2px dashed rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+
+  /* Smooth transitions for OSD position */
+  .center-indicators {
+    transition: top 0.3s ease-in-out;
+  }
+  
+  /* When buttons are dropped in the center, dynamically push the OSDs upwards so they don't overlap */
+  #centerDropZone:not(:empty) ~ .center-indicators {
+    top: 25% !important;
+  }
+
+  /* ========== PORTRAIT MODE ========== */
+  .phone-screen.force-portrait {
+    width: 380px !important; height: 760px !important;
+    flex-direction: column !important;
+    border-radius: 24px !important;
+    border: 2px solid #444 !important;
+  }
+  body.force-portrait-active { background: #222 !important; }
+
+  /* --- Main layout: column, full height --- */
+  .phone-screen.force-portrait .main-flex {
+    flex-direction: column !important; width: 100% !important; height: 100% !important;
+  }
+
+  /* --- Video area: top ~58%, holds bg + all overlays --- */
+  .phone-screen.force-portrait .player-container {
+    width: 100% !important; height: 58% !important; flex: none !important;
+    display: block !important; overflow: hidden !important;
+    background-size: contain !important; background-position: center !important;
+  }
+
+  /* --- Nav bar hidden --- */
+  .phone-screen.force-portrait .nav-bar { display: none !important; }
+
+  /* --- Top bar: compact, back + title + 3-dots only --- */
+  .phone-screen.force-portrait .top-bar {
+    padding: 6px 10px !important; padding-top: 28px !important;
+    border-bottom: 1px solid #333 !important; background: rgba(0,0,0,0.8) !important;
+  }
+  .phone-screen.force-portrait .title {
+    font-size: 13px !important; letter-spacing: 0.3px !important;
+    overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important;
+    max-width: 200px !important;
+  }
+  .phone-screen.force-portrait .top-right { gap: 4px !important; }
+  .phone-screen.force-portrait .top-right svg,
+  .phone-screen.force-portrait .top-right #hwBtn { width: 20px !important; height: 20px !important; font-size: 13px !important; }
+  .phone-screen.force-portrait .top-right #castBtn,
+  .phone-screen.force-portrait .top-right #ccBtn,
+  .phone-screen.force-portrait .top-right #hwBtn { display: none !important; }
+  .phone-screen.force-portrait .top-right #headerChapterIcon { display: flex !important; cursor: pointer !important; opacity: 0.7 !important; transition: opacity 0.2s !important; }
+  .phone-screen.force-portrait .top-right #headerChapterIcon.active { opacity: 1 !important; color: #4FC3F7 !important; }
+
+  /* --- Floating bubbles: top-left of video --- */
+  .phone-screen.force-portrait .floating-bubbles { top: 55px !important; left: 8px !important; gap: 6px !important; }
+  .phone-screen.force-portrait .bubble { width: 30px !important; height: 30px !important; min-width: 30px !important; min-height: 30px !important; }
+  .phone-screen.force-portrait .bubble svg { width: 14px !important; height: 14px !important; }
+
+  /* --- Sliders: percentage-based, centered in video gesture zone --- */
+  .phone-screen.force-portrait .slider-container {
+    top: 25% !important; height: 45% !important; width: 20px !important;
+  }
+  .phone-screen.force-portrait .slider-left { left: 6px !important; }
+  .phone-screen.force-portrait .slider-right { right: 6px !important; }
+
+  /* --- Menus: adapt to narrow width --- */
+  .phone-screen.force-portrait .three-dot-menu { top: 50px !important; right: 10px !important; width: 210px !important; }
+  .phone-screen.force-portrait .hw-menu { top: 50px !important; right: 50px !important; width: 160px !important; }
+  .phone-screen.force-portrait .castMenu { top: 50px !important; right: 10px !important; width: 200px !important; }
+
+  /* --- Center indicators: cover video area --- */
+  .phone-screen.force-portrait .center-indicators {
+    position: absolute !important; top: 0 !important; left: 0 !important;
+    width: 100% !important; height: 100% !important; pointer-events: none !important;
+  }
+  .phone-screen.force-portrait .center-indicator { font-size: 18px !important; }
+  .phone-screen.force-portrait #speed-overlay { top: 10% !important; }
+
+  /* --- Bottom section: below video, fills remaining space --- */
+  .phone-screen.force-portrait .bottom-section {
+    position: relative !important; bottom: auto !important; left: auto !important; right: auto !important;
+    padding: 8px 14px !important; flex-shrink: 1 !important; flex-grow: 1 !important;
+    overflow-y: visible !important; overflow-x: hidden !important;
+    background: rgba(0, 0, 0, 0.95) !important; border-top: 1px solid #333 !important;
+    box-shadow: none !important; z-index: 40 !important;
+    display: flex !important; flex-direction: column !important; gap: 6px !important;
+  }
+  .phone-screen.force-portrait .chapter-text {
+    display: none !important;
+  }
+  .phone-screen.force-portrait .progress-row {
+    font-size: 11px !important; gap: 8px !important; align-items: center !important;
+  }
+  .phone-screen.force-portrait .progress-bar-container {
+    height: 4px !important;
+  }
+  /* --- Bottom controls: spread evenly, compact --- */
+  .phone-screen.force-portrait .bottom-controls {
+    padding: 6px 12px !important; gap: 0 !important;
+    display: flex !important; justify-content: space-around !important; align-items: center !important;
+  }
+  .phone-screen.force-portrait .bottom-controls svg {
+    width: 22px !important; height: 22px !important;
+  }
+  .phone-screen.force-portrait .bottom-controls #ctrlLock { width: 20px !important; height: 20px !important; }
+  .phone-screen.force-portrait .bottom-controls #ctrlPlay { width: 28px !important; height: 28px !important; }
+  .phone-screen.force-portrait .bottom-controls #aspectRatioBtn { display: none !important; }
+
+  /* --- Card strip: vertical scroll (chapters & bookmarks), hidden by default --- */
+  .phone-screen.force-portrait #cardStrip { display: none !important; }
+  .phone-screen.force-portrait #cardStrip.visible {
+    display: flex !important; flex-direction: column !important;
+    flex-shrink: 0 !important; gap: 6px !important;
+    overflow-y: auto !important; overflow-x: hidden !important;
+    scrollbar-width: none !important; padding: 0 4px !important;
+  }
+  .phone-screen.force-portrait #cardStrip.visible::-webkit-scrollbar { display: none !important; }
+  .phone-screen.force-portrait .card-tabs {
+    display: flex !important; gap: 0 !important; border-bottom: 1px solid #333 !important;
+    flex-shrink: 0 !important;
+  }
+  .phone-screen.force-portrait .card-tab {
+    padding: 6px 16px !important; font-size: 12px !important; font-weight: bold !important;
+    color: #666 !important; cursor: pointer !important; position: relative !important;
+    transition: color 0.2s !important; user-select: none !important;
+  }
+  .phone-screen.force-portrait .card-tab.active { color: #4FC3F7 !important; }
+  .phone-screen.force-portrait .card-tab.active::after {
+    content: '' !important; position: absolute !important; bottom: -1px !important;
+    left: 0 !important; right: 0 !important; height: 2px !important; background: #4FC3F7 !important;
+  }
+  .phone-screen.force-portrait .card-container {
+    display: flex !important; flex-direction: column !important; gap: 8px !important;
+    overflow-y: auto !important; overflow-x: hidden !important; padding: 4px 0 !important;
+  }
+  .phone-screen.force-portrait .port-card {
+    width: 100% !important; min-height: 72px !important; height: auto !important;
+    background: #1a1a1a !important; border-radius: 6px !important;
+    overflow: hidden !important; cursor: pointer !important; flex-shrink: 0 !important;
+    border: 1px solid #333 !important; transition: border-color 0.2s !important;
+    display: flex !important; flex-direction: row !important;
+  }
+  .phone-screen.force-portrait .port-card:hover { border-color: #666 !important; }
+  .phone-screen.force-portrait .port-card.active { border-color: #4FC3F7 !important; }
+  .phone-screen.force-portrait .port-card-thumb {
+    width: 120px !important; min-width: 120px !important; height: 72px !important;
+    background: #333 !important; background-size: cover !important; background-position: center !important;
+    position: relative !important;
+  }
+  .phone-screen.force-portrait .port-card-time {
+    position: absolute !important; bottom: 3px !important; right: 3px !important;
+    background: rgba(0,0,0,0.8) !important; font-size: 9px !important; padding: 1px 4px !important;
+    border-radius: 2px !important; font-weight: bold !important;
+  }
+  .phone-screen.force-portrait .port-card-title {
+    font-size: 13px !important; padding: 8px 10px !important;
+    white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+    color: #ccc !important; line-height: 1.3 !important; display: flex !important; align-items: center !important;
+  }
+  .phone-screen.force-portrait .port-card.active .port-card-title { color: #4FC3F7 !important; }
+  /* --- Card strip header: "In this video" + close --- */
+  .phone-screen.force-portrait .card-strip-header {
+    display: none !important;
+  }
+  .phone-screen.force-portrait #cardStrip.visible .card-strip-header {
+    display: flex !important; justify-content: space-between !important; align-items: center !important;
+    padding: 8px 4px 4px 4px !important; flex-shrink: 0 !important;
+  }
+  .phone-screen.force-portrait .card-strip-header-title {
+    font-size: 16px !important; font-weight: bold !important; color: #eee !important;
+  }
+  .phone-screen.force-portrait .card-strip-header-close {
+    cursor: pointer !important; opacity: 0.6 !important; transition: opacity 0.2s !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    width: 28px !important; height: 28px !important;
+  }
+  .phone-screen.force-portrait .card-strip-header-close:hover { opacity: 1 !important; }
+  /* --- No-extras: controls sit at bottom, no card strip padding --- */
+  .phone-screen.force-portrait .bottom-section.no-extras .bottom-controls {
+    padding-bottom: 12px !important;
+  }
+
+  /* --- Scrub bar: reposition to video area bottom --- */
+  .phone-screen.force-portrait #scrub-bar-bottom {
+    top: 58% !important; bottom: auto !important;
+  }
+
+  /* --- Sidebar: hidden, replaced by cards --- */
+  .phone-screen.force-portrait .chapters-sidebar { display: none !important; }
+
+  /* ========== LANDSCAPE MODE (restore defaults) ========== */
+  .phone-screen.force-landscape {
+    width: 948px !important; height: 500px !important;
+    flex-direction: row !important; border: 2px solid #444 !important; border-radius: 12px !important;
+    position: relative !important; top: auto !important; left: auto !important; z-index: auto !important;
+  }
+  .phone-screen.force-landscape .main-flex {
+    flex-direction: row !important; flex-grow: 1 !important; height: 100% !important; width: auto !important;
+  }
+  .phone-screen.force-landscape .player-container {
+    flex-grow: 1 !important; height: 100% !important; width: auto !important;
+    display: block !important; background-size: contain !important; background-position: center !important;
+  }
+  .phone-screen.force-landscape .nav-bar { display: flex !important; }
+  .phone-screen.force-landscape .top-bar {
+    padding: 16px 24px !important; padding-top: 40px !important;
+    border-bottom: 2px solid #444 !important;
+  }
+  .phone-screen.force-landscape .title { font-size: 18px !important; letter-spacing: 1px !important; }
+  .phone-screen.force-landscape .top-right { gap: 24px !important; }
+  .phone-screen.force-landscape .bottom-section {
+    position: absolute !important; bottom: 0 !important; left: 0 !important; right: 0 !important;
+    padding: 16px 24px !important; flex-shrink: unset !important; flex-grow: unset !important;
+    background: rgba(0, 0, 0, 0.65) !important; border-top: 2px solid #444 !important;
+  }
+  .phone-screen.force-landscape .bottom-controls { padding: 0 16px !important; }
+  .phone-screen.force-landscape .bottom-controls svg { width: 32px !important; height: 32px !important; }
+  .phone-screen.force-landscape .bottom-controls #ctrlLock { width: 28px !important; height: 28px !important; }
+  .phone-screen.force-landscape .bottom-controls #ctrlPlay { width: 36px !important; height: 36px !important; }
+  .phone-screen.force-landscape .floating-bubbles { top: 110px !important; left: 24px !important; gap: 12px !important; }
+  .phone-screen.force-landscape .bubble { width: 36px !important; height: 36px !important; }
+  .phone-screen.force-landscape .slider-container { top: 160px !important; height: 180px !important; }
+  .phone-screen.force-landscape .slider-left { left: 24px !important; }
+  .phone-screen.force-landscape .slider-right { right: 24px !important; }
+  .phone-screen.force-landscape .center-indicators {
+    position: absolute !important; top: 0 !important; left: 0 !important;
+    width: 100% !important; height: 100% !important;
+  }
+  .phone-screen.force-landscape .center-indicator { font-size: 32px !important; }
+</style>
+  <script src="lib/Sortable.min.js"></script>
+</head>
+<body>
+
+
+
+
+<div class="phone-screen" id="phoneScreen">
+  <div class="main-flex" id="mainFlex">
+    
+    <div class="player-container" id="playerContainer">
+            <div id="unlockOverlay" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 1000; display: none; justify-content: center; align-items: center; pointer-events: auto;">
+        <div id="unlockBtn" style="background: rgba(0,0,0,0.6); border-radius: 50%; padding: 24px; cursor: pointer; border: 2px solid white; opacity: 0.5; transition: opacity 0.2s;">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="white"><path d="M12 17c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6-9h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6h2c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm0 12H6V10h12v10z"/></svg>
+        </div>
+      </div>
+      <div class="status-bar ui-element">
+        <div>10:00 AM</div><div style="font-weight: normal; opacity: 0.8;">Status bar visible</div>
+        <div class="status-right">
+          <svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 21L15.6 16.2C14.6 15.4 13.4 15 12 15C10.6 15 9.4 15.4 8.4 16.2L12 21ZM12 3C7.95 3 4.21 4.34 1.2 6.6L3 9C5.5 7.12 8.62 6 12 6C15.38 6 18.5 7.12 21 9L22.8 6.6C19.79 4.34 16.05 3 12 3ZM12 9C9.3 9 6.81 9.89 4.8 11.4L6.6 13.8C8.1 12.67 10 12 12 12C14 12 15.9 12.67 17.4 13.8L19.2 11.4C17.19 9.89 14.7 9 12 9Z"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24"><path d="M17 4h-3V2h-4v2H7c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2z"/></svg>
+        </div>
+      </div>
+  
+      <div class="top-bar ui-element">
+        <div class="top-left">
+          <svg id="btnBack" class="icon-btn" width="24" height="24" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+          <div class="title">Gemini_User_tutorial_1080p_v2</div>
+        </div>
+        <div class="top-right">
+          <svg id="castBtn" class="icon-btn" width="24" height="24" viewBox="0 0 24 24"><path d="M1 18v3h3c0-1.66-1.34-3-3-3zm0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4v2c4.97 0 9 4.03 9 9h2c0-6.08-4.93-11-11-11zm20-7H3c-1.1 0-2 .9-2 2v3h2V5h18v14h-7v2h7c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+          <svg id="ccBtn" class="icon-btn" style="opacity: 0.5; transition: opacity 0.2s;" width="24" height="24" viewBox="0 0 24 24"><path d="M19 4H5c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 7H9.5v-.5h-2v3h2V13H11v1c0 .55-.45 1-1 1H7c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1h3c.55 0 1 .45 1 1v1zm7 0h-1.5v-.5h-2v3h2V13H18v1c0 .55-.45 1-1 1h-3c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1h3c.55 0 1 .45 1 1v1z"/></svg>
+          <div id="hwBtn" style="font-weight: bold; font-size: 16px; cursor: pointer;">HW</div>
+          <svg id="headerChapterIcon" class="icon-btn" width="24" height="24" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+          <svg id="threeDotsBtn" class="icon-btn" width="24" height="24" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        </div>
+      </div>
+      
+      <!-- Cast Menu Dialog -->
+      <div class="hw-menu ui-element" id="castMenu" style="right: 140px; width: 220px;">
+        <div class="menu-item" style="font-weight: bold; color: #888; font-size: 12px; pointer-events: none;">Cast to device</div>
+        <div class="menu-item cast-option">Living Room TV</div>
+        <div class="menu-item cast-option">Bedroom Chromecast</div>
+        <div class="menu-item cast-option">Shield TV Pro</div>
+      </div>
+      
+      <!-- HW Menu Dialog -->
+      <div class="hw-menu ui-element" id="hwMenu">
+        <div class="menu-item hw-option">HW</div>
+        <div class="menu-item hw-option">HW+</div>
+        <div class="menu-item hw-option">SW</div>
+        <div class="menu-item hw-option">GPU Acceleration</div>
+      </div>
+      
+      <!-- Nested Menu Dialog -->
+      <div class="three-dot-menu ui-element" id="threeDotMenu">
+        <div id="menuRoot">
+          <div class="menu-item" onclick="openSubmenu('Play')">Play <span>&#9656;</span></div>
+          <div class="menu-item" onclick="openSubmenu('Display')">Display <span>&#9656;</span></div>
+          <div class="menu-item" onclick="openSubmenu('Audio')">Audio <span>&#9656;</span></div>
+          <div class="menu-item" onclick="openSubmenu('Subtitle')">Subtitle <span>&#9656;</span></div>
+          <div class="menu-item" onclick="openSubmenu('Tools')">Tools <span>&#9656;</span></div>
+        </div>
+        <div id="menuSub" style="display: none;">
+          <div class="menu-item menu-back" onclick="closeSubmenu()"><span>&#9666;</span> Back</div>
+          <div id="submenuContent"></div>
+        </div>
+      </div>
+  
+      <div class="floating-bubbles ui-element">
+        <div id="bubbleRotate" class="bubble"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M16.48 2.52c3.27 1.55 5.61 4.72 5.97 8.48h1.5C23.44 4.84 18.29 0 12 0l-.66.03 3.81 3.81 1.33-1.32zm-6.25-.77c-.59-.59-1.54-.59-2.12 0L1.75 8.11c-.59.59-.59 1.54 0 2.12l12.02 12.02c.59.59 1.54.59 2.12 0l6.36-6.36c.59-.59.59-1.54 0-2.12L10.23 1.75zm4.6 19.44L2.81 9.17l6.36-6.36 12.02 12.02-6.36 6.36zm-7.31.29C4.25 19.94 1.91 16.76 1.55 13H.05C.56 19.16 5.71 24 12 24l.66-.03-3.81-3.81-1.33 1.32z"/></svg></div>
+        <div id="bubbleGroup" style="display: flex; gap: 12px; align-items: center; transition: all 0.3s ease-in-out; overflow: hidden; max-width: 0px; opacity: 0; padding-left: 0px;">
+          <div id="loopBtn" class="bubble" data-state="off"><svg width="18" height="18" viewBox="0 0 24 24"><path id="loopPath" d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></div>
+          <div id="bubbleSpeed" class="bubble">1x</div>
+          <div id="bubbleMute" class="bubble"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg></div>
+          <div id="bubbleBackground" class="bubble"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"></path></svg></div>
+          <div id="bubblePiP" class="bubble"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><rect x="12" y="12" width="7" height="7" rx="1" ry="1"></rect></svg></div>
+        </div>
+        <div id="collapseBtn" style="display: flex; align-items: center; margin-left: 6px; cursor: pointer; transition: transform 0.3s ease; transform: rotate(180deg);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="16 18 8 12 16 6"></polygon></svg>
+        </div>
+      </div>
+  
+      <div id="vol-slider-container" class="slider-container slider-left ui-element"><div id="vol-slider-fill" class="slider-fill" style="height: 30%;"></div></div>
+      <div id="br-slider-container" class="slider-container slider-right ui-element"><div id="br-slider-fill" class="slider-fill" style="height: 70%;"></div></div>
+  
+      <div id="centerDropZone" class="drop-zone ui-element" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; gap: 32px; align-items: center; justify-content: center; min-width: 140px; min-height: 80px; z-index: 50;"></div>
+      
+  <div id="speed-overlay" style="position: absolute; top: 15%; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: bold; pointer-events: none; opacity: 0; transition: opacity 0.2s; z-index: 200; display: flex; align-items: center; justify-content: center;">
+    <span id="speed-overlay-text" style="letter-spacing: 0.5px;">▶▶ 2x Speed</span>
+  </div>
+
+      <div class="center-indicators ui-element">
+        <div id="toast-indicator" class="center-indicator" style="text-shadow: 0 2px 8px rgba(0,0,0,0.9); font-size: 20px; font-weight: bold; z-index: 300;">Subtitles On</div>
+        <div id="vol-indicator" class="center-indicator"><svg width="40" height="40" viewBox="0 0 24 24" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg><span id="vol-val">30</span></div>
+        <div id="br-indicator" class="center-indicator"><svg width="40" height="40" viewBox="0 0 24 24" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41.39.39 1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41.39.39 1.03.39 1.41 0l1.06-1.06z"/></svg><span id="br-val">70</span></div>
+        <div id="seek-indicator" class="center-indicator" style="flex-direction: column; gap: 4px; text-shadow: 0 2px 8px rgba(0,0,0,0.9); font-weight: bold;">
+          <div style="font-size: 24px; display: flex; align-items: center; gap: 8px;">
+            <span id="seek-icon-left" style="display: none;">&#171;</span>
+            <span id="seek-time-delta">[+00:15]</span>
+            <span id="seek-icon-right">&#187;</span>
+          </div>
+        </div>
+      </div>
+  
+      <div class="bottom-section ui-element">
+        <div id="chapterText" class="chapter-text">
+          <svg width="16" height="16" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Introduction / chapters
+        </div>
+        <div id="aboveProgressDropZone" class="drop-zone" style="display: flex; gap: 16px; align-items: center; justify-content: center; width: 100%;"></div>
+        <div class="progress-row">
+          <span>00:01</span>
+          <div class="progress-bar-container">
+            <div id="seg1" class="segment filled" style="flex: 2;"></div>
+            <div id="seg2" class="segment filled" style="flex: 3;"><div id="progressThumb" class="thumb"></div></div>
+            <div id="seg3" class="segment" style="flex: 1.5;"></div>
+            <div id="seg4" class="segment" style="flex: 4;"><div id="bookmarkPin" class="bookmark-pin" style="cursor: pointer;"></div></div>
+            <div id="seg5" class="segment" style="flex: 2.5;"></div>
+          </div>
+          <span>09:51</span>
+        </div>
+
+        <!-- Bookmark creation dialog -->
+        <div id="bookmarkDialog" class="bookmark-dialog" style="display:none;">
+          <div class="bookmark-dialog-time" id="bookmarkDialogTime">2:30</div>
+          <div class="bookmark-dialog-thumb" id="bookmarkDialogThumb"></div>
+          <input id="bookmarkNameInput" class="bookmark-name-input" type="text" placeholder="Bookmark name (optional)" maxlength="40" autocomplete="off" />
+          <div class="bookmark-dialog-actions">
+            <button id="bookmarkCancelBtn" class="bookmark-btn bookmark-btn-cancel">Cancel</button>
+            <button id="bookmarkSaveBtn" class="bookmark-btn bookmark-btn-save">Save</button>
+          </div>
+        </div>
+        <div class="bottom-controls">
+          <svg id="ctrlLock" class="icon-btn" width="28" height="28" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg>
+          <svg id="ctrlRewind" class="icon-btn" width="32" height="32" viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>
+          <svg id="ctrlPrev" class="icon-btn" width="32" height="32" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          <svg id="ctrlPlay" class="icon-btn" width="36" height="36" viewBox="0 0 24 24"><path id="ctrlPlayPath" d="M8 5v14l11-7z"/></svg>
+          <svg id="ctrlNext" class="icon-btn" width="32" height="32" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          <svg id="ctrlForward" class="icon-btn" width="32" height="32" viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+          <svg id="aspectRatioBtn" class="icon-btn" width="32" height="32" viewBox="0 0 24 24"><path id="aspectRatioPath" d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+        </div>
+        <div id="cardStrip">
+          <div class="card-strip-header">
+            <span class="card-strip-header-title">In this video</span>
+            <svg class="card-strip-header-close" id="cardStripClose" width="20" height="20" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </div>
+          <div id="cardTabs" class="card-tabs" style="display:none;">
+            <div class="card-tab active" data-tab="chapters">Chapters</div>
+            <div class="card-tab" data-tab="bookmarks">Bookmarks</div>
+          </div>
+          <div id="cardContainer" class="card-container"></div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- CHAPTERS SIDEBAR -->
+    <div class="chapters-sidebar">
+      <div class="chapter-header">
+        <span>Chapters</span>
+        <svg id="closeSidebarBtn" style="cursor: pointer;" width="24" height="24" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </div>
+      <div class="chapter-card">
+        <div class="chapter-thumb"><div class="chapter-time">0:15</div></div>
+        <div class="chapter-title">Intro</div>
+      </div>
+      <div class="chapter-card">
+        <div class="chapter-thumb"><div class="chapter-time">02:30</div></div>
+        <div class="chapter-title">Soft</div>
+      </div>
+      <div class="chapter-card">
+        <div class="chapter-thumb"><div class="chapter-time">06:00</div></div>
+        <div class="chapter-title">Raw</div>
+      </div>
+    </div>
+
+  </div>
+    <div id="scrub-bar-bottom" style="position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: rgba(255,255,255,0.2); opacity: 0; transition: opacity 0.2s; z-index: 200; pointer-events: none;">
+    <div id="scrub-bar-fill" style="height: 100%; background: white; width: 38%; position: relative;">
+      <div style="position: absolute; right: -4px; top: -3px; width: 9px; height: 9px; background: white; border-radius: 50%;"></div>
+    </div>
+  </div>
+  <div class="nav-bar ui-element">
+    <div class="nav-btn">|||</div>
+    <svg class="nav-btn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
+    <svg class="nav-btn" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+  </div>
+</div>
+
+<script>
+  function updateMainProgressBar(pct) {
+    if (!window.currentSegments) {
+      window.currentSegments = [ { id: 'seg1', flex: 2 }, { id: 'seg2', flex: 3 }, { id: 'seg3', flex: 1.5 }, { id: 'seg4', flex: 4 }, { id: 'seg5', flex: 2.5 } ];
+    }
+    let totalFlex = 0;
+    window.currentSegments.forEach(s => totalFlex += s.flex);
+    let currentAccumulatedFlex = 0;
+    
+    for (let seg of window.currentSegments) {
+      const el = document.getElementById(seg.id);
+      if (!el) continue;
+      
+      let segStartPct = (currentAccumulatedFlex / totalFlex) * 100;
+      let segEndPct = ((currentAccumulatedFlex + seg.flex) / totalFlex) * 100;
+      
+      if (pct >= segEndPct) {
+        el.style.background = 'white';
+        el.classList.add('filled');
+      } else if (pct <= segStartPct) {
+        el.style.background = 'rgba(255,255,255,0.3)';
+        el.classList.remove('filled');
+      } else {
+        let filledFraction = (pct - segStartPct) / (segEndPct - segStartPct);
+        let filledPercentInt = Math.round(filledFraction * 100);
+        el.style.background = `linear-gradient(to right, white ${filledPercentInt}%, rgba(255,255,255,0.3) ${filledPercentInt}%)`;
+        el.classList.add('filled');
+      }
+      
+      currentAccumulatedFlex += seg.flex;
+    }
+  }
+
+  // Menu logic
+  const menuData = {
+    'Play': ['Speed', 'Loop'],
+    'Display': ['Screen Orientation', 'Zoom', 'Setting'],
+    'Audio': ['Audio track', 'Equalizer', 'Av Sync'],
+    'Subtitle': ['Open Subtitle', 'Modify Position', 'Sync'],
+    'Tools': ['Share', 'File Info']
+  };
+  const threeDotsBtn = document.getElementById('threeDotsBtn');
+  const threeDotMenu = document.getElementById('threeDotMenu');
+  const menuRoot = document.getElementById('menuRoot');
+  const menuSub = document.getElementById('menuSub');
+  const submenuContent = document.getElementById('submenuContent');
+  
+
+  const toastIndicator = document.getElementById('toast-indicator');
+  let toastTimeout;
+  window.showToast = function(msg) {
+    if(document.getElementById('seek-indicator')) document.getElementById('seek-indicator').style.opacity = '0';
+    if(!toastIndicator) return;
+    toastIndicator.innerText = msg;
+    toastIndicator.style.opacity = '1';
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => { toastIndicator.style.opacity = '0'; }, 2000);
+  };
+
+  const ccBtn = document.getElementById('ccBtn');
+  let ccState = false;
+  if (ccBtn) {
+    ccBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      ccState = !ccState;
+      ccBtn.style.opacity = ccState ? '1' : '0.5';
+      window.showToast(ccState ? 'Subtitles On' : 'Subtitles Off');
+    });
+  }
+
+  const castBtn = document.getElementById('castBtn');
+  const castMenu = document.getElementById('castMenu');
+  
+  if (castBtn) {
+    castBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      castMenu.classList.toggle('open');
+      if (hwMenu) hwMenu.classList.remove('open');
+      if (threeDotMenu) threeDotMenu.classList.remove('open');
+    });
+  }
+  
+  document.querySelectorAll('.cast-option').forEach(opt => {
+    opt.addEventListener('click', function(e) {
+      e.stopPropagation();
+      window.showToast('Casting to ' + this.innerText + '...');
+      castMenu.classList.remove('open');
+      // Light up the cast button blue to show it's active
+      castBtn.style.fill = '#2196F3';
+    });
+  });
+
+  const hwBtn = document.getElementById('hwBtn');
+  const hwMenu = document.getElementById('hwMenu');
+  
+  hwBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    hwMenu.classList.toggle('open');
+    threeDotMenu.classList.remove('open');
+    if (castMenu) castMenu.classList.remove('open');
+  });
+  
+  document.querySelectorAll('.hw-option').forEach(opt => {
+    opt.addEventListener('click', function(e) {
+      e.stopPropagation();
+      let val = this.innerText;
+      hwBtn.innerText = val === 'GPU Acceleration' ? 'GPU' : val;
+      hwMenu.classList.remove('open');
+    });
+  });
+
+  threeDotsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    threeDotMenu.classList.toggle('open');
+    hwMenu.classList.remove('open');
+    if (castMenu) castMenu.classList.remove('open');
+    if(!threeDotMenu.classList.contains('open')) { closeSubmenu(); }
+  });
+  
+  window.openSubmenu = function(category) {
+    menuRoot.style.display = 'none';
+    menuSub.style.display = 'block';
+    submenuContent.innerHTML = menuData[category].map(item => `<div class="menu-item">${item}</div>`).join('');
+  };
+  window.closeSubmenu = function() {
+    menuRoot.style.display = 'block';
+    menuSub.style.display = 'none';
+  };
+  
+  // Sidebar logic
+  const mainFlex = document.getElementById('mainFlex');
+  const chapterIcon = document.getElementById('headerChapterIcon');
+  const chapterText = document.getElementById('chapterText');
+  const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+  
+  const toggleSidebar = (e) => {
+    e.stopPropagation();
+    const isPortrait = phoneScreen.classList.contains('force-portrait');
+    if (isPortrait) {
+      var strip = document.getElementById('cardStrip');
+      if (strip) {
+        var willShow = !strip.classList.contains('visible');
+        if (willShow) {
+          updateCardStrip();
+          strip.classList.add('visible');
+        } else {
+          strip.classList.remove('visible');
+        }
+        chapterIcon.classList.toggle('active', willShow);
+      }
+    } else {
+      mainFlex.classList.toggle('sidebar-open');
+    }
+  };
+  chapterIcon.addEventListener('click', toggleSidebar);
+  chapterText.addEventListener('click', toggleSidebar);
+  closeSidebarBtn.addEventListener('click', toggleSidebar);
+
+  // Bubble logic
+  let bubblesVisible = true;
+  document.getElementById('collapseBtn').addEventListener('click', function(e) {
+    e.stopPropagation();
+    bubblesVisible = !bubblesVisible;
+    const group = document.getElementById('bubbleGroup');
+    if (bubblesVisible) {
+      group.style.maxWidth = '500px'; group.style.opacity = '1'; this.style.transform = 'rotate(0deg)';
+    } else {
+      group.style.maxWidth = '0px'; group.style.opacity = '0'; this.style.transform = 'rotate(180deg)';
+    }
+  });
+
+  const bubbles = document.querySelectorAll('.bubble');
+  bubbles.forEach(bubble => {
+    bubble.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (this.innerText.includes('x')) {
+        const speeds = ['1x', '1.25x', '1.5x', '2x', '0.5x'];
+        let currentIdx = speeds.indexOf(this.innerText.trim());
+        let nextIdx = (currentIdx + 1) % speeds.length;
+        this.innerText = speeds[nextIdx];
+        if (speeds[nextIdx] !== '1x') this.classList.add('active'); else this.classList.remove('active');
+        window.showToast('Playback Speed: ' + speeds[nextIdx]);
+      } else if (this.id === 'loopBtn') {
+        let state = this.getAttribute('data-state');
+        let path = this.querySelector('path');
+        if (state === 'off') {
+          this.setAttribute('data-state', 'playlist'); this.classList.add('active');
+          path.setAttribute('d', 'M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z');
+        } else if (state === 'playlist') {
+          this.setAttribute('data-state', 'single');
+          path.setAttribute('d', 'M13 15h-2v-3.5H9V10h4v5zm-1-11V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z');
+        } else {
+          this.setAttribute('data-state', 'off'); this.classList.remove('active');
+        }
+        window.showToast('Smart Loop: ' + this.getAttribute('data-state'));
+      } else {
+        if (this.id !== 'bubbleRotate') this.classList.toggle('active');
+      }
+    });
+  });
+
+  // Immersive & Drag Logic
+  let hideTimeout;
+  const phoneScreen = document.getElementById('phoneScreen');
+
+  // Global Sortable Init
+  window.globalSortables = [];
+  window.addEventListener('DOMContentLoaded', () => {
+    if (typeof Sortable !== 'undefined') {
+      const containers = [
+        document.querySelector('.bottom-controls'),
+        document.getElementById('bubbleGroup'),
+        document.querySelector('.top-right'),
+        document.getElementById('centerDropZone'),
+        document.getElementById('aboveProgressDropZone')
+      ];
+      containers.forEach(container => {
+        if (container) {
+          window.globalSortables.push(new Sortable(container, {
+            animation: 150,
+            group: 'shared',
+            disabled: true,
+            ghostClass: 'sortable-ghost',
+            forceFallback: true,
+            fallbackOnBody: true,
+            fallbackTolerance: 3,
+            emptyInsertThreshold: 50,
+            onStart: function() {
+              if (typeof badges !== 'undefined') badges.forEach(b => b.style.display = 'none');
+            },
+            onEnd: function() {
+              if (typeof drawBadges === 'function') drawBadges();
+              if (typeof justDragged !== 'undefined') {
+                justDragged = true;
+                setTimeout(() => { justDragged = false; }, 200);
+              }
+            }
+          }));
+        }
+      });
+    }
+  });
+
+
+  // ========== CHAPTERS & BOOKMARKS DATA ==========
+  window.videoChapters = [
+    { title: 'Intro', time: 15, thumb: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=160&h=90&fit=crop' },
+    { title: 'Soft', time: 150, thumb: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=160&h=90&fit=crop' },
+    { title: 'Raw', time: 360, thumb: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=160&h=90&fit=crop' },
+    { title: 'Credits', time: 540, thumb: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=160&h=90&fit=crop' }
+  ];
+  window.videoBookmarks = [
+    { title: 'My Note', time: 85, thumb: 'https://images.unsplash.com/photo-1506157786151-b8491531f063?w=160&h=90&fit=crop' },
+    { title: 'Favorite Part', time: 240, thumb: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=160&h=90&fit=crop' }
+  ];
+  window.activeCardTab = 'chapters';
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return m + ':' + String(s).padStart(2, '0');
+  }
+
+  function renderCardsIntoContainer(type) {
+    const container = document.getElementById('cardContainer');
+    if (!container) return;
+    container.innerHTML = '';
+    const items = type === 'chapters' ? window.videoChapters : window.videoBookmarks;
+    items.forEach(function(item, i) {
+      const card = document.createElement('div');
+      card.className = 'port-card' + (i === 0 ? ' active' : '');
+      card.setAttribute('data-time', item.time);
+      card.innerHTML =
+        '<div class="port-card-thumb" style="background-image:url(\'' + item.thumb + '\');">' +
+          '<div class="port-card-time">' + formatTime(item.time) + '</div>' +
+        '</div>' +
+        '<div class="port-card-title">' + (item.title || 'Bookmark') + '</div>';
+      card.addEventListener('click', function(e) {
+        e.stopPropagation();
+        var pct = (item.time / 591) * 100;
+        window.seekStartPercentage = pct;
+        updateMainProgressBar(pct);
+        var thumb = document.getElementById('progressThumb');
+        var pbContainer = document.querySelector('.progress-bar-container');
+        if (thumb && pbContainer) {
+          if (thumb.parentElement !== pbContainer) pbContainer.appendChild(thumb);
+          thumb.style.right = 'auto';
+          thumb.style.left = 'calc(' + pct + '% - 6px)';
+        }
+        container.querySelectorAll('.port-card').forEach(function(c) { c.classList.remove('active'); });
+        card.classList.add('active');
+        window.showToast((type === 'chapters' ? 'Chapter: ' : 'Bookmark: ') + (item.title || 'Bookmark'));
+      });
+      container.appendChild(card);
+    });
+  }
+
+  function updateCardStrip() {
+    var strip = document.getElementById('cardStrip');
+    var tabs = document.getElementById('cardTabs');
+    var hasChapters = window.videoChapters.length > 0;
+    var hasBookmarks = window.videoBookmarks.length > 0;
+    var bottomSec = document.querySelector('.bottom-section');
+
+    if (!hasChapters && !hasBookmarks) {
+      strip.classList.remove('visible');
+      phoneScreen.classList.remove('cards-visible');
+      if (tabs) tabs.style.display = 'none';
+      var container = document.getElementById('cardContainer');
+      if (container) container.innerHTML = '';
+      if (bottomSec) bottomSec.classList.add('no-extras');
+      return;
+    }
+    if (bottomSec) bottomSec.classList.remove('no-extras');
+
+    if (hasChapters && hasBookmarks) {
+      tabs.style.display = 'flex';
+      renderCardsIntoContainer(window.activeCardTab);
+    } else {
+      tabs.style.display = 'none';
+      window.activeCardTab = hasChapters ? 'chapters' : 'bookmarks';
+      renderCardsIntoContainer(window.activeCardTab);
+    }
+    strip.classList.add('visible');
+    phoneScreen.classList.add('cards-visible');
+  }
+
+  // Tab click handlers
+  document.querySelectorAll('.card-tab').forEach(function(tab) {
+    tab.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var target = this.getAttribute('data-tab');
+      if (target === window.activeCardTab) return;
+      window.activeCardTab = target;
+      document.querySelectorAll('.card-tab').forEach(function(t) { t.classList.remove('active'); });
+      this.classList.add('active');
+      renderCardsIntoContainer(target);
+    });
+  });
+
+  // Close button for card strip header
+  var cardStripClose = document.getElementById('cardStripClose');
+  if (cardStripClose) {
+    cardStripClose.addEventListener('click', function(e) {
+      e.stopPropagation();
+      window.videoChapters = [];
+      window.videoBookmarks = [];
+      updateCardStrip();
+      var headerIcon = document.getElementById('headerChapterIcon');
+      if (headerIcon) headerIcon.classList.remove('active');
+      window.showToast('Chapters & Bookmarks hidden');
+    });
+  }
+
+  // Swipe between tabs
+  (function() {
+    var container = document.getElementById('cardContainer');
+    if (!container) return;
+    var startX = 0, swiping = false;
+    container.addEventListener('touchstart', function(e) {
+      startX = e.touches[0].clientX; swiping = true;
+    }, { passive: true });
+    container.addEventListener('touchend', function(e) {
+      if (!swiping) return; swiping = false;
+      var dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 50) {
+        var hasBoth = window.videoChapters.length > 0 && window.videoBookmarks.length > 0;
+        if (hasBoth) {
+          var newTab = dx < 0 ? 'bookmarks' : 'chapters';
+          if (newTab !== window.activeCardTab) {
+            window.activeCardTab = newTab;
+            document.querySelectorAll('.card-tab').forEach(function(t) {
+              t.classList.toggle('active', t.getAttribute('data-tab') === newTab);
+            });
+            renderCardsIntoContainer(newTab);
+          }
+        }
+      }
+    });
+  })();
+
+  window.updateCardStrip = updateCardStrip;
+
+  // Toggle chapters mode (cycles: both -> chapters -> bookmarks -> neither -> both)
+  window.MOCK_VIDEO_HAS_CHAPTERS = true;
+  window.MOCK_VIDEO_HAS_BOOKMARKS = true;
+  window.toggleChaptersMode = function() {
+    var hasC = window.videoChapters.length > 0;
+    var hasB = window.videoBookmarks.length > 0;
+    var titleEl = document.querySelector('.title');
+    var defaultChapters = [
+      { title: 'Intro', time: 15, thumb: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=160&h=90&fit=crop' },
+      { title: 'Soft', time: 150, thumb: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=160&h=90&fit=crop' },
+      { title: 'Raw', time: 360, thumb: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=160&h=90&fit=crop' },
+      { title: 'Credits', time: 540, thumb: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=160&h=90&fit=crop' }
+    ];
+    var defaultBookmarks = [
+      { title: 'My Note', time: 85, thumb: 'https://images.unsplash.com/photo-1506157786151-b8491531f063?w=160&h=90&fit=crop' },
+      { title: 'Favorite Part', time: 240, thumb: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=160&h=90&fit=crop' }
+    ];
+
+    if (hasC && hasB) {
+      // Both -> chapters only
+      window.videoBookmarks = [];
+      if(titleEl) titleEl.innerText = 'Gemini_User_tutorial_1080p';
+      window.showToast('Chapters Only');
+    } else if (hasC && !hasB) {
+      // Chapters -> bookmarks only
+      window.videoChapters = [];
+      window.videoBookmarks = defaultBookmarks;
+      if(titleEl) titleEl.innerText = 'Gemini_User_tutorial_1080p';
+      window.showToast('Bookmarks Only');
+    } else if (!hasC && hasB) {
+      // Bookmarks -> neither
+      window.videoBookmarks = [];
+      if(titleEl) titleEl.innerText = 'Music_Video_No_Chapters_1080p';
+      window.showToast('No Chapters or Bookmarks');
+    } else {
+      // Neither -> both
+      window.videoChapters = defaultChapters;
+      window.videoBookmarks = defaultBookmarks;
+      window.activeCardTab = 'chapters';
+      document.querySelectorAll('.card-tab').forEach(function(t) {
+        t.classList.toggle('active', t.getAttribute('data-tab') === 'chapters');
+      });
+      if(titleEl) titleEl.innerText = 'Gemini_User_tutorial_1080p';
+      window.showToast('Chapters & Bookmarks');
+    }
+
+    updateCardStrip();
+
+    var pbContainer = document.querySelector('.progress-bar-container');
+    var thumb = document.getElementById('progressThumb');
+    var pin = document.getElementById('bookmarkPin');
+
+    var hasCh = window.videoChapters.length > 0;
+    if (hasCh) {
+      window.currentSegments = [
+        { id: 'seg1', flex: 2 }, { id: 'seg2', flex: 3 }, { id: 'seg3', flex: 1.5 }, { id: 'seg4', flex: 4 }, { id: 'seg5', flex: 2.5 }
+      ];
+    } else {
+      window.currentSegments = [ { id: 'seg1', flex: 1 } ];
+    }
+    pbContainer.innerHTML = '';
+    pbContainer.style.gap = hasCh ? '4px' : '0px';
+    window.currentSegments.forEach(function(seg) {
+      var div = document.createElement('div');
+      div.id = seg.id;
+      div.className = 'segment';
+      div.style.flex = seg.flex;
+      pbContainer.appendChild(div);
+    });
+    if (thumb) pbContainer.appendChild(thumb);
+    if (pin) { var target = document.getElementById('seg4'); if (target) target.appendChild(pin); }
+
+    if (typeof window.seekStartPercentage === 'undefined') window.seekStartPercentage = 38;
+    updateMainProgressBar(window.seekStartPercentage);
+  };
+
+  // Click title to toggle mock videos
+  const titleClick = document.querySelector('.title');
+  if (titleClick) {
+    titleClick.style.cursor = 'pointer';
+    titleClick.addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.toggleChaptersMode();
+    });
+  }
+
+  const playerContainer = document.getElementById('playerContainer');
+
+  function showUI() { if(window.isUiLocked) return; phoneScreen.classList.remove('ui-hidden'); resetTimeout(); }
+  function hideUI() { if(!isDragging && !threeDotMenu.classList.contains('open')) { phoneScreen.classList.add('ui-hidden'); threeDotMenu.classList.remove('open'); } }
+  function resetTimeout() { clearTimeout(hideTimeout); hideTimeout = setTimeout(hideUI, 4000); }
+
+  let isDragging = false, potentialDrag = false, hasMovedThreshold = false, dragType = null;
+  let startY = 0, dragStartX = 0, dragStartY = 0, startVal = 0, currentVol = 30, currentBr = 70;
+  
+  let hideSliderTimeout;
+  
+  function handlePlayerPointerDown(e) {
+    
+    if (window.isUiLocked) return;
+    if (e.target.closest('.ui-element') && !e.target.classList.contains('center-indicators')) return;
+    
+    potentialDrag = true; 
+    hasMovedThreshold = false; 
+    
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    dragStartX = clientX; 
+    dragStartY = clientY;
+    
+    const rect = playerContainer.getBoundingClientRect();
+    const rightThreshold = rect.left + rect.width / 2;
+    
+    if (clientX > rightThreshold) {
+      speedTimer = setTimeout(() => {
+        if (isDragging) return;
+        isSpeeding = true;
+        const overlay = document.getElementById('speed-overlay');
+        if(overlay) {
+          overlay.style.opacity = '1';
+          document.getElementById('speed-overlay-text').innerText = `▶▶ ${window.MOCK_CUSTOM_SPEED} Speed`;
+        }
+      }, 500); 
+    }
+  }
+
+  playerContainer.addEventListener('mousedown', handlePlayerPointerDown);
+  playerContainer.addEventListener('touchstart', handlePlayerPointerDown, {passive: true});
+
+  window.addEventListener('mousemove', function(e) {
+    if (window.isUiLocked) return;
+    if (!potentialDrag) { return; }
+    
+    const deltaX = e.clientX - dragStartX;
+    const deltaY = dragStartY - e.clientY;
+    
+    if (!isDragging && (Math.abs(deltaX) > 10 || Math.abs(deltaY) > 10)) {
+      hasMovedThreshold = true;
+      const rect = playerContainer.getBoundingClientRect();
+      const x = dragStartX - rect.left, y = dragStartY - rect.top;
+      const topBarHeight = document.querySelector('.top-bar').offsetHeight;
+      const isPortrait = phoneScreen.classList.contains('force-portrait');
+      const bottomBarHeight = isPortrait ? 0 : document.querySelector('.bottom-section').offsetHeight;
+      
+      // Determine dominant swipe direction
+      if (Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
+        // HORIZONTAL SWIPE -> SEEKING
+        isDragging = true; dragType = 'seek';
+        clearTimeout(hideSliderTimeout); 
+        phoneScreen.classList.add('ui-hidden'); // Force hide main UI during scrub
+        document.getElementById('vol-indicator').style.opacity = '0';
+        document.getElementById('br-indicator').style.opacity = '0';
+        document.getElementById('seek-indicator').style.opacity = '1';
+        document.getElementById('scrub-bar-bottom').style.opacity = '1';
+      } else {
+        // VERTICAL SWIPE -> VOLUME / BRIGHTNESS
+        if (y > topBarHeight && y < (rect.height - bottomBarHeight)) {
+          if (x < rect.width * 0.25) {
+            // LEFT side = VOLUME (matches slider-left position)
+            isDragging = true; dragType = 'volume'; startY = dragStartY; startVal = currentVol; clearTimeout(hideSliderTimeout); showUI();
+            document.getElementById('br-slider-container').style.opacity = '0'; document.getElementById('br-indicator').style.opacity = '0';
+            document.getElementById('seek-indicator').style.opacity = '0';
+            document.getElementById('vol-slider-container').style.opacity = '1'; document.getElementById('vol-indicator').style.opacity = '1';
+          } else if (x > rect.width * 0.75) {
+            // RIGHT side = BRIGHTNESS (matches slider-right position)
+            isDragging = true; dragType = 'brightness'; startY = dragStartY; startVal = currentBr; clearTimeout(hideSliderTimeout); showUI();
+            document.getElementById('vol-slider-container').style.opacity = '0'; document.getElementById('vol-indicator').style.opacity = '0';
+            document.getElementById('seek-indicator').style.opacity = '0';
+            document.getElementById('br-slider-container').style.opacity = '1'; document.getElementById('br-indicator').style.opacity = '1';
+          }
+        }
+      }
+    }
+
+    if (isDragging) {
+      if (dragType === 'seek') {
+        // 1 pixel = roughly 1 second of seek time
+        let secondsDelta = Math.round(deltaX / 2);
+        let sign = secondsDelta >= 0 ? '+' : '-';
+        let absSec = Math.abs(secondsDelta);
+        let mins = Math.floor(absSec / 60);
+        let secs = absSec % 60;
+        let timeStr = sign + (mins > 0 ? mins + ':' : '') + (secs < 10 ? '0' : '') + secs;
+        
+        document.getElementById('seek-time-delta').innerText = '[' + timeStr + ']';
+        document.getElementById('seek-icon-left').style.display = secondsDelta < 0 ? 'inline' : 'none';
+        document.getElementById('seek-icon-right').style.display = secondsDelta >= 0 ? 'inline' : 'none';
+        
+        // Scrub the progress bar thumb
+        let pbRect = document.querySelector('.progress-bar-container').getBoundingClientRect();
+        let addedPercentage = (deltaX / pbRect.width) * 100;
+        if (typeof window.seekStartPercentage === 'undefined') window.seekStartPercentage = 38; // Mockup initial position
+        let currentPct = Math.max(0, Math.min(100, window.seekStartPercentage + addedPercentage));
+        window.tempSeekPercentage = currentPct;
+        
+        const thumb = document.getElementById('progressThumb');
+        if (thumb) {
+           const pbContainer = document.querySelector('.progress-bar-container');
+           if (thumb.parentElement !== pbContainer) {
+              pbContainer.appendChild(thumb);
+              thumb.style.top = '-4.5px';
+           }
+           thumb.style.right = 'auto';
+           thumb.style.left = `calc(${currentPct}% - 6px)`;
+        }
+        
+        // Update the bottom edge scrub bar
+        document.getElementById('scrub-bar-fill').style.width = currentPct + '%';
+        
+        // Dynamically fill the main segmented progress bar
+        updateMainProgressBar(currentPct);
+        
+      } else {
+        let percentageChange = (deltaY / 200) * 100;
+        if (dragType === 'brightness') {
+          currentBr = Math.min(100, Math.max(0, startVal + percentageChange));
+          document.getElementById('br-slider-fill').style.height = `${currentBr}%`; document.getElementById('br-val').innerText = Math.round(currentBr);
+        } else if (dragType === 'volume') {
+          currentVol = Math.min(100, Math.max(0, startVal + percentageChange));
+          document.getElementById('vol-slider-fill').style.height = `${currentVol}%`; document.getElementById('vol-val').innerText = Math.round(currentVol);
+        }
+      }
+    }
+  });
+
+    function handlePointerUp() {
+    clearTimeout(speedTimer);
+    if (isSpeeding) {
+      isSpeeding = false;
+      const overlay = document.getElementById('speed-overlay');
+      if (overlay) overlay.style.opacity = '0';
+      window.justSpedUp = true;
+      setTimeout(() => window.justSpedUp = false, 100);
+    }
+  }
+  
+  window.addEventListener('touchend', handlePointerUp);
+  window.addEventListener('touchcancel', handlePointerUp);
+  window.addEventListener('mouseup', function(e) {
+    handlePointerUp();
+    potentialDrag = false;
+    if (isDragging) {
+      isSpeeding = false;
+      const overlay = document.getElementById('speed-overlay');
+      if (overlay) overlay.style.opacity = '0';
+      window.justSpedUp = true;
+      setTimeout(() => window.justSpedUp = false, 100);
+    }
+    potentialDrag = false;
+    if (isDragging) {
+      if (dragType === 'seek' && document.getElementById('seek-indicator')) {
+        document.getElementById('seek-indicator').style.opacity = '0';
+        document.getElementById('scrub-bar-bottom').style.opacity = '0';
+        showUI(); // Pop the main UI back up after committing the seek
+        resetTimeout();
+        if (typeof window.tempSeekPercentage !== 'undefined') {
+          window.seekStartPercentage = window.tempSeekPercentage;
+        }
+      }
+      
+      isDragging = false; dragType = null;
+      
+      hideSliderTimeout = setTimeout(() => {
+        document.getElementById('vol-slider-container').style.opacity = '0'; document.getElementById('vol-indicator').style.opacity = '0';
+        document.getElementById('br-slider-container').style.opacity = '0'; document.getElementById('br-indicator').style.opacity = '0';
+      }, 1500);
+      
+      resetTimeout();
+    }
+  });
+  
+  playerContainer.addEventListener('click', function(e) {
+    if (window.isUiLocked) return;
+    if (hasMovedThreshold) return;
+    if (window.justSpedUp) return; 
+    if (threeDotMenu.contains(e.target) || (hwMenu && hwMenu.contains(e.target)) || (castMenu && castMenu.contains(e.target))) return;
+    
+    // If they clicked on a UI element (like bottom controls), don't hide the UI.
+    if (e.target !== playerContainer && e.target.closest('.ui-element')) {
+      return;
+    }
+    
+    // They clicked the empty video background
+    if (e.target === playerContainer) {
+      if (phoneScreen.classList.contains('ui-hidden')) { 
+        showUI(); 
+      } else {
+        if (!threeDotMenu.classList.contains('open') && !hwMenu.classList.contains('open') && !(castMenu && castMenu.classList.contains('open'))) {
+          hideUI(); 
+          clearTimeout(hideTimeout); 
+        } else {
+          threeDotMenu.classList.remove('open');
+          hwMenu.classList.remove('open');
+          if(castMenu) castMenu.classList.remove('open');
+          closeSubmenu();
+        }
+      }
+    }
+  });
+
+
+  // Bookmark logic
+  const bookmarkPin = document.getElementById('bookmarkPin');
+  if (bookmarkPin) {
+    bookmarkPin.addEventListener('click', function(e) {
+      e.stopPropagation(); // Prevent anything else from handling this click
+      
+      const thumb = document.getElementById('progressThumb');
+      const seg4 = document.getElementById('seg4');
+      const seg3 = document.getElementById('seg3');
+      
+      if (thumb && seg4 && seg3) {
+        const pbContainer = document.querySelector('.progress-bar-container');
+        if (thumb.parentElement !== pbContainer) {
+          pbContainer.appendChild(thumb);
+          thumb.style.top = '-4.5px';
+        }
+        thumb.style.right = 'auto';
+        // The pin is at left: 60% of seg4.
+        // seg4 boundaries are 50% to 80.76% of the total bar.
+        // 60% inside seg4 = 50% + (0.6 * 30.76%) = 68.45% of total bar.
+        let pinGlobalPct = 68.45;
+        thumb.style.left = `calc(${pinGlobalPct}% - 6px)`;
+        
+        updateMainProgressBar(pinGlobalPct);
+        window.seekStartPercentage = pinGlobalPct;
+      }
+      
+      const timeSpans = document.querySelectorAll('.progress-row span');
+      if (timeSpans.length >= 1) {
+        timeSpans[0].innerText = '06:15';
+      }
+    });
+  }
+
+  // ========== BOOKMARK CREATION (long-press on progress thumb) ==========
+  (function() {
+    const thumb = document.getElementById('progressThumb');
+    const dialog = document.getElementById('bookmarkDialog');
+    const nameInput = document.getElementById('bookmarkNameInput');
+    const timeLabel = document.getElementById('bookmarkDialogTime');
+    const dialogThumb = document.getElementById('bookmarkDialogThumb');
+    const saveBtn = document.getElementById('bookmarkSaveBtn');
+    const cancelBtn = document.getElementById('bookmarkCancelBtn');
+    if (!thumb || !dialog) return;
+
+    let pressTimer = null;
+    let didLongPress = false;
+    const LONG_PRESS_MS = 500;
+
+    function pctToTime(pct) {
+      var totalSec = 591;
+      var sec = Math.round(totalSec * pct / 100);
+      var m = Math.floor(sec / 60);
+      var s = sec % 60;
+      return m + ':' + String(s).padStart(2, '0');
+    }
+
+    function showDialog() {
+      var pct = window.seekStartPercentage || 0;
+      timeLabel.textContent = pctToTime(pct);
+      // Generate thumbnail from current video background
+      var container = document.getElementById('playerContainer');
+      if (container) {
+        var bg = getComputedStyle(container).backgroundImage;
+        dialogThumb.style.backgroundImage = bg;
+        dialogThumb.style.backgroundSize = 'cover';
+        dialogThumb.style.backgroundPosition = 'center';
+      }
+      dialog.style.display = 'flex';
+      nameInput.value = '';
+      nameInput.focus();
+      didLongPress = true;
+    }
+
+    function hideDialog() {
+      dialog.style.display = 'none';
+      didLongPress = false;
+    }
+
+    thumb.addEventListener('mousedown', function(e) {
+      e.stopPropagation();
+      pressTimer = setTimeout(function() {
+        showDialog();
+      }, LONG_PRESS_MS);
+    });
+
+    thumb.addEventListener('touchstart', function(e) {
+      pressTimer = setTimeout(function() {
+        showDialog();
+      }, LONG_PRESS_MS);
+    }, { passive: true });
+
+    ['mouseup', 'touchend', 'touchcancel'].forEach(function(evt) {
+      thumb.addEventListener(evt, function() { clearTimeout(pressTimer); });
+    });
+
+    thumb.addEventListener('mousemove', function(e) {
+      if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+    });
+
+    cancelBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      hideDialog();
+    });
+
+    saveBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var pct = window.seekStartPercentage || 0;
+      var name = nameInput.value.trim();
+      var unsplashThumbs = [
+        'https://images.unsplash.com/photo-1506157786151-b8491531f063?w=160&h=90&fit=crop',
+        'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=160&h=90&fit=crop',
+        'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=160&h=90&fit=crop',
+        'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=160&h=90&fit=crop'
+      ];
+      var randomThumb = unsplashThumbs[Math.floor(Math.random() * unsplashThumbs.length)];
+      window.videoBookmarks.push({
+        title: name || 'Bookmark ' + (window.videoBookmarks.length + 1),
+        time: Math.round(591 * pct / 100),
+        thumb: randomThumb
+      });
+      if (typeof updateCardStrip === 'function') updateCardStrip();
+      window.showToast('Bookmark saved at ' + pctToTime(pct));
+      hideDialog();
+    });
+
+    // Close dialog on click outside
+    document.addEventListener('click', function(e) {
+      if (dialog.style.display === 'flex' && !dialog.contains(e.target) && e.target !== thumb) {
+        hideDialog();
+      }
+    });
+  })();
+
+
+  // Aspect Ratio Toggle
+  const aspectRatioBtn = document.getElementById('aspectRatioBtn');
+  const aspectRatioPath = document.getElementById('aspectRatioPath');
+  if (aspectRatioBtn) {
+    aspectRatioBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      playerContainer.classList.toggle('crop-fill');
+      
+      if (playerContainer.classList.contains('crop-fill')) {
+        // Change to "collapse" arrows
+        aspectRatioPath.setAttribute('d', 'M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z');
+      } else {
+        // Change to "expand" arrows
+        aspectRatioPath.setAttribute('d', 'M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z');
+      }
+    });
+  }
+  resetTimeout();
+
+
+  // Lock UI Logic
+  window.isUiLocked = false;
+  const ctrlLock = document.getElementById('ctrlLock');
+  const unlockOverlay = document.getElementById('unlockOverlay');
+  const unlockBtn = document.getElementById('unlockBtn');
+  
+  if (ctrlLock) {
+    ctrlLock.addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.isUiLocked = true;
+      phoneScreen.classList.add('ui-hidden');
+      unlockOverlay.style.display = 'flex';
+      if(typeof threeDotMenu !== 'undefined' && threeDotMenu) threeDotMenu.classList.remove('open');
+      if(typeof hwMenu !== 'undefined' && hwMenu) hwMenu.classList.remove('open');
+    });
+  }
+  if (unlockBtn) {
+    unlockBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.isUiLocked = false;
+      unlockOverlay.style.display = 'none';
+      showUI();
+      window.showToast('Screen Unlocked');
+    });
+  }
+  
+  // Bottom Controls Logic
+  const ctrlPlay = document.getElementById('ctrlPlay');
+  const ctrlPlayPath = document.getElementById('ctrlPlayPath');
+  let isPlaying = true;
+  if (ctrlPlay) {
+    ctrlPlay.addEventListener('click', (e) => {
+      e.stopPropagation();
+      isPlaying = !isPlaying;
+      ctrlPlayPath.setAttribute('d', isPlaying ? 'M8 5v14l11-7z' : 'M6 19h4V5H6v14zm8-14v14h4V5h-4z');
+      window.showToast(isPlaying ? 'Play' : 'Pause');
+    });
+  }
+  
+  const jumpSeek = (amount, showOSD = true) => {
+    if (document.getElementById('toast-indicator')) document.getElementById('toast-indicator').style.opacity = '0';
+    let current = window.seekStartPercentage || 38;
+    current = Math.max(0, Math.min(100, current + amount));
+    window.seekStartPercentage = current;
+    
+    // update visuals
+    updateMainProgressBar(current);
+    const thumb = document.getElementById('progressThumb');
+    const pbContainer = document.querySelector('.progress-bar-container');
+    if(thumb && pbContainer) {
+      if (thumb.parentElement !== pbContainer) pbContainer.appendChild(thumb);
+      thumb.style.right = 'auto';
+      thumb.style.left = `calc(${current}% - 6px)`;
+    }
+    
+    // flash seek indicator
+    const seekInd = document.getElementById('seek-indicator');
+    if (seekInd && showOSD) {
+      seekInd.style.opacity = '1';
+      document.getElementById('seek-time-delta').innerText = amount > 0 ? '[+00:10]' : '[-00:10]';
+      document.getElementById('seek-icon-left').style.display = amount < 0 ? 'inline' : 'none';
+      document.getElementById('seek-icon-right').style.display = amount > 0 ? 'inline' : 'none';
+      setTimeout(() => seekInd.style.opacity = '0', 1000);
+    }
+  };
+  
+  document.getElementById('ctrlRewind')?.addEventListener('click', (e) => { e.stopPropagation(); jumpSeek(-5); });
+  document.getElementById('ctrlForward')?.addEventListener('click', (e) => { e.stopPropagation(); jumpSeek(5); });
+  
+  
+  const jumpChapter = (direction) => {
+    const boundaries = [0, 15.38, 38.46, 50, 80.76, 100];
+    let current = window.seekStartPercentage || 38;
+    let target = current;
+    
+    if (direction === 'next') {
+      for (let b of boundaries) {
+        if (b > current + 1.0) { target = b; break; }
+      }
+      window.showToast('Next Chapter');
+    } else {
+      let found = 0;
+      for (let i = boundaries.length - 1; i >= 0; i--) {
+        if (boundaries[i] < current - 1.0) { found = boundaries[i]; break; }
+      }
+      target = found;
+      window.showToast('Previous Chapter');
+    }
+    
+    // Jump using existing seek math logic by calculating the difference
+    let diff = target - current;
+    jumpSeek(diff, false);
+  };
+
+  document.getElementById('ctrlPrev')?.addEventListener('click', (e) => { e.stopPropagation(); jumpChapter('prev'); });
+  document.getElementById('ctrlNext')?.addEventListener('click', (e) => { e.stopPropagation(); jumpChapter('next'); });
+
+  // Floating Bubbles Logic
+  document.getElementById('bubbleRotate')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    window.location.href = 'portrait.html';
+  });
+  document.getElementById('bubbleBackground')?.addEventListener('click', (e) => { e.stopPropagation(); e.currentTarget.classList.toggle('active'); window.showToast('Background Play Enabled'); });
+  document.getElementById('bubblePiP')?.addEventListener('click', (e) => { e.stopPropagation(); e.currentTarget.classList.toggle('active'); window.showToast('Entering Picture-in-Picture'); });
+  
+  document.getElementById('bubbleMute')?.addEventListener('click', (e) => { 
+    e.stopPropagation(); 
+    e.currentTarget.classList.add('active'); 
+    window.showToast('Volume Muted');
+    if (typeof currentVol !== 'undefined') currentVol = 0;
+    const fill = document.getElementById('vol-slider-fill');
+    if (fill) fill.style.height = `0%`; 
+    const val = document.getElementById('vol-val');
+    if (val) val.innerText = '0';
+  });
+  
+  // Top Left Back
+  
+  
+  document.getElementById('btnBack')?.addEventListener('click', (e) => { 
+    e.stopPropagation(); 
+    // Save current position before leaving
+    savePlaybackPosition();
+    const urlParams = new URLSearchParams(window.location.search);
+    const folder = urlParams.get('folder');
+    if (folder) {
+      window.location.href = 'filemanager.html#' + folder;
+    } else {
+      window.location.href = 'filemanager.html';
+    }
+  });
+
+
+
+
+  // Edit Mode Logic (Long Press)
+  window.isEditMode = false;
+
+  window.MOCK_CUSTOM_SPEED = '2x';
+  let speedTimer;
+  let isSpeeding = false;
+  window.justSpedUp = false;
+
+  let pressTimer;
+  let badges = [];
+  
+  function drawBadges() {
+    badges.forEach(b => b.remove());
+    badges = [];
+    const removables = document.querySelectorAll('.bubble, .icon-btn, .chapter-text, #hwBtn, .title, .progress-row');
+    removables.forEach(el => {
+      if (el.classList.contains('removed') || el.id === 'btnBack' || el.id === 'ctrlLock' || el.style.display === 'none') return; 
+      
+      const rect = el.getBoundingClientRect();
+      const badge = document.createElement('div');
+      badge.className = 'remove-badge';
+      badge.innerText = 'X';
+      badge.style.left = (rect.right - 10) + 'px';
+      badge.style.top = (rect.top - 10) + 'px';
+      
+      badge.addEventListener('click', (e) => {
+        e.stopPropagation();
+        el.remove(); // Physically delete it from DOM so containers become completely empty
+        badge.remove();
+        window.showToast('Component Removed');
+      });
+      
+      document.body.appendChild(badge);
+      badges.push(badge);
+    });
+  }
+
+  function enterEditMode() {
+    if (window.isUiLocked) return;
+    window.isEditMode = true;
+    justEnteredEditMode = true;
+    document.body.classList.add('edit-mode');
+    clearTimeout(hideTimeout);
+    
+    if(document.getElementById('toast-indicator')) document.getElementById('toast-indicator').style.opacity = '0';
+    if(document.getElementById('seek-indicator')) document.getElementById('seek-indicator').style.opacity = '0';
+    
+    drawBadges();
+    
+    if (window.globalSortables) {
+      window.globalSortables.forEach(s => s.option('disabled', false));
+    }
+    
+    window.showToast('Edit Mode: Drag to rearrange or tap X to remove');
+  }
+  
+  function exitEditMode() {
+    window.isEditMode = false;
+    document.body.classList.remove('edit-mode');
+    badges.forEach(b => b.remove());
+    badges = [];
+    if (window.globalSortables) {
+      window.globalSortables.forEach(s => s.option('disabled', true));
+    }
+    resetTimeout();
+    window.showToast('Layout Saved');
+  }
+
+  let editStartX = 0, editStartY = 0;
+  window.addEventListener('mousedown', (e) => {
+    if (window.isEditMode) return;
+    const target = e.target.closest('.bubble, .icon-btn, .chapter-text, #hwBtn, .title, .progress-row');
+    if (target) {
+      editStartX = e.clientX; editStartY = e.clientY;
+      pressTimer = setTimeout(() => {
+        enterEditMode();
+      }, 500); // 500ms hold
+    }
+  });
+  
+  window.addEventListener('mouseup', () => { clearTimeout(pressTimer); });
+  window.isTouch = false;
+  window.addEventListener('touchstart', () => { window.isTouch = true; }, {passive: true});
+  window.addEventListener('mousemove', (e) => { 
+    if (pressTimer && (Math.abs(e.clientX - editStartX) > 5 || Math.abs(e.clientY - editStartY) > 5)) {
+      clearTimeout(pressTimer); 
+    }
+  });
+  
+  let justEnteredEditMode = false;
+  let justDragged = false;
+  window.addEventListener('click', (e) => {
+    if (window.isEditMode) {
+      if (justEnteredEditMode) {
+        justEnteredEditMode = false;
+        e.stopPropagation(); e.preventDefault(); return;
+      }
+      if (justDragged) {
+        justDragged = false;
+        e.stopPropagation(); e.preventDefault(); return;
+      }
+      
+      let isBadge = false;
+      if (e.target && e.target.className === 'remove-badge') isBadge = true;
+      if (e.target && e.target.parentElement && e.target.parentElement.className === 'remove-badge') isBadge = true;
+      
+      if (isBadge) {
+        return; // Pass to badge listener
+      } else {
+        exitEditMode();
+        e.stopPropagation(); e.preventDefault();
+      }
+    } else {
+       let menuWasClosed = false;
+       if (typeof threeDotMenu !== 'undefined' && threeDotMenu && threeDotMenu.classList.contains('open') && !threeDotMenu.contains(e.target) && !e.target.closest('#threeDotsBtn')) {
+         threeDotMenu.classList.remove('open');
+         if(typeof closeSubmenu === 'function') closeSubmenu();
+         menuWasClosed = true;
+       }
+       if (typeof hwMenu !== 'undefined' && hwMenu && hwMenu.classList.contains('open') && !hwMenu.contains(e.target) && !e.target.closest('#hwBtn')) {
+         hwMenu.classList.remove('open');
+         menuWasClosed = true;
+       }
+       if (typeof castMenu !== 'undefined' && castMenu && castMenu.classList.contains('open') && !castMenu.contains(e.target) && !e.target.closest('#castBtn')) {
+         castMenu.classList.remove('open');
+         menuWasClosed = true;
+       }
+       
+       if (menuWasClosed && (e.target === playerContainer || e.target.classList.contains('center-indicator'))) {
+         e.stopPropagation();
+       }
+    }
+  }, true);
+
+  // ========== PLAYBACK STATE ==========
+  window.fpPlayData = null;
+
+  function savePlaybackPosition() {
+    if (!window.fpPlayData) return;
+    const pct = window.seekStartPercentage || 0;
+    const key = 'fp-vid-' + window.fpPlayData.folder + '-' + window.fpPlayData.video;
+    const isFinished = pct >= 98;
+    const saved = JSON.parse(localStorage.getItem(key) || '{}');
+    saved.position = isFinished ? 0 : Math.round(pct);
+    saved.isFinished = isFinished;
+    localStorage.setItem(key, JSON.stringify(saved));
+  }
+
+  // Read session data on load
+  (function initPlayback() {
+    try {
+      const raw = sessionStorage.getItem('fp-play');
+      if (raw) {
+        window.fpPlayData = JSON.parse(raw);
+        sessionStorage.removeItem('fp-play');
+
+        // Set title
+        const titleEl = document.querySelector('.title');
+        if (titleEl && window.fpPlayData.video) {
+          titleEl.textContent = window.fpPlayData.video;
+        }
+
+        // Seek to start position
+        if (window.fpPlayData.start > 0) {
+          window.seekStartPercentage = window.fpPlayData.start;
+          if (typeof updateMainProgressBar === 'function') {
+            updateMainProgressBar(window.fpPlayData.start);
+          }
+          // Update time display
+          const timeSpans = document.querySelectorAll('.progress-row span');
+          if (timeSpans.length >= 2 && window.fpPlayData.start > 0) {
+            const totalSec = 591; // mock total
+            const curSec = Math.round(totalSec * window.fpPlayData.start / 100);
+            const mm = String(Math.floor(curSec / 60)).padStart(2, '0');
+            const ss = String(curSec % 60).padStart(2, '0');
+            timeSpans[0].textContent = mm + ':' + ss;
+          }
+        } else {
+          window.seekStartPercentage = 0;
+        }
+      }
+    } catch(e) {}
+  })();
+
+  // Auto-save position every 3 seconds while playing
+  setInterval(() => {
+    if (window.fpPlayData && isPlaying) {
+      savePlaybackPosition();
+    }
+  }, 3000);
+
+  // Save on page unload
+  window.addEventListener('beforeunload', () => {
+    savePlaybackPosition();
+  });
+
+  // ========== ORIENTATION TOGGLE ==========
+  const bottomSection = document.querySelector('.bottom-section');
+
+  function applyPortraitLayout() {
+    phoneScreen.classList.add('force-portrait');
+    phoneScreen.classList.remove('force-landscape');
+    document.body.classList.add('force-portrait-active');
+    if (bottomSection && bottomSection.parentElement.id === 'playerContainer') {
+      document.getElementById('mainFlex').appendChild(bottomSection);
+    }
+    var strip = document.getElementById('cardStrip');
+    if (strip) strip.classList.remove('visible');
+    var chapterIcon = document.getElementById('headerChapterIcon');
+    if (chapterIcon) chapterIcon.classList.remove('active');
+    var rotateBtn = document.getElementById('bubbleRotate');
+    if (rotateBtn) rotateBtn.classList.add('active');
+  }
+
+  function applyLandscapeLayout() {
+    phoneScreen.classList.add('force-landscape');
+    phoneScreen.classList.remove('force-portrait');
+    document.body.classList.remove('force-portrait-active');
+    if (bottomSection && bottomSection.parentElement.id === 'mainFlex') {
+      document.getElementById('playerContainer').appendChild(bottomSection);
+    }
+    var strip = document.getElementById('cardStrip');
+    if (strip) strip.classList.remove('visible');
+    var bottomSec = document.querySelector('.bottom-section');
+    if (bottomSec) bottomSec.classList.remove('no-extras');
+    const castBtn = document.getElementById('castBtn');
+    const ccBtn = document.getElementById('ccBtn');
+    const hwBtn = document.getElementById('hwBtn');
+    const chapterIcon = document.getElementById('headerChapterIcon');
+    if (castBtn) castBtn.style.display = '';
+    if (ccBtn) ccBtn.style.display = '';
+    if (hwBtn) hwBtn.style.display = '';
+    if (chapterIcon) chapterIcon.style.display = '';
+    var rotateBtn = document.getElementById('bubbleRotate');
+    if (rotateBtn) rotateBtn.classList.remove('active');
+  }
+
+</script>
+</body>
+</html>

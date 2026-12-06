@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Aperture Blade 1 (Top Left) -->
+    <path
+        android:fillColor="#FB7185"
+        android:pathData="M 32,32 L 54,26 L 46,46 Z" />
+
+    <!-- Aperture Blade 2 (Top Right) -->
+    <path
+        android:fillColor="#F43F5E"
+        android:pathData="M 54,26 L 76,34 L 58,48 Z" />
+
+    <!-- Aperture Blade 3 (Right) -->
+    <path
+        android:fillColor="#FB923C"
+        android:pathData="M 76,34 L 78,60 L 62,54 Z" />
+
+    <!-- Aperture Blade 4 (Bottom Right) -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M 78,60 L 58,78 L 52,60 Z" />
+
+    <!-- Aperture Blade 5 (Bottom Left) -->
+    <path
+        android:fillColor="#EA580C"
+        android:pathData="M 58,78 L 34,70 L 44,54 Z" />
+
+    <!-- Aperture Blade 6 (Left) -->
+    <path
+        android:fillColor="#E11D48"
+        android:pathData="M 34,70 L 32,32 L 48,44 Z" />
+
+    <!-- Lens Outer Ring Frame -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeAlpha="0.7"
+        android:pathData="M 54,24 A 30,30 0 1,0 54,84 A 30,30 0 1,0 54,24" />
+
+    <!-- Center Illuminated Play Triangle (▶) -->
+    <path
+        android:fillColor="#FFFBEB"
+        android:pathData="M 48,40 C 46.5,39 45,40 45,42 L 45,66 C 45,68 46.5,69 48,68 L 68,55 C 69.5,54 69.5,52 68,51 Z" />
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M 50,45 L 63,53 L 50,61 Z" />
+</vector>

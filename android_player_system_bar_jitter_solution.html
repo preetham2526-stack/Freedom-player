@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Android Video Player — Eliminate System-Bar Jitter</title>
+<style>
+  body { font-family: Arial, sans-serif; line-height: 1.55; margin: 0; background:#f4f6f8; color:#18202a; }
+  .wrap { max-width: 1050px; margin:auto; background:white; padding:32px; }
+  h1 { margin-top:0; font-size:30px; }
+  h2 { margin-top:34px; border-bottom:1px solid #ddd; padding-bottom:8px; }
+  h3 { margin-top:24px; }
+  .problem { background:#fff1f1; border-left:5px solid #d33; padding:16px; }
+  .solution { background:#eff9f0; border-left:5px solid #299447; padding:16px; }
+  .youtube { background:#eef5ff; border-left:5px solid #3578d4; padding:16px; }
+  .rule { background:#fff8df; border-left:5px solid #d39b00; padding:16px; }
+  pre { background:#151a20; color:#e8edf2; padding:18px; overflow:auto; border-radius:8px; }
+  code { font-family: Consolas, monospace; }
+  .diagram { background:#fafafa; border:1px solid #ddd; padding:18px; border-radius:8px; white-space:pre; overflow:auto; font-family:monospace; }
+  table { width:100%; border-collapse:collapse; margin:16px 0; }
+  th,td { border:1px solid #ddd; padding:10px; text-align:left; vertical-align:top; }
+  th { background:#f0f2f4; }
+  .bad { color:#a22; font-weight:bold; }
+  .good { color:#167a35; font-weight:bold; }
+  .small { color:#5c6670; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Android Video Player: Stop Status-Bar / Navigation-Bar Jitter</h1>
+
+<p><strong>Purpose:</strong> This document converts the problem into a concrete UI architecture and uses YouTube's full-screen behavior as the design analogy.</p>
+
+<h2>1. The exact problem</h2>
+
+<div class="problem">
+<p>Your player currently has a <strong>header panel</strong> at the top, with a title and buttons, and a <strong>footer panel</strong> at the bottom, with the progress bar and right-side controls.</p>
+
+<p>When the Android status bar appears:</p>
+<ul>
+<li>the status bar changes the available/inset area;</li>
+<li>your header panel reacts to that change;</li>
+<li>the title and header buttons move downward;</li>
+<li>this produces visible vertical UI jitter.</li>
+</ul>
+
+<p>When the Android navigation bar appears:</p>
+<ul>
+<li>the bottom inset changes;</li>
+<li>your footer panel reacts to it;</li>
+<li>the progress bar and right-side buttons get squeezed/moved toward the left/up;</li>
+<li>this produces another visible jitter.</li>
+</ul>
+
+<p>When both happen, you get a combined <strong>shift jitter</strong>.</p>
+</div>
+
+<h2>2. The important realization</h2>
+
+<p>The mistake is treating the system bars as if they were permanent boundaries of your player layout.</p>
+
+<div class="diagram">
+BAD MODEL
+
+Status bar appears
+       ↓
+top inset changes
+       ↓
+header panel moves
+       ↓
+title/buttons move
+
+Navigation bar appears
+       ↓
+bottom inset changes
+       ↓
+footer panel moves
+       ↓
+progress/buttons move
+</div>
+
+<p>That means your player is effectively being <strong>re-laid out every time the system bars change visibility</strong>.</p>
+
+<p>Android's modern edge-to-edge model is designed around a different concept: application content can extend behind transparent/translucent system bars. Android documents system-bar insets as the areas where system UI can appear above the app, rather than requiring the entire application to resize around them. citeturn0search0turn0search5</p>
+
+<h2>3. The YouTube analogy</h2>
+
+<div class="youtube">
+<p><strong>What you observed in YouTube is the behavior you want to reproduce.</strong></p>
+
+<p>In full-screen video, YouTube can keep the title and controls very close to the physical top/bottom edges. When system UI becomes visible, the video UI does not need to perform a complete layout reflow.</p>
+
+<p>The useful design principle is:</p>
+
+<p><strong>System-bar visibility should not redefine the player's basic coordinate system.</strong></p>
+
+<p>The player should already occupy the whole window. System UI can visually overlap the edge regions, while the application decides which controls need protection from that overlap.</p>
+</div>
+
+<div class="diagram">
+GOOD MODEL
+
+┌─────────────────────────────────────────────┐
+│ Android STATUS BAR                          │
+│                                             │
+│  HEADER GLASS / SHADOW                      │
+│  ← Back   TITLE                    CC  ⚙    │
+│                                             │
+│                                             │
+│                    VIDEO                    │
+│                                             │
+│                                             │
+│  FOOTER GLASS / SHADOW                     │
+│  ────────────────────────────────   ⚙  ⋮    │
+│ Android NAVIGATION BAR                     │
+└─────────────────────────────────────────────┘
+
+The player remains the same full-window layout.
+
+System bars appear OVER/AT the edges.
+They do not cause the whole player to reflow.
+</div>
+
+<h2>4. Your header and footer glass panels are NOT the enemy</h2>
+
+<p>Your header panel and footer panel can remain.</p>
+
+<p>The important question is <strong>what happens to their geometry when WindowInsets change?</strong></p>
+
+<table>
+<tr><th>Current/problematic behavior</th><th>Desired behavior</th></tr>
+<tr>
+<td>Status bar appears → header top position changes</td>
+<td class="good">Header stays at the same player coordinate</td>
+</tr>
+<tr>
+<td>Status bar appears → header height/contents change</td>
+<td class="good">Header geometry remains stable</td>
+</tr>
+<tr>
+<td>Navigation bar appears → footer moves upward</td>
+<td class="good">Footer remains attached to the full-window bottom</td>
+</tr>
+<tr>
+<td>Navigation bar appears → controls are squeezed</td>
+<td class="good">Footer layout does not reflow merely because the bar appeared</td>
+</tr>
+<tr>
+<td>Insets drive the main layout</td>
+<td class="good">Insets inform only the parts that actually need protection</td>
+</tr>
+</table>
+
+<h2>5. The architecture to aim for</h2>
+
+<div class="diagram">
+FULL WINDOW / PLAYER ROOT
+│
+├── Video Surface
+│
+├── Header Glass Panel
+│   ├── Back
+│   ├── Title
+│   ├── CC
+│   └── Settings
+│
+├── Other Player Overlays
+│
+└── Footer Glass Panel
+    ├── Progress Bar
+    ├── Play/Pause
+    ├── Time
+    └── Right-side Controls
+
+The entire Player Root is edge-to-edge.
+
+The Header and Footer are overlays,
+not normal vertical content that pushes the video around.
+</div>
+
+<h2>6. What should happen when the status bar appears?</h2>
+
+<p><strong>Do NOT:</strong></p>
+
+<pre>status bar appears
+→ increase header top padding
+→ move header
+→ move title
+→ move buttons</pre>
+
+<p><strong>Instead:</strong></p>
+
+<pre>status bar appears
+→ system UI becomes visible at the top
+→ player coordinate system remains stable
+→ header remains where it was
+→ title/buttons remain where they were</pre>
+
+<p>This is the reason the title can visually sit very high, even around the status-bar region, instead of creating a large empty strip above the player controls.</p>
+
+<h2>7. What should happen when the navigation bar appears?</h2>
+
+<p><strong>Do NOT:</strong></p>
+
+<pre>navigation bar appears
+→ reduce usable player height
+→ resize footer
+→ squeeze progress bar
+→ move right-side buttons
+→ reflow controls</pre>
+
+<p><strong>Instead:</strong></p>
+
+<pre>navigation bar appears
+→ player remains full-window
+→ footer remains in its normal bottom overlay position
+→ progress bar keeps its geometry
+→ controls keep their geometry</pre>
+
+<p>Android specifically supports edge-to-edge layouts where content draws behind system bars. Android 15 makes edge-to-edge the default for apps targeting API 35+, including transparent status/navigation regions. citeturn0search1</p>
+
+<h2>8. But what about touch?</h2>
+
+<div class="rule">
+<p><strong>This is the subtle part.</strong></p>
+
+<p>Do not interpret "edge-to-edge" as "ignore system-bar interaction." The system bars still have system-level gesture/touch behavior. Android's documentation explicitly warns that interactive controls should not be placed where system navigation gestures can interfere with them. citeturn0search0</p>
+
+<p>Therefore separate:</p>
+<ul>
+<li><strong>visual position</strong> — where the control is drawn;</li>
+<li><strong>touch target</strong> — where the user can reliably interact with it;</li>
+<li><strong>system gesture exclusion/safe areas</strong> — areas where Android's system interaction has priority.</li>
+</ul>
+</div>
+
+<p>This is the part that lets you get close to the behavior you noticed in YouTube without simply pushing everything away from the system bars.</p>
+
+<h2>9. The critical rule for your implementation</h2>
+
+<div class="solution">
+<h3>Do not let system-bar insets resize the entire player.</h3>
+
+<p>Instead:</p>
+
+<ol>
+<li>Make the player root edge-to-edge.</li>
+<li>Keep the video surface full-window.</li>
+<li>Keep the header glass panel as a top overlay.</li>
+<li>Keep the footer glass panel as a bottom overlay.</li>
+<li>Keep the header/footer geometry stable when status/navigation bars appear.</li>
+<li>Use insets selectively for controls that genuinely must avoid system UI or gesture regions.</li>
+<li>Do not let one inset calculation propagate through the whole layout and cause a reflow.</li>
+</ol>
+</div>
+
+<h2>10. Think of WindowInsets as information, not a command to move everything</h2>
+
+<div class="diagram">
+WRONG
+
+WindowInsets
+     ↓
+"Move the whole UI away from the system bars"
+     ↓
+JITTER
+
+
+BETTER
+
+WindowInsets
+     ↓
+"Tell me where system UI is currently present."
+     ↓
+Player decides independently:
+     ├── Visual overlay position → stable
+     ├── Touch safety → adjusted only if needed
+     └── System gesture safety → handled separately
+</div>
+
+<p>Android's own guidance describes system-bar insets as useful for moving or adding margins to controls that must not be obscured. That does <strong>not</strong> mean every view in the application should automatically receive those margins. citeturn0search7</p>
+
+<h2>11. Your final desired behavior</h2>
+
+<table>
+<tr><th>Event</th><th>Player behavior</th></tr>
+<tr><td>Status bar hidden</td><td>Header stays at its normal edge position.</td></tr>
+<tr><td>Status bar appears</td><td>Header does not jump downward.</td></tr>
+<tr><td>Navigation bar hidden</td><td>Footer stays at its normal edge position.</td></tr>
+<tr><td>Navigation bar appears</td><td>Footer does not jump upward or squeeze sideways.</td></tr>
+<tr><td>Both appear</td><td>No combined layout shift.</td></tr>
+<tr><td>Bars disappear again</td><td>No reverse jitter.</td></tr>
+<tr><td>User touches controls</td><td>Controls remain reliably interactive, subject to Android system gesture areas.</td></tr>
+</table>
+
+<h2>12. One sentence to give your coding agent</h2>
+
+<div class="solution">
+<p><strong>"Implement the video player as a stable edge-to-edge full-window overlay layout: the header and footer glass panels must not move, resize, or reflow when status/navigation bar visibility changes; use WindowInsets only selectively for touch/system-gesture safety, not as global padding that shifts the player UI."</strong></p>
+</div>
+
+<h2>13. Important implementation caution</h2>
+
+<p>Do not blindly copy the common pattern of applying <code>systemBars()</code> padding to the root container. That pattern is appropriate when the UI must stay visually clear of the system bars, but it is exactly the kind of global geometry change that can recreate your player jitter.</p>
+
+<p>Also be careful with Compose/Material components: some standard components automatically apply insets. Android documents that Material 3 app bars handle their own insets, while custom layouts may require explicit handling. citeturn0search2</p>
+
+<p class="small">This document describes the UI architecture, not a claim that YouTube's private implementation is known. The YouTube comparison is a behavioral analogy; the Android edge-to-edge and inset principles are based on Android's public documentation.</p>
+
+<h2>Bottom line</h2>
+
+<div class="youtube">
+<p><strong>Your goal is not "make the UI ignore the status bar."</strong></p>
+<p>Your goal is:</p>
+<p><strong>Make the player layout stable, full-screen and edge-to-edge, then handle system-bar overlap/touch safety locally instead of allowing system-bar visibility to resize the whole player.</strong></p>
+
+<p>That is the architectural direction that matches the behavior you are trying to achieve with the YouTube analogy.</p>
+</div>
+
+</div>
+</body>
+</html>

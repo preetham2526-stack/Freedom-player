@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreedomPlayer — Seekbar Styles Design Preview</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --surface: #14181f;
+      --surface-2: #1c222c;
+      --border: rgba(255, 255, 255, 0.10);
+      --text: #f3f5f8;
+      --muted: #98a2b3;
+      --accent: #ff3b30;
+      --accent-2: #00e5ff;
+      --accent-3: #b388ff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px 20px 60px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .chip-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip-btn:hover { border-color: rgba(255,255,255,0.28); }
+    .chip-btn.active {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 28px 0 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      transition: border-color 0.15s ease;
+    }
+    .card:hover {
+      border-color: rgba(255,255,255,0.22);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+    .badge-new { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35); }
+    .badge-redesign { background: rgba(59, 130, 246, 0.18); color: #60a5fa; border: 1px solid rgba(96, 165, 250, 0.35); }
+    .badge-keep { background: rgba(255, 255, 255, 0.08); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.14); }
+    .badge-updated { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.35); }
+
+    .card-desc {
+      margin: 0 0 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .stage {
+      position: relative;
+      border-radius: 10px;
+      padding: 18px 16px;
+      background: linear-gradient(135deg, #090b0f 0%, #171d27 55%, #0c1016 100%);
+      border: 1px solid rgba(255,255,255,0.06);
+      user-select: none;
+      transition: background 0.25s ease;
+    }
+
+    body.bright-bg .stage {
+      background: linear-gradient(135deg, #cbd5e1 0%, #f1f5f9 50%, #94a3b8 100%);
+      border-color: rgba(0,0,0,0.12);
+    }
+
+    .seekbar-wrap {
+      position: relative;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    canvas {
+      width: 100%;
+      height: 36px;
+      display: block;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: rgba(255,255,255,0.75);
+      margin-top: 2px;
+    }
+    body.bright-bg .time-row {
+      color: rgba(15, 23, 42, 0.78);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>FreedomPlayer — Seekbar Styles Preview</h1>
+        <p class="subtitle">Drag or click any seekbar to scrub. Toggle chapters &amp; background brightness to compare each style.</p>
+      </div>
+      <div class="controls-bar">
+        <button id="btnChapters" class="chip-btn active" onclick="toggleChapters()">Chapters: ON</button>
+        <button id="btnBg" class="chip-btn" onclick="toggleBg()">Scene: Dark</button>
+        <button id="btnAccent" class="chip-btn" onclick="cycleAccent()">Accent: YouTube Red</button>
+      </div>
+    </header>
+
+    <div class="section-title">Proposed New &amp; Redesigned Capsule / Distinct Styles</div>
+    <div id="proposed-grid" class="grid"></div>
+
+    <div class="section-title">Existing Distinct Styles (Including Updated Hollow MX &amp; MPV)</div>
+    <div id="existing-grid" class="grid"></div>
+  </div>
+
+  <script>
+    let showChapters = true;
+    let brightBg = false;
+    let globalProgress = 0.36;
+    const accents = [
+      { name: "YouTube Red", color: "#FF2D20" },
+      { name: "Cyan", color: "#00E5FF" },
+      { name: "Amber", color: "#F59E0B" },
+      { name: "Violet", color: "#A855F7" },
+      { name: "Emerald", color: "#10B981" }
+    ];
+    let accentIdx = 0;
+
+    const chapters = [0, 0.22, 0.52, 0.78, 1];
+
+    const proposedStyles = [
+      {
+        id: "capsule_chunky",
+        title: "1. Cinema Capsule (Redesigned True Pill)",
+        badge: "REDESIGN",
+        badgeClass: "badge-redesign",
+        desc: "Thick 10dp rounded pill housing with a subtle 1px glass border. The played fill grows smoothly inside the pill with NO protruding circle dot — clean Apple/iOS capsule aesthetic."
+      },
+      {
+        id: "capsule_floating",
+        title: "2. Floating Glass Capsule (New)",
+        badge: "NEW",
+        badgeClass: "badge-new",
+        desc: "A 16dp frosted pill shell with an inset 6dp capsule bar floating inside it. Feels like a dedicated hardware/media pill control."
+      },
+      {
+        id: "capsule_blocks",
+        title: "3. Segmented Pill Blocks (Redesigned Flow)",
+        badge: "REDESIGN",
+        badgeClass: "badge-redesign",
+        desc: "Discrete rounded capsule blocks that light up progressively — looks distinctly segmented even when a video has NO chapters (unlike current Flow)."
+      },
+      {
+        id: "minimal_pure",
+        title: "4. Minimal Hairline (Refined)",
+        badge: "REDESIGN",
+        badgeClass: "badge-redesign",
+        desc: "Ultra-thin 1.5dp hairline with ZERO thumb at rest. Hover or drag to bloom a crisp micro-dot."
+      },
+      {
+        id: "gradient_glow",
+        title: "5. Neon Gradient Pill (Refined)",
+        badge: "REDESIGN",
+        badgeClass: "badge-redesign",
+        desc: "6dp rounded pill with multi-stop neon gradient fill, soft outer glow aura, and a glowing white cap."
+      }
+    ];
+
+    const existingStyles = [
+      {
+        id: "mx",
+        title: "MX Player Pro (Updated)",
+        badge: "UPDATED",
+        badgeClass: "badge-updated",
+        desc: "Hollow 1px white rectangular outline + flat played fill (charcoal trough removed)."
+      },
+      {
+        id: "mpv",
+        title: "MPV Player Classic (Updated)",
+        badge: "UPDATED",
+        badgeClass: "badge-updated",
+        desc: "Hollow rectangular outline + chapter ticks + vertical white handle (charcoal trough removed)."
+      },
+      {
+        id: "youtube",
+        title: "YouTube (Classic)",
+        badge: "KEEP",
+        badgeClass: "badge-keep",
+        desc: "Segmented thin track with circular thumb and hover/drag halo."
+      },
+      {
+        id: "mpv_android",
+        title: "mpv-android (Official)",
+        badge: "KEEP",
+        badgeClass: "badge-keep",
+        desc: "Neutral #8A8A8A track with bordered circular thumb matching the active line color."
+      },
+      {
+        id: "m3_wavy",
+        title: "M3 Expressive Wavy",
+        badge: "KEEP",
+        badgeClass: "badge-keep",
+        desc: "Animated sine-wave active track with a vertical pill-bar thumb."
+      },
+      {
+        id: "infuse",
+        title: "Infuse (Thick-Over-Thin)",
+        badge: "KEEP",
+        badgeClass: "badge-keep",
+        desc: "Thin rail under a bold rounded progress bar with a ringed knob."
+      },
+      {
+        id: "ruler",
+        title: "Timeline Ruler",
+        badge: "KEEP",
+        badgeClass: "badge-keep",
+        desc: "Rhythmic tick-mark ruler with a crisp vertical playhead needle."
+      }
+    ];
+
+    const instances = [];
+
+    function buildGrid(list, containerId) {
+      const grid = document.getElementById(containerId);
+      list.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-header">
+            <div class="card-title-row">
+              <span class="card-title">${item.title}</span>
+              <span class="badge ${item.badgeClass}">${item.badge}</span>
+            </div>
+          </div>
+          <p class="card-desc">${item.desc}</p>
+          <div class="stage">
+            <div class="seekbar-wrap">
+              <canvas></canvas>
+            </div>
+            <div class="time-row">
+              <span class="t-cur">06:45</span>
+              <span class="t-tot">18:45</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+
+        const wrap = card.querySelector(".seekbar-wrap");
+        const canvas = card.querySelector("canvas");
+        const tCur = card.querySelector(".t-cur");
+        const inst = { id: item.id, canvas, tCur, dragging: false, hovering: false };
+        instances.push(inst);
+
+        const updateFromEvent = (e) => {
+          const rect = wrap.getBoundingClientRect();
+          const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+          globalProgress = x / rect.width;
+          drawAll();
+        };
+
+        wrap.addEventListener("pointerdown", (e) => {
+          inst.dragging = true;
+          wrap.setPointerCapture(e.pointerId);
+          updateFromEvent(e);
+        });
+        wrap.addEventListener("pointermove", (e) => {
+          if (inst.dragging) updateFromEvent(e);
+        });
+        wrap.addEventListener("pointerup", () => { inst.dragging = false; drawAll(); });
+        wrap.addEventListener("pointercancel", () => { inst.dragging = false; drawAll(); });
+        wrap.addEventListener("pointerenter", () => { inst.hovering = true; drawAll(); });
+        wrap.addEventListener("pointerleave", () => { inst.hovering = false; drawAll(); });
+      });
+    }
+
+    function toggleChapters() {
+      showChapters = !showChapters;
+      const btn = document.getElementById("btnChapters");
+      btn.textContent = showChapters ? "Chapters: ON" : "Chapters: OFF";
+      btn.classList.toggle("active", showChapters);
+      drawAll();
+    }
+
+    function toggleBg() {
+      brightBg = !brightBg;
+      document.body.classList.toggle("bright-bg", brightBg);
+      const btn = document.getElementById("btnBg");
+      btn.textContent = brightBg ? "Scene: Bright White" : "Scene: Dark";
+      btn.classList.toggle("active", brightBg);
+      drawAll();
+    }
+
+    function cycleAccent() {
+      accentIdx = (accentIdx + 1) % accents.length;
+      document.getElementById("btnAccent").textContent = "Accent: " + accents[accentIdx].name;
+      drawAll();
+    }
+
+    function formatTime(frac) {
+      const total = Math.round(frac * 1125); // 18:45
+      const m = String(Math.floor(total / 60)).padStart(2, "0");
+      const s = String(total % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function computeSegments(w, gap) {
+      const bounds = showChapters ? chapters : [0, 1];
+      const count = bounds.length - 1;
+      const totalGap = gap * Math.max(0, count - 1);
+      const usable = Math.max(0, w - totalGap);
+      let cursor = 0;
+      const segs = [];
+      for (let i = 0; i < count; i++) {
+        const s = bounds[i], e = bounds[i + 1];
+        const segW = (e - s) * usable;
+        let fillW = 0;
+        if (globalProgress >= e) fillW = segW;
+        else if (globalProgress > s) fillW = ((globalProgress - s) / (e - s)) * segW;
+        segs.push({ x: cursor, w: segW, fillW, idx: i });
+        cursor += segW + gap;
+      }
+      return segs;
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, rad);
+    }
+
+    let wavePhase = 0;
+
+    function drawAll() {
+      const dpr = window.devicePixelRatio || 1;
+      const accent = accents[accentIdx].color;
+      const timeStr = formatTime(globalProgress);
+
+      instances.forEach(inst => {
+        inst.tCur.textContent = timeStr;
+        const rect = inst.canvas.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        if (w === 0) return;
+
+        if (inst.canvas.width !== Math.round(w * dpr) || inst.canvas.height !== Math.round(h * dpr)) {
+          inst.canvas.width = Math.round(w * dpr);
+          inst.canvas.height = Math.round(h * dpr);
+        }
+
+        const ctx = inst.canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const cy = h / 2;
+        const excited = inst.dragging || inst.hovering;
+
+        switch (inst.id) {
+          case "capsule_chunky": {
+            const barH = excited ? 12 : 10;
+            const top = cy - barH / 2;
+            const segs = computeSegments(w, 4);
+            segs.forEach(seg => {
+              // Trough
+              roundRect(ctx, seg.x, top, seg.w, barH, barH / 2);
+              ctx.fillStyle = "rgba(0,0,0,0.42)";
+              ctx.fill();
+              ctx.fillStyle = "rgba(255,255,255,0.20)";
+              ctx.fill();
+              // Inner fill (clipped to capsule)
+              if (seg.fillW > 0) {
+                ctx.save();
+                roundRect(ctx, seg.x, top, seg.w, barH, barH / 2);
+                ctx.clip();
+                roundRect(ctx, seg.x, top, Math.max(seg.fillW, barH), barH, barH / 2);
+                ctx.fillStyle = accent;
+                ctx.fill();
+                ctx.restore();
+              }
+              // Crisp glass border
+              roundRect(ctx, seg.x, top, seg.w, barH, barH / 2);
+              ctx.strokeStyle = "rgba(255,255,255,0.28)";
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            });
+            break;
+          }
+
+          case "capsule_floating": {
+            const shellH = 16;
+            const shellTop = cy - shellH / 2;
+            // Frosted outer pill housing
+            roundRect(ctx, 0, shellTop, w, shellH, shellH / 2);
+            ctx.fillStyle = "rgba(18, 22, 28, 0.58)";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(255,255,255,0.22)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // Inset floating inner capsule
+            const pad = 4;
+            const innerH = shellH - pad * 2;
+            const innerTop = cy - innerH / 2;
+            const segs = computeSegments(w - pad * 2, 3);
+            segs.forEach(seg => {
+              const sx = seg.x + pad;
+              roundRect(ctx, sx, innerTop, seg.w, innerH, innerH / 2);
+              ctx.fillStyle = "rgba(255,255,255,0.18)";
+              ctx.fill();
+              if (seg.fillW > 0) {
+                roundRect(ctx, sx, innerTop, Math.max(seg.fillW, innerH), innerH, innerH / 2);
+                ctx.fillStyle = accent;
+                ctx.fill();
+              }
+            });
+            break;
+          }
+
+          case "capsule_blocks": {
+            // Distinct rounded pill blocks even when chapters are OFF
+            const blockCount = showChapters ? 4 : 16;
+            const gap = 4;
+            const totalGap = gap * (blockCount - 1);
+            const blockW = (w - totalGap) / blockCount;
+            const barH = excited ? 10 : 8;
+            const top = cy - barH / 2;
+            const palette = [accent, "#00E5FF", "#A855F7", "#10B981"];
+
+            for (let i = 0; i < blockCount; i++) {
+              const bx = i * (blockW + gap);
+              const startF = i / blockCount;
+              const endF = (i + 1) / blockCount;
+              roundRect(ctx, bx, top, blockW, barH, barH / 2);
+              ctx.fillStyle = "rgba(0,0,0,0.40)";
+              ctx.fill();
+              ctx.fillStyle = "rgba(255,255,255,0.20)";
+              ctx.fill();
+
+              if (globalProgress > startF) {
+                const frac = Math.min(1, (globalProgress - startF) / (endF - startF));
+                ctx.save();
+                roundRect(ctx, bx, top, blockW, barH, barH / 2);
+                ctx.clip();
+                ctx.fillStyle = showChapters ? palette[i % palette.length] : accent;
+                ctx.fillRect(bx, top, blockW * frac, barH);
+                ctx.restore();
+              }
+            }
+            break;
+          }
+
+          case "minimal_pure": {
+            const lineH = 1.6;
+            const segs = computeSegments(w, 4);
+            segs.forEach(seg => {
+              ctx.fillStyle = "rgba(0,0,0,0.45)";
+              ctx.fillRect(seg.x, cy - lineH / 2, seg.w, lineH);
+              ctx.fillStyle = "rgba(255,255,255,0.28)";
+              ctx.fillRect(seg.x, cy - lineH / 2, seg.w, lineH);
+              if (seg.fillW > 0) {
+                ctx.fillStyle = accent;
+                ctx.fillRect(seg.x, cy - lineH / 2, seg.fillW, lineH);
+              }
+            });
+            if (excited) {
+              const tx = Math.max(5, Math.min(w - 5, globalProgress * w));
+              ctx.beginPath();
+              ctx.arc(tx, cy, 4.5, 0, Math.PI * 2);
+              ctx.fillStyle = "#fff";
+              ctx.fill();
+            }
+            break;
+          }
+
+          case "gradient_glow": {
+            const barH = 6;
+            const top = cy - barH / 2;
+            const segs = computeSegments(w, 4);
+            const grad = ctx.createLinearGradient(0, 0, w, 0);
+            grad.addColorStop(0, accent);
+            grad.addColorStop(0.5, "#00E5FF");
+            grad.addColorStop(1, "#B388FF");
+
+            segs.forEach(seg => {
+              roundRect(ctx, seg.x, top, seg.w, barH, barH / 2);
+              ctx.fillStyle = "rgba(0,0,0,0.45)";
+              ctx.fill();
+              ctx.fillStyle = "rgba(255,255,255,0.22)";
+              ctx.fill();
+              if (seg.fillW > 0) {
+                ctx.save();
+                ctx.shadowColor = "#00E5FF";
+                ctx.shadowBlur = 10;
+                roundRect(ctx, seg.x, top, Math.max(seg.fillW, barH), barH, barH / 2);
+                ctx.fillStyle = grad;
+                ctx.fill();
+                ctx.restore();
+              }
+            });
+            const tx = Math.max(6, Math.min(w - 6, globalProgress * w));
+            ctx.beginPath();
+            ctx.arc(tx, cy, excited ? 7 : 5, 0, Math.PI * 2);
+            ctx.fillStyle = "#fff";
+            ctx.fill();
+            break;
+          }
+
+          case "mx": {
+            const barH = 8;
+            const top = cy - barH / 2;
+            const segs = computeSegments(w, 0);
+            // Played fill (hollow interior otherwise)
+            ctx.fillStyle = accent;
+            ctx.fillRect(0, top, globalProgress * w, barH);
+            if (showChapters) {
+              ctx.strokeStyle = "rgba(255,255,255,0.55)";
+              ctx.lineWidth = 1;
+              chapters.slice(1, -1).forEach(f => {
+                const cx = f * w;
+                ctx.beginPath();
+                ctx.moveTo(cx, top - 1.5);
+                ctx.lineTo(cx, top + barH + 1.5);
+                ctx.stroke();
+              });
+            }
+            ctx.strokeStyle = "rgba(255,255,255,0.42)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(0.5, top, w - 1, barH);
+            break;
+          }
+
+          case "mpv": {
+            const barH = 6;
+            const top = cy - barH / 2;
+            const segs = computeSegments(w, 4);
+            segs.forEach(seg => {
+              if (seg.fillW > 0) {
+                ctx.fillStyle = accent;
+                ctx.fillRect(seg.x, top, seg.fillW, barH);
+              }
+              ctx.strokeStyle = "rgba(255,255,255,0.28)";
+              ctx.lineWidth = 1;
+              ctx.strokeRect(seg.x, top, seg.w, barH);
+            });
+            if (showChapters) {
+              ctx.strokeStyle = "rgba(255,255,255,0.75)";
+              ctx.lineWidth = 1.25;
+              chapters.slice(1, -1).forEach(f => {
+                const cx = f * w;
+                ctx.beginPath();
+                ctx.moveTo(cx, top - 2);
+                ctx.lineTo(cx, top + barH + 2);
+                ctx.stroke();
+              });
+            }
+            const hw = excited ? 6 : 4;
+            const hh = barH + (excited ? 8 : 5);
+            const hx = Math.max(0, Math.min(w - hw, globalProgress * w - hw / 2));
+            ctx.fillStyle = "#fff";
+            ctx.fillRect(hx, cy - hh / 2, hw, hh);
+            ctx.strokeStyle = "rgba(0,0,0,0.65)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(hx, cy - hh / 2, hw, hh);
+            break;
+          }
+
+          case "youtube": {
+            const barH = 4;
+            const top = cy - barH / 2;
+            const segs = computeSegments(w, 4);
+            segs.forEach(seg => {
+              ctx.fillStyle = "rgba(0,0,0,0.45)";
+              ctx.fillRect(seg.x, top, seg.w, barH);
+              ctx.fillStyle = "rgba(255,255,255,0.30)";
+              ctx.fillRect(seg.x, top, seg.w, barH);
+              if (seg.fillW > 0) {
+                ctx.fillStyle = accent;
+                ctx.fillRect(seg.x, top, seg.fillW, barH);
+              }
+            });
+            const tx = Math.max(7, Math.min(w - 7, globalProgress * w));
+            if (excited) {
+              ctx.beginPath();
+              ctx.arc(tx, cy, 12, 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(255,255,255,0.22)";
+              ctx.fill();
+            }
+            ctx.beginPath();
+            ctx.arc(tx, cy, excited ? 8 : 6, 0, Math.PI * 2);
+            ctx.fillStyle = accent;
+            ctx.fill();
+            break;
+          }
+
+          case "mpv_android": {
+            const barH = 4;
+            const top = cy - barH / 2;
+            const segs = computeSegments(w, 4);
+            segs.forEach(seg => {
+              ctx.fillStyle = "rgba(0,0,0,0.45)";
+              ctx.fillRect(seg.x, top, seg.w, barH);
+              ctx.fillStyle = "rgba(138,138,138,0.65)";
+              ctx.fillRect(seg.x, top, seg.w, barH);
+              if (seg.fillW > 0) {
+                ctx.fillStyle = accent;
+                ctx.fillRect(seg.x, top, seg.fillW, barH);
+              }
+            });
+            const tx = Math.max(7, Math.min(w - 7, globalProgress * w));
+            ctx.beginPath();
+            ctx.arc(tx, cy, excited ? 8 : 6, 0, Math.PI * 2);
+            ctx.fillStyle = accent;
+            ctx.fill();
+            ctx.strokeStyle = "rgba(0,0,0,0.4)";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            break;
+          }
+
+          case "m3_wavy": {
+            const activeEnd = globalProgress * w;
+            // Inactive straight line
+            ctx.beginPath();
+            ctx.moveTo(activeEnd, cy);
+            ctx.lineTo(w, cy);
+            ctx.strokeStyle = "rgba(255,255,255,0.32)";
+            ctx.lineWidth = 3;
+            ctx.lineCap = "round";
+            ctx.stroke();
+
+            // Active sine wave
+            if (activeEnd > 2) {
+              ctx.beginPath();
+              for (let x = 0; x <= activeEnd; x += 2) {
+                const y = cy + Math.sin(x * 0.16 - wavePhase) * 3.2;
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+              }
+              ctx.strokeStyle = accent;
+              ctx.lineWidth = 3.5;
+              ctx.lineCap = "round";
+              ctx.stroke();
+            }
+
+            const hw = excited ? 5 : 4;
+            const hh = excited ? 20 : 16;
+            const hx = Math.max(0, Math.min(w - hw, activeEnd - hw / 2));
+            roundRect(ctx, hx, cy - hh / 2, hw, hh, hw / 2);
+            ctx.fillStyle = "#fff";
+            ctx.fill();
+            break;
+          }
+
+          case "infuse": {
+            const railH = 3;
+            const actH = excited ? 6.5 : 5;
+            const segs = computeSegments(w, 4);
+            segs.forEach(seg => {
+              roundRect(ctx, seg.x, cy - railH / 2, seg.w, railH, railH / 2);
+              ctx.fillStyle = "rgba(0,0,0,0.35)";
+              ctx.fill();
+              ctx.fillStyle = "rgba(255,255,255,0.25)";
+              ctx.fill();
+              if (seg.fillW > 0) {
+                roundRect(ctx, seg.x, cy - actH / 2, seg.fillW, actH, actH / 2);
+                ctx.fillStyle = accent;
+                ctx.fill();
+              }
+            });
+            const tx = Math.max(7, Math.min(w - 7, globalProgress * w));
+            ctx.beginPath();
+            ctx.arc(tx, cy, excited ? 7.5 : 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = "#fff";
+            ctx.fill();
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            break;
+          }
+
+          case "ruler": {
+            ctx.fillStyle = "rgba(0,0,0,0.45)";
+            ctx.fillRect(0, cy - 1, w, 2);
+            ctx.fillStyle = "rgba(255,255,255,0.28)";
+            ctx.fillRect(0, cy - 1, w, 2);
+            ctx.fillStyle = accent;
+            ctx.fillRect(0, cy - 1.5, globalProgress * w, 3);
+
+            const step = 8;
+            for (let x = 0, idx = 0; x <= w; x += step, idx++) {
+              const major = idx % 5 === 0;
+              const th = major ? 10 : 5;
+              ctx.strokeStyle = x <= globalProgress * w ? accent : "rgba(255,255,255,0.40)";
+              ctx.lineWidth = major ? 1.5 : 1;
+              ctx.beginPath();
+              ctx.moveTo(x, cy - th / 2);
+              ctx.lineTo(x, cy + th / 2);
+              ctx.stroke();
+            }
+
+            const tx = Math.max(1.5, Math.min(w - 1.5, globalProgress * w));
+            roundRect(ctx, tx - 1.5, cy - 10, 3, 20, 1.5);
+            ctx.fillStyle = "#fff";
+            ctx.fill();
+            break;
+          }
+        }
+      });
+    }
+
+    buildGrid(proposedStyles, "proposed-grid");
+    buildGrid(existingStyles, "existing-grid");
+
+    function animate() {
+      wavePhase += 0.08;
+      drawAll();
+      requestAnimationFrame(animate);
+    }
+    window.addEventListener("resize", drawAll);
+    animate();
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Pure OLED pitch black -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M0,0h108v108h-108z" />
+    <path
+        android:strokeColor="#27272A"
+        android:strokeWidth="1.0"
+        android:strokeAlpha="0.35"
+        android:pathData="M 54,20 L 54,88 M 20,54 L 88,54" />
+
+    <!-- Open Circular Boundary -->
+    <path
+        android:strokeColor="#64748B"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:pathData="M 68,34 A 28,28 0 1,0 68,74" />
+    <path
+        android:strokeColor="#334155"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:pathData="M 62,38 A 20,20 0 1,0 62,70" />
+
+    <!-- Advancing Play Chevron -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M 50,36 C 48.5,35 47,36 47,38 L 47,70 C 47,72 48.5,73 50,72 L 78,56 C 79.5,55 79.5,53 78,52 Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M 52,44 L 68,54 L 52,64 Z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M 72,54 m -3,0 a 3,3 0 1,0 6,0 a 3,3 0 1,0 -6,0" />
+</vector>
