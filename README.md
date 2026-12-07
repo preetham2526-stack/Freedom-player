@@ -37,8 +37,14 @@ I have nothing but gratitude for the projects that inspired this app — some fo
 11. **Jellyfin** — Inspired bringing network storage into the player.
 12. **SMBJ** — SMB network folder support.
 13. **OkHttp** — Network & WebDAV streaming.
-14. **ZXing** — QR code scanning and sharing.
+14. **ZXing** (`zxing` & `zxing-android-embedded`) — QR code scanning and sharing.
 15. **Jetpack Compose, AndroidX & Kotlin** — The foundation the entire app is built on.
+16. **FFmpeg** (`libavcodec`) — Native video/audio decoding and frame thumbnailing alongside `libmpv`.
+17. **FCast** — Open casting protocol used in the casting subsystem.
+18. **Material Icons & Phosphor Icons** — Player and browser icon sets.
+19. **Kotlinx Coroutines & Kotlinx Serialization** — Async tasks and JSON preset/settings storage.
+20. **AndroidX DataStore, Security Crypto & ProfileInstaller** — Preferences, encrypted credential storage, and startup optimization.
+21. **JUnit 4 & Robolectric** — Automated UI and unit testing.
 
 I know I may have missed mentioning other projects or people — not because I forgot, but because the code was written by AI agents and I didn't always know every library or reference used under the hood. Standing on the shoulders of industry pioneers and real workers — my honest thanks to you all.
 
