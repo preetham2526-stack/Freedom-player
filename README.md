@@ -2,6 +2,52 @@
 
 A modern, customizable Android video player built with Jetpack Compose and `libmpv`.
 
+## Inspiration & My Honest View About This Project
+
+This is the very first project of mine that has been successfully built.
+
+I am not a technical person and I don't know how to write code. All I had was a crude idea, a lot of inspiration around me, depression, too much time, and AI agents like **Claude** and **Antigravity (Gemini)**.
+
+This project was written entirely by **Claude** and **Gemini (Antigravity)** agents — not a single line of code was written by me. So this may either be an absolute dumpster fire or a useful mockup for others to build upon on their own.
+
+> **Note of caution:** I didn't plan this entire project from the start. It became what it is through constant tinkering, back-and-forth changes, and iteration. Because it was written by AI agents, the codebase may not follow clean professional architecture or best practices. If you are a professional developer who prefers clean code, feel free to take the ideas and rebuild them your own way — no disrespect at all, only appreciation.
+
+### Technical Insights
+1. **Replicate & Share Player UIs:** This project was built with the intention of letting you replicate the player UI of many different players, build your own presets, use them extensively, and share them with others.
+2. **Explore Settings:** Take a tour of the Settings page — you'll see just how much customization is possible.
+3. **Layout Studio:** Each player UI component has visual, gesture, and state-aware dimensions that can all be customized individually. Open **Settings → Layout Studio** to shape everything the way you want.
+4. **Super Button:** In the **YouTube** and **Pill YouTube** presets, the button in the right corner is not a simple button — you can swipe up, down, right, left, or tap it to trigger multiple customizable actions.
+
+Please explore the app yourself, because there is too much built in here to put into words.
+
+## Credits & Open-Source Gratitude
+
+I have nothing but gratitude for the projects that inspired this app — some for visual design, and some whose ideas or components are used directly inside the project. Anyone who forks or takes inspiration from Freedom Player in the future, please pay respects to these projects — without them, this project is nothing:
+
+1. **libmpv** — The heart and soul of the project; playback is built on it.
+2. **Simple File Manager / Fossify File Manager** — Inspiration for the UI, folder screen, and layout elements.
+3. **MX Player (classic)** — Major UI and gesture inspiration.
+4. **Morphe** — Inspiration and ideas/components used in the project.
+5. **Flow** — Design and UX inspiration.
+6. **Grayjay & FUTO** — The casting subsystem is based on them, with many components and inspiration from their work.
+7. **Next Player** — UI pattern reference and design inspiration.
+8. **GOM Player** — Inspired how bookmarks were envisioned.
+9. **YouTube** — Many UI and technical interactions admired and replicated.
+10. **mpv-android** — Inspiration and core Android/mpv components.
+11. **Jellyfin** — Inspired bringing network storage into the player.
+12. **SMBJ** — SMB network folder support.
+13. **OkHttp** — Network & WebDAV streaming.
+14. **ZXing** — QR code scanning and sharing.
+15. **Jetpack Compose, AndroidX & Kotlin** — The foundation the entire app is built on.
+
+I know I may have missed mentioning other projects or people — not because I forgot, but because the code was written by AI agents and I didn't always know every library or reference used under the hood. Standing on the shoulders of industry pioneers and real workers — my honest thanks to you all.
+
+## Contributors
+
+- **[@preetham2526-stack](https://github.com/preetham2526-stack)** — Creator, idea, design direction, testing, and presets
+- **Claude (Anthropic)** — AI code contributor
+- **Antigravity / Gemini (Google DeepMind)** — AI code contributor
+
 ## Features
 
 - **Hardware & Software Playback**: Powered by `libmpv` and FFmpeg (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`) with HDR tone-mapping and subtitle styling support.
