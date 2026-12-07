@@ -6,7 +6,7 @@ A modern, customizable Android video player built with Jetpack Compose and `libm
 
 This is the very first project of mine which has been successfully done.
 
-I'm not a technical person and don't rightfully have knowledge of anything. All I had was a crude idea, a lot of inspiration around me, depression, too much time, and agents like **Claude** and **Antigravity (Gemini)**.
+I'm not a technical person and don't rightfully have knowledge of anything. All I had was a crude idea, many handwritten drawings, plans, and screenshots, a lot of inspiration around me, depression, too much time, and agents like **Claude** and **Antigravity (Gemini)**.
 
 This project is written entirely by **Claude** and **Gemini (Antigravity)** agents — not a single line of code is written by me (I'm not capable of it). So this may be an absolute dumpster fire or a mockup for others to create on their own.
 
