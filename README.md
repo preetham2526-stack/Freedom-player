@@ -4,21 +4,25 @@ A modern, customizable Android video player built with Jetpack Compose and `libm
 
 ## Inspiration & My Honest View About This Project
 
-This is the very first project of mine that has been successfully built.
+This is the very first project of mine which has been successfully done.
 
-I am not a technical person and I don't know how to write code. All I had was a crude idea, a lot of inspiration around me, depression, too much time, and AI agents like **Claude** and **Antigravity (Gemini)**.
+I'm not a technical person and don't rightfully have knowledge of anything. All I had was a crude idea, a lot of inspiration around me, depression, too much time, and agents like **Claude** and **Antigravity (Gemini)**.
 
-This project was written entirely by **Claude** and **Gemini (Antigravity)** agents — not a single line of code was written by me. So this may either be an absolute dumpster fire or a useful mockup for others to build upon on their own.
+This project is written entirely by **Claude** and **Gemini (Antigravity)** agents — not a single line of code is written by me (I'm not capable of it). So this may be an absolute dumpster fire or a mockup for others to create on their own.
 
-> **Note of caution:** I didn't plan this entire project from the start. It became what it is through constant tinkering, back-and-forth changes, and iteration. Because it was written by AI agents, the codebase may not follow clean professional architecture or best practices. If you are a professional developer who prefers clean code, feel free to take the ideas and rebuild them your own way — no disrespect at all, only appreciation.
+> **Note of caution:** I didn't plan this project entirely from the start — it became what it is now because of constant tinkering, back-and-forth changing, hacking, etc., so the codebase may be absolute garbage for professionals who write good code.
+>
+> I apologize to professionals if I offended them by this project. Because AI has written it, the entire thing may be in a schizophrenic state where it works, but not cleanly or without good safety measures.
+>
+> Anyone who is highly critical about the project, please try to avoid it or write on your own to replicate the things I have done (not disrespecting you, instead appreciating you).
 
 ### Technical Insights
-1. **Replicate & Share Player UIs:** This project was built with the intention of letting you replicate the player UI of many different players, build your own presets, use them extensively, and share them with others.
-2. **Explore Settings:** Take a tour of the Settings page — you'll see just how much customization is possible.
-3. **Layout Studio:** Each player UI component has visual, gesture, and state-aware dimensions that can all be customized individually. Open **Settings → Layout Studio** to shape everything the way you want.
-4. **Super Button:** In the **YouTube** and **Pill YouTube** presets, the button in the right corner is not a simple button — you can swipe up, down, right, left, or tap it to trigger multiple customizable actions.
+1. This project was built with the intention to replicate the player UI of many projects, so you can build presets yourself, use them extensively, and share them with others.
+2. Please take a tour of the **Settings** page — you will see how much customization is possible.
+3. My view is that each player UI component has visual, gesture, and state-aware dimensions, and all of them can be changed individually. Please go to the **Layout Studio** page in Settings, which gives you exactly what you want.
+4. **Super Button:** In the **YouTube** layout and **Pill YouTube** preset in the right corner, it's not a simple button — you can swipe up, down, right, left, or touch it; it can do multiple things, and you can customize it however you want.
 
-Please explore the app yourself, because there is too much built in here to put into words.
+Please explore the project yourself, because I'm just lost for words to explain how to describe all the things built.
 
 ## Credits & Open-Source Gratitude
 
