@@ -10,6 +10,8 @@ I'm not a technical person and don't rightfully have knowledge of anything. All 
 
 This project is written entirely by **Claude** and **Gemini (Antigravity)** agents — not a single line of code is written by me (I'm not capable of it). So this may be an absolute dumpster fire or a mockup for others to create on their own.
 
+I went through around 400 builds polishing the features back and forth — since I don't have a technical mind, brute-forcing through trial and error was my only way through. I still know many things need improvement under the hood that I don't understand myself, and it needs better minds to look at it.
+
 > **Note of caution:** I didn't plan this project entirely from the start — it became what it is now because of constant tinkering, back-and-forth changing, hacking, etc., so the codebase may be absolute garbage for professionals who write good code.
 >
 > I apologize to professionals if I offended them by this project. Because AI has written it, the entire thing may be in a schizophrenic state where it works, but not cleanly or without good safety measures.
