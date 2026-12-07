@@ -45,6 +45,19 @@ cd FreedomPlayer
 ./gradlew :feature-player:testDebugUnitTest
 ```
 
+## Bonus Presets
+
+Extra community/custom layouts you can import into **Layout Studio**:
+
+- [Modern MX Player](presets/modern_mxplayer.json) — Frameless header with YouTube HUD capsule pills
+- [Frosted Slab Good Pill](presets/frosted_slab_good_pill.json) — Frosted glass header & translucent pill styling
+- [Oppo MX 184](presets/oppo_mx_184.json) — Classic MX-style thick seekbar with glass header buttons
+- [Reputation](presets/reputation.json) — Smoked obsidian capsule pills with frameless header
+
+### How to import a preset
+1. Download any `.json` file above from the [`presets/`](presets/) folder.
+2. Open **Freedom Player** $\rightarrow$ **Settings** $\rightarrow$ **Layout Studio** $\rightarrow$ **Import**, and select/paste the file.
+
 ## License
 
 Licensed under the [GNU General Public License v3.0](LICENSE).
