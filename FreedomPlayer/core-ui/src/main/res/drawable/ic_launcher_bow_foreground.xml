@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Bow Recurve Limbs (Curving forward to the right) -->
+    <path
+        android:strokeColor="#00E5FF"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M 32,22 C 45,26 48,39 48,54 C 48,69 45,82 32,86" />
+
+    <!-- Inner limb contour highlight -->
+    <path
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="1.4"
+        android:strokeAlpha="0.75"
+        android:strokeLineCap="round"
+        android:pathData="M 33,26 C 44,30 46,41 46,54 C 46,67 44,78 33,82" />
+
+    <!-- Bow Riser / Grip center accent -->
+    <path
+        android:strokeColor="#FFD54F"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:pathData="M 48,50 L 48,58" />
+
+    <!-- Taut Bowstring pulled back to the left into a sharp < chevron -->
+    <path
+        android:strokeColor="#F8FAFC"
+        android:strokeWidth="1.6"
+        android:strokeAlpha="0.85"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M 32,22 L 20,54 L 32,86" />
+
+    <!-- Arrow Fletching (Stabilizer fins at the nock) -->
+    <path
+        android:strokeColor="#00E5FF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M 20,54 L 13,47" />
+    <path
+        android:strokeColor="#00E5FF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M 20,54 L 13,61" />
+
+    <!-- Arrow Shaft shooting forward through bow -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M 20,54 L 52,54" />
+
+    <!-- Arrow Collar / Ring -->
+    <path
+        android:strokeColor="#FFD54F"
+        android:strokeWidth="2.0"
+        android:strokeLineCap="round"
+        android:pathData="M 49,51 L 49,57" />
+
+    <!-- Launching Arrowhead = Bold Aerodynamic Play Triangle (▶) -->
+    <!-- Outer Play Arrowhead (Golden Amber) -->
+    <path
+        android:fillColor="#FFD54F"
+        android:pathData="M 53,37 C 51.5,36 50,37 50,39 L 50,69 C 50,71 51.5,72 53,71 L 81,56 C 82.5,55 82.5,53 81,52 Z" />
+
+    <!-- Inner layered play dart (Radiant White/Gold Core) -->
+    <path
+        android:fillColor="#FFFDE7"
+        android:pathData="M 55,44 L 73,54 L 55,64 Z" />
+
+    <!-- Aerodynamic front tip spark -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 81,54 m -2,0 a 2,2 0 1,0 4,0 a 2,2 0 1,0 -4,0" />
+</vector>

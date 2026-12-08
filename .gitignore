@@ -1,0 +1,53 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+FreedomPlayer/build/
+FreedomPlayer/**/build/
+FreedomPlayer/.gradle/
+FreedomPlayer/.idea/
+*.apk
+test_videos/
+*.png
+*.xml
+
+
+# Next Player, cloned as a GPL-3.0 code reference for UI patterns — not a dependency,
+# not part of this app's build, not meant to be committed here.
+/reference/
+/archive/
+
+# Node dependencies & prototype mockup
+node_modules/
+VideoPlayerMockup/
+
+# Debug captures, recordings, and logs
+*.mp4
+*.log
+repro_logcat.txt
+tools/scratch/
+tools/screenshots/
+
+# Signing keys & local secrets (NEVER commit)
+*.jks
+*.keystore
+keystore.properties
+FreedomPlayer/keystore.properties
+
+# Local scratch & backup files
+.directory
+temp_*
+*_backup*
+ChatBackup_*
+docs/layout-studio-guide.html

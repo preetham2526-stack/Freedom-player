@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Deep midnight indigo -->
+    <path
+        android:fillColor="#0B0818"
+        android:pathData="M0,0h108v108h-108z" />
+    <path
+        android:fillColor="#1E1035"
+        android:pathData="M 54,54 m -38,0 a 38,38 0 1,0 76,0 a 38,38 0 1,0 -76,0" />
+    <path
+        android:strokeColor="#3B0764"
+        android:strokeWidth="1.2"
+        android:pathData="M 54,18 A 36,36 0 1,0 54,90 A 36,36 0 1,0 54,18" />
+
+    <!-- Pulse Wave Bars -->
+    <path
+        android:strokeColor="#10B981"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:pathData="M 25,44 L 25,64" />
+    <path
+        android:strokeColor="#06B6D4"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:pathData="M 33,36 L 33,72" />
+    <path
+        android:strokeColor="#8B5CF6"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:pathData="M 41,41 L 41,67" />
+    <path
+        android:strokeColor="#EC4899"
+        android:strokeWidth="2.0"
+        android:strokeLineCap="round"
+        android:pathData="M 47,46 C 50,50 50,58 47,62" />
+
+    <!-- Play Arrowhead -->
+    <path
+        android:fillColor="#F43F5E"
+        android:pathData="M 52,36 C 50.5,35 49,36 49,38 L 49,70 C 49,72 50.5,73 52,72 L 80,56 C 81.5,55 81.5,53 80,52 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 54,44 L 70,54 L 54,64 Z" />
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M 80,54 m -2,0 a 2,2 0 1,0 4,0 a 2,2 0 1,0 -4,0" />
+</vector>

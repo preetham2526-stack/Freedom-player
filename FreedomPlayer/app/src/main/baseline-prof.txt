@@ -1,0 +1,54 @@
+# FreedomPlayer Startup Baseline Profile Rules
+# Pre-compiles critical startup path classes and methods into native machine code
+
+# Activity & Intent Router
+Lcom/freedom/player/MainActivity;
+HSPLcom/freedom/player/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/freedom/player/MainActivity;->onNewIntent(Landroid/content/Intent;)V
+Lcom/freedom/player/MainAppHostKt;
+Lcom/freedom/player/Screen;
+Lcom/freedom/player/Screen$Browser;
+Lcom/freedom/player/Screen$Player;
+Lcom/freedom/player/Screen$Settings;
+Lcom/freedom/player/Screen$Resume;
+
+# Design System, Tokens, Colors, Shapes, Theme
+Lcom/freedom/player/core/ui/FreedomThemeKt;
+Lcom/freedom/player/core/ui/FreedomColors;
+Lcom/freedom/player/core/ui/FreedomColorsKt;
+Lcom/freedom/player/core/ui/FreedomPalette;
+Lcom/freedom/player/core/ui/FreedomShapes;
+Lcom/freedom/player/core/ui/FreedomTypography;
+
+# Storage & Preferences Architecture
+Lcom/freedom/player/core/data/MediaLibraryStore;
+HSPLcom/freedom/player/core/data/MediaLibraryStore;->getInitialAppSettings()Lcom/freedom/player/core/data/AppSettings;
+HSPLcom/freedom/player/core/data/MediaLibraryStore;->getFastUnplayedCounts()Ljava/util/Map;
+Lcom/freedom/player/core/data/AppSettings;
+Lcom/freedom/player/core/data/WatchState;
+Lcom/freedom/player/core/data/FolderSortPref;
+Lcom/freedom/player/core/data/SmartResume;
+Lcom/freedom/player/feature/browser/MediaStoreRepository;
+HSPLcom/freedom/player/feature/browser/MediaStoreRepository;->getFastFolders()Ljava/util/List;
+Lcom/freedom/player/feature/browser/MediaFolder;
+Lcom/freedom/player/feature/browser/MediaFile;
+Lcom/freedom/player/feature/browser/StoragePermissionHelper;
+HSPLcom/freedom/player/feature/browser/StoragePermissionHelper;->hasStoragePermission(Landroid/content/Context;)Z
+
+# Browser Screen Core Composables & Layout
+Lcom/freedom/player/feature/browser/BrowserScreenV2Kt;
+Lcom/freedom/player/feature/browser/BrowserTopHeaderKt;
+Lcom/freedom/player/feature/browser/BrowserContentAreaKt;
+Lcom/freedom/player/feature/browser/BrowserFolderCardsKt;
+Lcom/freedom/player/feature/browser/BrowserVideoCardsKt;
+Lcom/freedom/player/feature/browser/BrowserFloatingControlsKt;
+Lcom/freedom/player/feature/browser/BrowserDialogHostKt;
+Lcom/freedom/player/feature/browser/BrowserDialogsState;
+Lcom/freedom/player/feature/browser/BrowserCopyMoveState;
+Lcom/freedom/player/feature/browser/ThumbnailEngine;
+Lcom/freedom/player/feature/browser/ThumbnailEngine$Companion;
+HSPLcom/freedom/player/feature/browser/ThumbnailEngine;-><init>(Landroid/content/Context;)V
+
+# Fast Scrollbar & Micro-Interactions
+Lcom/freedom/player/core/ui/components/FastScrollbarKt;
+Lcom/freedom/player/core/ui/components/FastScrollAdapter;
