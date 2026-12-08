@@ -46,7 +46,7 @@ I have nothing but gratitude for the projects that inspired this app — some fo
 5. **[Simple File Manager / Fossify File Manager](https://github.com/FossifyOrg/File-Manager)** — Inspiration for the UI, folder screen, and layout elements.
 6. **MX Player (classic)** — Major UI and gesture inspiration.
 7. **[Morphe](https://github.com/MorpheApp)** — Inspiration and ideas/components used in the project.
-8. **Flow** — Design and UX inspiration.
+8. **[Flow](https://github.com/Flow-Tube/Flow)** — Design and UX inspiration.
 9. **[Grayjay](https://github.com/futo-org/grayjay-android) & [FUTO](https://futo.org/)** — The casting subsystem is based on them, with many components and inspiration from their work.
 10. **[Next Player](https://github.com/anilbeesetti/nextplayer)** — UI pattern reference and design inspiration.
 11. **GOM Player** — Inspired how bookmarks were envisioned.
