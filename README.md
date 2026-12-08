@@ -39,30 +39,30 @@ Please explore the project yourself, because I'm just lost for words to explain 
 
 I have nothing but gratitude for the projects that inspired this app — some for visual design, and some whose ideas or components are used directly inside the project. Anyone who forks or takes inspiration from Freedom Player in the future, please pay respects to these projects — without them, this project is nothing:
 
-1. **libmpv** — The heart and soul of the project; playback is built on it.
-2. **KDE** — Inspired creating Layout Studio; particularly inspired by how icons are added into the taskbar and many other customization ideas drawn from it.
-3. **NewPipe** — The drop-down chevron token is particularly inspired by it, along with many components and layout elements.
-4. **Musicolet (by Krostbytes)** — Inspired how notifications are handled and modified, and part of Layout Studio was also inspired by it.
-5. **Simple File Manager / Fossify File Manager** — Inspiration for the UI, folder screen, and layout elements.
+1. **[libmpv](https://mpv.io/)** — The heart and soul of the project; playback is built on it.
+2. **[KDE](https://kde.org/)** — Inspired creating Layout Studio; particularly inspired by how icons are added into the taskbar and many other customization ideas drawn from it.
+3. **[NewPipe](https://github.com/TeamNewPipe/NewPipe)** — The drop-down chevron token is particularly inspired by it, along with many components and layout elements.
+4. **[Musicolet (by Krosbits)](https://krosbits.in/musicolet/)** — Inspired how notifications are handled and modified, and part of Layout Studio was also inspired by it.
+5. **[Simple File Manager / Fossify File Manager](https://github.com/FossifyOrg/File-Manager)** — Inspiration for the UI, folder screen, and layout elements.
 6. **MX Player (classic)** — Major UI and gesture inspiration.
-7. **Morphe** — Inspiration and ideas/components used in the project.
+7. **[Morphe](https://github.com/MorpheApp)** — Inspiration and ideas/components used in the project.
 8. **Flow** — Design and UX inspiration.
-9. **Grayjay & FUTO** — The casting subsystem is based on them, with many components and inspiration from their work.
-10. **Next Player** — UI pattern reference and design inspiration.
+9. **[Grayjay](https://github.com/futo-org/grayjay-android) & [FUTO](https://futo.org/)** — The casting subsystem is based on them, with many components and inspiration from their work.
+10. **[Next Player](https://github.com/anilbeesetti/nextplayer)** — UI pattern reference and design inspiration.
 11. **GOM Player** — Inspired how bookmarks were envisioned.
 12. **YouTube** — Many UI and technical interactions admired and replicated.
-13. **mpv-android** — Inspiration and core Android/mpv components.
-14. **Jellyfin** — Inspired bringing network storage into the player.
-15. **SMBJ** — SMB network folder support.
-16. **OkHttp** — Network & WebDAV streaming.
-17. **ZXing** (`zxing` & `zxing-android-embedded`) — QR code scanning and sharing.
-18. **Jetpack Compose, AndroidX & Kotlin** — The foundation the entire app is built on.
-19. **FFmpeg** (`libavcodec`) — Native video/audio decoding and frame thumbnailing alongside `libmpv`.
-20. **FCast** — Open casting protocol used in the casting subsystem.
-21. **Material Icons & Phosphor Icons** — Player and browser icon sets.
+13. **[mpv-android](https://github.com/mpv-android/mpv-android)** — Inspiration and core Android/mpv components.
+14. **[Jellyfin](https://jellyfin.org/)** — Inspired bringing network storage into the player.
+15. **[SMBJ](https://github.com/hierynomus/smbj)** — SMB network folder support.
+16. **[OkHttp](https://github.com/square/okhttp)** — Network & WebDAV streaming.
+17. **[ZXing](https://github.com/zxing/zxing)** (`zxing` & `zxing-android-embedded`) — QR code scanning and sharing.
+18. **[Jetpack Compose](https://developer.android.com/compose), [AndroidX](https://developer.android.com/jetpack/androidx) & [Kotlin](https://kotlinlang.org/)** — The foundation the entire app is built on.
+19. **[FFmpeg](https://ffmpeg.org/)** (`libavcodec`) — Native video/audio decoding and frame thumbnailing alongside `libmpv`.
+20. **[FCast](https://github.com/futo-org/fcast)** — Open casting protocol used in the casting subsystem.
+21. **[Material Icons](https://fonts.google.com/icons) & [Phosphor Icons](https://phosphoricons.com/)** — Player and browser icon sets.
 22. **Kotlinx Coroutines & Kotlinx Serialization** — Async tasks and JSON preset/settings storage.
 23. **AndroidX DataStore, Security Crypto & ProfileInstaller** — Preferences, encrypted credential storage, and startup optimization.
-24. **JUnit 4 & Robolectric** — Automated UI and unit testing.
+24. **[JUnit 4](https://junit.org/junit4/) & [Robolectric](https://robolectric.org/)** — Automated UI and unit testing.
 
 I know I may have missed mentioning other projects or people — not because I forgot, but because the code was written by AI agents and I didn't always know every library or reference used under the hood. Standing on the shoulders of industry pioneers and real workers — my honest thanks to you all.
 
