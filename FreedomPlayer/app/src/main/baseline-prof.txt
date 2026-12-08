@@ -6,6 +6,7 @@ Lcom/freedom/player/MainActivity;
 HSPLcom/freedom/player/MainActivity;->onCreate(Landroid/os/Bundle;)V
 HSPLcom/freedom/player/MainActivity;->onNewIntent(Landroid/content/Intent;)V
 Lcom/freedom/player/MainAppHostKt;
+Lcom/freedom/player/StartupSnapshot;
 Lcom/freedom/player/Screen;
 Lcom/freedom/player/Screen$Browser;
 Lcom/freedom/player/Screen$Player;
@@ -23,7 +24,9 @@ Lcom/freedom/player/core/ui/FreedomTypography;
 # Storage & Preferences Architecture
 Lcom/freedom/player/core/data/MediaLibraryStore;
 HSPLcom/freedom/player/core/data/MediaLibraryStore;->getInitialAppSettings()Lcom/freedom/player/core/data/AppSettings;
+HSPLcom/freedom/player/core/data/MediaLibraryStore;->getBrowserStartupPrefsSync()Lcom/freedom/player/core/data/BrowserStartupPrefs;
 HSPLcom/freedom/player/core/data/MediaLibraryStore;->getFastUnplayedCounts()Ljava/util/Map;
+Lcom/freedom/player/core/data/BrowserStartupPrefs;
 Lcom/freedom/player/core/data/AppSettings;
 Lcom/freedom/player/core/data/WatchState;
 Lcom/freedom/player/core/data/FolderSortPref;

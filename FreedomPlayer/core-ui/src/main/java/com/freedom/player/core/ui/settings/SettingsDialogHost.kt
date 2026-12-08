@@ -37,6 +37,8 @@ class SettingsDialogState {
     var showThemeDialog by mutableStateOf(false)
     var showClearHistoryDialog by mutableStateOf(false)
     var showClearCacheDialog by mutableStateOf(false)
+    var showClearNetworkCacheDialog by mutableStateOf(false)
+    var showResetNetworkPrefsDialog by mutableStateOf(false)
     var showSearchBarStyleDialog by mutableStateOf(false)
     var showThumbnailPositionDialog by mutableStateOf(false)
     var showTimeoutDialog by mutableStateOf(false)
@@ -188,12 +190,56 @@ fun SettingsDialogHost(
                         companion.javaClass.getMethod("clearMemoryCache").invoke(companion)
                     }
                     runCatching {
-                        Class.forName("com.freedom.player.feature.networkstorage.thumbnail.NetworkThumbnailLoader\$Companion")
+                        val netThumbCls = Class.forName("com.freedom.player.feature.networkstorage.thumbnail.NetworkThumbnailLoader")
+                        val companion = netThumbCls.getField("Companion").get(null)
+                        companion.javaClass.getMethod("clearCache", android.content.Context::class.java).invoke(companion, context)
                     }
                     Toast.makeText(context, "Thumbnail cache cleared", Toast.LENGTH_SHORT).show()
                 }
             },
             onDismiss = { dialogState.showClearCacheDialog = false }
+        )
+    }
+
+    if (dialogState.showClearNetworkCacheDialog) {
+        MorpheConfirmationDialog(
+            title = "Clear Network Cache & Memory?",
+            message = "This will clear cached remote folder/video scans, duration metadata, network thumbnail RAM & disk cache, and stop active stream proxies. Your saved servers and credentials will be kept.",
+            confirmButtonText = "CLEAR CACHE",
+            isDestructive = false,
+            onConfirm = {
+                scope.launch {
+                    runCatching {
+                        val clazz = Class.forName("com.freedom.player.feature.networkstorage.NetworkStorageManager")
+                        val getInst = clazz.getMethod("getInstance", android.content.Context::class.java)
+                        val inst = getInst.invoke(null, context)
+                        clazz.getMethod("clearNetworkCacheAndMemory").invoke(inst)
+                    }
+                    Toast.makeText(context, "Network cache and memory cleared", Toast.LENGTH_SHORT).show()
+                }
+            },
+            onDismiss = { dialogState.showClearNetworkCacheDialog = false }
+        )
+    }
+
+    if (dialogState.showResetNetworkPrefsDialog) {
+        MorpheConfirmationDialog(
+            title = "Reset Network View Preferences?",
+            message = "This will restore all per-server and per-folder Network Storage view types, column counts, sort orders, and group-by settings to factory defaults.",
+            confirmButtonText = "RESET PREFERENCES",
+            isDestructive = true,
+            onConfirm = {
+                scope.launch {
+                    runCatching {
+                        val clazz = Class.forName("com.freedom.player.feature.networkstorage.NetworkStorageManager")
+                        val getInst = clazz.getMethod("getInstance", android.content.Context::class.java)
+                        val inst = getInst.invoke(null, context)
+                        clazz.getMethod("resetNetworkViewPreferences").invoke(inst)
+                    }
+                    Toast.makeText(context, "Network view preferences reset", Toast.LENGTH_SHORT).show()
+                }
+            },
+            onDismiss = { dialogState.showResetNetworkPrefsDialog = false }
         )
     }
 
@@ -1405,6 +1451,14 @@ fun SettingsDialogHost(
                 onUpdateSettings(cleanSettings)
                 scope.launch {
                     store.clearAllHistoryAndBookmarks()
+                    runCatching {
+                        val clazz = Class.forName("com.freedom.player.feature.networkstorage.NetworkStorageManager")
+                        val getInst = clazz.getMethod("getInstance", android.content.Context::class.java)
+                        val inst = getInst.invoke(null, context)
+                        clazz.getMethod("clearAllWatchStates").invoke(inst)
+                        clazz.getMethod("clearNetworkCacheAndMemory").invoke(inst)
+                        clazz.getMethod("resetNetworkViewPreferences").invoke(inst)
+                    }
                 }
                 dialogState.showResetSettingsDialog = false
                 Toast.makeText(context, "All settings restored to factory defaults", Toast.LENGTH_LONG).show()
@@ -1568,22 +1622,26 @@ fun FCastDeviceNameDialog(
         mutableStateOf(currentName.ifBlank { "FreedomPlayer (${android.os.Build.MODEL})" })
     }
 
+    val onAccentColor = com.freedom.player.core.ui.contrastTextOn(colors.accent)
+
     Dialog(onDismissRequest = onDismiss) {
         Box(
             modifier = Modifier
                 .widthIn(max = 380.dp)
                 .fillMaxWidth(0.92f)
-                .clip(RoundedCornerShape(18.dp))
-                .background(colors.surfaceContainer)
-                .border(1.dp, colors.outlineVariant, RoundedCornerShape(18.dp))
-                .padding(20.dp)
+                .clip(RoundedCornerShape(28.dp))
+                .background(colors.surfaceContainerHigh)
+                .border(1.dp, colors.outlineVariant, RoundedCornerShape(28.dp))
+                .padding(22.dp)
         ) {
             Column {
                 BasicText(
                     text = "Cast Device Display Name",
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     style = TextStyle(
                         color = colors.text,
-                        fontSize = 17.sp,
+                        fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
                     )
                 )
@@ -1591,7 +1649,7 @@ fun FCastDeviceNameDialog(
                 BasicText(
                     text = "Name visible to other devices on the Wi-Fi network",
                     style = TextStyle(
-                        color = colors.textSecondary,
+                        color = colors.onSurfaceVariant,
                         fontSize = 12.sp
                     )
                 )
@@ -1612,9 +1670,9 @@ fun FCastDeviceNameDialog(
                     }),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Color.White.copy(alpha = 0.08f))
-                        .border(1.dp, colors.outlineVariant, RoundedCornerShape(10.dp))
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(colors.text.copy(alpha = 0.06f))
+                        .border(1.dp, colors.outlineVariant, RoundedCornerShape(14.dp))
                         .padding(horizontal = 12.dp, vertical = 10.dp)
                 )
 
@@ -1626,14 +1684,17 @@ fun FCastDeviceNameDialog(
                 ) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .touchTarget(minHeight = 48.dp)
+                            .clip(RoundedCornerShape(50))
                             .clickable { onDismiss() }
-                            .padding(horizontal = 14.dp, vertical = 8.dp)
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.Center
                     ) {
                         BasicText(
                             text = "Cancel",
+                            maxLines = 1,
                             style = TextStyle(
-                                color = colors.textSecondary,
+                                color = colors.onSurfaceVariant,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium
                             )
@@ -1642,15 +1703,18 @@ fun FCastDeviceNameDialog(
                     Spacer(modifier = Modifier.width(8.dp))
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .touchTarget(minHeight = 48.dp)
+                            .clip(RoundedCornerShape(50))
                             .background(colors.accent)
                             .clickable { onSave(text.trim()) }
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .padding(horizontal = 20.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.Center
                     ) {
                         BasicText(
                             text = "Save",
+                            maxLines = 1,
                             style = TextStyle(
-                                color = Color.Black,
+                                color = onAccentColor,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold
                             )

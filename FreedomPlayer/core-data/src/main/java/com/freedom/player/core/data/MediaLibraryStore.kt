@@ -1487,5 +1487,57 @@ class MediaLibraryStore(private val context: Context) {
         dbHelper.restoreWatchStates(localOnly)
         _watchStatesFlow.value = localOnly
     }
+
+    /**
+     * Reads all initial browser preferences in a single batch so callers can pre-load them
+     * on Dispatchers.IO before first Compose composition.
+     */
+    fun getBrowserStartupPrefsSync(): BrowserStartupPrefs {
+        return BrowserStartupPrefs(
+            hasCompletedOnboarding = hasCompletedOnboarding(),
+            activeBrowserFolder = getActiveBrowserFolder(),
+            activeBrowserTab = getActiveBrowserTab(),
+            folderIsListView = getFolderViewTypeSync(),
+            globalVideoIsListView = getGlobalVideoViewTypeSync(),
+            perFolderViewTypeMap = getPerFolderViewTypeMapSync(),
+            folderGroupBy = getFolderGroupBySync(),
+            globalVideoGroupBy = getGlobalVideoGroupBySync(),
+            perFolderGroupMap = getPerFolderGroupMapSync(),
+            folderColumnCount = getFolderColumnCountSync(),
+            globalVideoColumnCount = getGlobalVideoColumnCountSync(),
+            perFolderColumnCountMap = getPerFolderColumnCountMapSync(),
+            folderSort = getFolderSortSync(),
+            globalVideoSort = getGlobalVideoSortSync(),
+            perFolderSortMap = getPerFolderSortMapSync(),
+            unplayedCounts = getFastUnplayedCounts(),
+            lastPlayedPath = getFastLastPlayedPath(),
+            lastPlayedTitle = getFastLastPlayedTitle()
+        )
+    }
 }
+
+/**
+ * Immutable snapshot of browser startup preferences pre-loaded off the main thread.
+ */
+data class BrowserStartupPrefs(
+    val hasCompletedOnboarding: Boolean,
+    val activeBrowserFolder: Triple<String?, String, String>,
+    val activeBrowserTab: Int,
+    val folderIsListView: Boolean,
+    val globalVideoIsListView: Boolean,
+    val perFolderViewTypeMap: Map<String, Boolean>,
+    val folderGroupBy: Pair<String, Boolean>,
+    val globalVideoGroupBy: Pair<String, Boolean>,
+    val perFolderGroupMap: Map<String, FolderGroupPref>,
+    val folderColumnCount: Int,
+    val globalVideoColumnCount: Int,
+    val perFolderColumnCountMap: Map<String, Int>,
+    val folderSort: Pair<String, Boolean>,
+    val globalVideoSort: Pair<String, Boolean>,
+    val perFolderSortMap: Map<String, FolderSortPref>,
+    val unplayedCounts: Map<String, Int>,
+    val lastPlayedPath: String?,
+    val lastPlayedTitle: String?
+)
+
 

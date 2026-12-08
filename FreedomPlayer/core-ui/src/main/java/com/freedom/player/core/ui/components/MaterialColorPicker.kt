@@ -685,20 +685,22 @@ fun MaterialColorPickerDialog(
                     }
 
                     // Apply
+                    val onAccentColor = if (colors.accent.luminance() > 0.55f) Color(0xFF0F172A) else Color.White
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(50))
                             .background(colors.accent)
                             .clickable {
                                 onColorSelected(selectedHex)
                                 onDismiss()
                             }
-                            .padding(vertical = 10.dp, horizontal = 18.dp)
+                            .padding(vertical = 10.dp, horizontal = 20.dp)
                     ) {
                         BasicText(
                             text = "Apply",
+                            maxLines = 1,
                             style = TextStyle(
-                                color = Color.White,
+                                color = onAccentColor,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
                             )

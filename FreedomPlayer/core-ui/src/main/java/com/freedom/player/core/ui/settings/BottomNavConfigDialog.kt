@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -261,9 +262,10 @@ fun BottomNavConfigDialog(
 
                     Spacer(modifier = Modifier.width(8.dp))
 
+                    val onAccentColor = if (colors.accent.luminance() > 0.55f) Color(0xFF0F172A) else Color.White
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(50))
                             .background(colors.accent)
                             .clickable {
                                 // Guarantee local media remains enabled
@@ -281,8 +283,9 @@ fun BottomNavConfigDialog(
                     ) {
                         BasicText(
                             text = "Save",
+                            maxLines = 1,
                             style = TextStyle(
-                                color = Color.White,
+                                color = onAccentColor,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
                             )

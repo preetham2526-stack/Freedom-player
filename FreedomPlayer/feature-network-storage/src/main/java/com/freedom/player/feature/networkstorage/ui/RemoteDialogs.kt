@@ -19,8 +19,10 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -101,6 +103,7 @@ internal fun RemoteBaseModal(
                         indication = null,
                         onClick = {}
                     )
+                    .verticalScroll(rememberScrollState())
                     .padding(24.dp)
             ) {
                 content()
@@ -147,7 +150,8 @@ internal fun RemoteModalActionButtons(
         ) {
             BasicText(
                 text = confirmText,
-                style = TextStyle(color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                maxLines = 1,
+                style = TextStyle(color = contrastTextOn(finalConfirmColor), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             )
         }
     }
@@ -244,12 +248,14 @@ internal fun RemoteSortDialog(
     isFolderView: Boolean,
     currentMode: RemoteSortMode,
     currentAscending: Boolean,
+    initialApplyToAll: Boolean = false,
     onDismiss: () -> Unit,
-    onApply: (mode: RemoteSortMode, ascending: Boolean) -> Unit
+    onApply: (mode: RemoteSortMode, ascending: Boolean, applyToAll: Boolean) -> Unit
 ) {
     val colors = LocalFreedomColors.current
     var selectedMode by remember { mutableStateOf(currentMode) }
     var selectedAsc by remember { mutableStateOf(currentAscending) }
+    var applyToAll by remember { mutableStateOf(initialApplyToAll) }
 
     RemoteBaseModal(onDismiss = onDismiss) {
         BasicText(
@@ -271,18 +277,36 @@ internal fun RemoteSortDialog(
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.1f)))
+        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.outlineVariant))
         Spacer(modifier = Modifier.height(10.dp))
 
         RemoteRadioRow("Ascending", selectedAsc) { selectedAsc = true }
         RemoteRadioRow("Descending", !selectedAsc) { selectedAsc = false }
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(10.dp))
+        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.outlineVariant))
+        Spacer(modifier = Modifier.height(10.dp))
+
+        BasicText(
+            text = "Apply to",
+            style = TextStyle(color = colors.textSecondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+
+        if (isFolderView) {
+            RemoteRadioRow("Folder list only", !applyToAll) { applyToAll = false }
+            RemoteRadioRow("All folders & video files", applyToAll) { applyToAll = true }
+        } else {
+            RemoteRadioRow("This folder only", !applyToAll) { applyToAll = false }
+            RemoteRadioRow("All folders", applyToAll) { applyToAll = true }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         RemoteModalActionButtons(
             onCancel = onDismiss,
             onConfirm = {
-                onApply(selectedMode, selectedAsc)
+                onApply(selectedMode, selectedAsc, applyToAll)
                 onDismiss()
             }
         )
@@ -291,12 +315,15 @@ internal fun RemoteSortDialog(
 
 @Composable
 internal fun RemoteViewTypeDialog(
+    isFolderView: Boolean,
     currentIsList: Boolean,
+    initialFolderOnly: Boolean = !isFolderView,
     onDismiss: () -> Unit,
-    onApply: (isList: Boolean) -> Unit
+    onApply: (isList: Boolean, folderOnly: Boolean) -> Unit
 ) {
     val colors = LocalFreedomColors.current
     var selectedIsList by remember { mutableStateOf(currentIsList) }
+    var folderOnly by remember { mutableStateOf(initialFolderOnly) }
 
     RemoteBaseModal(onDismiss = onDismiss) {
         BasicText(
@@ -309,12 +336,22 @@ internal fun RemoteViewTypeDialog(
         RemoteRadioRow("Grid", !selectedIsList) { selectedIsList = false }
         RemoteRadioRow("List", selectedIsList) { selectedIsList = true }
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(10.dp))
+        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.outlineVariant))
+        Spacer(modifier = Modifier.height(10.dp))
+
+        RemoteCheckboxRow(
+            label = if (isFolderView) "Apply to all folders too" else "Use for this folder only",
+            checked = folderOnly,
+            onCheckedChange = { folderOnly = it }
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         RemoteModalActionButtons(
             onCancel = onDismiss,
             onConfirm = {
-                onApply(selectedIsList)
+                onApply(selectedIsList, folderOnly)
                 onDismiss()
             }
         )
@@ -323,33 +360,117 @@ internal fun RemoteViewTypeDialog(
 
 @Composable
 internal fun RemoteColumnCountDialog(
+    isFolderView: Boolean,
     currentCount: Int,
+    initialFolderOnly: Boolean = !isFolderView,
     onDismiss: () -> Unit,
-    onApply: (count: Int) -> Unit
+    onApply: (count: Int, folderOnly: Boolean) -> Unit
 ) {
     val colors = LocalFreedomColors.current
-    var count by remember { mutableIntStateOf(currentCount) }
+    val options = if (isFolderView) listOf(2, 3, 4) else listOf(1, 2, 3, 4)
+    val defaultCount = if (isFolderView) RemoteBrowserViewPrefs.DEFAULT_FOLDER_COLUMNS else RemoteBrowserViewPrefs.DEFAULT_VIDEO_COLUMNS
+    var count by remember { mutableIntStateOf(currentCount.coerceIn(options.first(), options.last())) }
+    var folderOnly by remember { mutableStateOf(initialFolderOnly) }
 
     RemoteBaseModal(onDismiss = onDismiss) {
         BasicText(
-            text = "Column count",
+            text = if (isFolderView) "Folder column count" else "Video column count",
             style = TextStyle(color = colors.text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         )
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        listOf(1, 2, 3, 4).forEach { c ->
-            RemoteRadioRow("$c column${if (c > 1) "s" else ""}", count == c) {
+        options.forEach { c ->
+            val base = "$c column${if (c > 1) "s" else ""}"
+            val label = if (c == defaultCount) "$base (Default)" else base
+            RemoteRadioRow(label, count == c) {
                 count = c
             }
         }
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(10.dp))
+        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.outlineVariant))
+        Spacer(modifier = Modifier.height(10.dp))
+
+        RemoteCheckboxRow(
+            label = if (isFolderView) "Apply to all folders too" else "Use for this folder only",
+            checked = folderOnly,
+            onCheckedChange = { folderOnly = it }
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         RemoteModalActionButtons(
             onCancel = onDismiss,
             onConfirm = {
-                onApply(count)
+                onApply(count, folderOnly)
+                onDismiss()
+            }
+        )
+    }
+}
+
+@Composable
+internal fun RemoteGroupByDialog(
+    isFolderView: Boolean,
+    currentGroup: String,
+    currentAscending: Boolean,
+    initialFolderOnly: Boolean = !isFolderView,
+    onDismiss: () -> Unit,
+    onConfirm: (groupOption: String, ascending: Boolean, folderOnly: Boolean) -> Unit
+) {
+    val colors = LocalFreedomColors.current
+    var selectedGroup by remember { mutableStateOf(currentGroup) }
+    var selectedAsc by remember { mutableStateOf(currentAscending) }
+    var folderOnly by remember { mutableStateOf(initialFolderOnly) }
+
+    val options = listOf(
+        "Do not group files",
+        "Last modified (daily)",
+        "Last modified (monthly)"
+    )
+
+    RemoteBaseModal(onDismiss = onDismiss) {
+        BasicText(
+            text = "Group by",
+            style = TextStyle(color = colors.text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        options.forEach { opt ->
+            RemoteRadioRow(opt, selectedGroup == opt) { selectedGroup = opt }
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.outlineVariant))
+        Spacer(modifier = Modifier.height(10.dp))
+
+        BasicText(
+            text = "Order",
+            style = TextStyle(color = colors.textSecondary, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+
+        RemoteRadioRow("Ascending", selectedAsc) { selectedAsc = true }
+        RemoteRadioRow("Descending", !selectedAsc) { selectedAsc = false }
+
+        Spacer(modifier = Modifier.height(10.dp))
+        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.outlineVariant))
+        Spacer(modifier = Modifier.height(10.dp))
+
+        RemoteCheckboxRow(
+            label = if (isFolderView) "Apply to all folders too" else "Use for this folder only",
+            checked = folderOnly,
+            onCheckedChange = { folderOnly = it }
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        RemoteModalActionButtons(
+            onCancel = onDismiss,
+            onConfirm = {
+                onConfirm(selectedGroup, selectedAsc, folderOnly)
                 onDismiss()
             }
         )

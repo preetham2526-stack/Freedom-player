@@ -21,8 +21,8 @@ android {
         applicationId = "com.freedom.player"
         minSdk = 24
         targetSdk = 34
-        versionCode = 309
-        versionName = "1.0-dev309"
+        versionCode = 310
+        versionName = "1.0-dev310"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

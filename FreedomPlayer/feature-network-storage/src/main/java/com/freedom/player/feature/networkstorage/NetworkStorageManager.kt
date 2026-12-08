@@ -442,10 +442,35 @@ class NetworkStorageManager private constructor(context: Context) {
         val credential = vault.getCredential(profile.id)
         val res = getClient(profile.type).renameItem(profile, credential, item, newName)
         if (res.isSuccess) {
-            val updatedVideos = getCachedVideos(profile.id).map {
-                if (it.id == item.id || it.path == item.path) it.copy(name = newName) else it
+            if (item.isDirectory) {
+                val sep = if (item.path.contains('\\')) '\\' else '/'
+                val parentPath = item.path.trimEnd('/', '\\').substringBeforeLast(sep, "")
+                val newFolderPath = if (parentPath.isBlank()) newName else "$parentPath$sep$newName"
+                val updatedFolders = getCachedFolders(profile.id).map { folder ->
+                    if (folder.path == item.path || folder.id == item.id) {
+                        folder.copy(id = newFolderPath, name = newName, path = newFolderPath)
+                    } else if (folder.path.startsWith("${item.path}$sep")) {
+                        val suffix = folder.path.removePrefix(item.path)
+                        val shifted = "$newFolderPath$suffix"
+                        folder.copy(id = shifted, path = shifted)
+                    } else folder
+                }
+                saveCachedFolders(profile.id, updatedFolders)
+
+                val updatedVideos = getCachedVideos(profile.id).map { video ->
+                    if (video.path.startsWith("${item.path}$sep")) {
+                        val suffix = video.path.removePrefix(item.path)
+                        val shifted = "$newFolderPath$suffix"
+                        video.copy(id = shifted, path = shifted)
+                    } else video
+                }
+                saveCachedVideos(profile.id, updatedVideos)
+            } else {
+                val updatedVideos = getCachedVideos(profile.id).map {
+                    if (it.id == item.id || it.path == item.path) it.copy(name = newName) else it
+                }
+                saveCachedVideos(profile.id, updatedVideos)
             }
-            saveCachedVideos(profile.id, updatedVideos)
         }
         return res
     }
@@ -618,6 +643,35 @@ class NetworkStorageManager private constructor(context: Context) {
             editor.remove("network_last_played_json")
             editor.apply()
         }
+    }
+
+    /**
+     * Clears cached directory/video scan metadata, duration cache, active navigation state,
+     * stops active loopback stream servers, and evicts network thumbnail RAM + disk caches.
+     */
+    fun clearNetworkCacheAndMemory() {
+        stopActiveLoopbackServers()
+        val editor = networkPrefs.edit()
+        val cachePrefixes = listOf(
+            "cached_folders_",
+            "cached_videos_",
+            "duration_",
+            "active_folder_path_"
+        )
+        networkPrefs.all.keys.forEach { key ->
+            if (key == "active_server_id" || cachePrefixes.any { key.startsWith(it) }) {
+                editor.remove(key)
+            }
+        }
+        editor.apply()
+        com.freedom.player.feature.networkstorage.thumbnail.NetworkThumbnailLoader.clearCache(appContext)
+    }
+
+    /**
+     * Resets all per-server and per-folder Network Storage view, column, sort, and group-by preferences.
+     */
+    fun resetNetworkViewPreferences() {
+        com.freedom.player.feature.networkstorage.ui.RemoteBrowserViewPrefs(appContext).resetAll()
     }
 
     fun resetAllRecentHistory() {

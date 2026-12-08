@@ -888,6 +888,11 @@ fun SettingsScreen(
                                                     if (thumbDir.exists()) thumbDir.deleteRecursively()
                                                     val thumbDirV3 = File(context.cacheDir, "thumbnails_v3")
                                                     if (thumbDirV3.exists()) thumbDirV3.deleteRecursively()
+                                                    runCatching {
+                                                        val netThumbCls = Class.forName("com.freedom.player.feature.networkstorage.thumbnail.NetworkThumbnailLoader")
+                                                        val companion = netThumbCls.getField("Companion").get(null)
+                                                        companion.javaClass.getMethod("clearCache", android.content.Context::class.java).invoke(companion, context)
+                                                    }
                                                     thumbnailCacheSizeMb = 0.0
                                                 }
                                             },
@@ -896,6 +901,8 @@ fun SettingsScreen(
                                             onShowThumbnailPositionDialog = { dialogState.showThumbnailPositionDialog = true },
                                             onShowClearHistoryDialog = { dialogState.showClearHistoryDialog = true },
                                             onShowClearCacheDialog = { dialogState.showClearCacheDialog = true },
+                                            onShowClearNetworkCacheDialog = { dialogState.showClearNetworkCacheDialog = true },
+                                            onShowResetNetworkPrefsDialog = { dialogState.showResetNetworkPrefsDialog = true },
                                             onShowBottomNavConfigDialog = { dialogState.showBottomNavConfigDialog = true },
                                             onShowBadgeColorDialog = { dialogState.showBadgeColorSettingsDialog = true }
                                         )

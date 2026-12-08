@@ -207,6 +207,157 @@ fun RemoteMediaFolderCard(
 }
 
 /**
+ * 1:1 Parity with FreedomPlayer's FolderListRowV2 for Network Storage FolderScreen List View.
+ */
+@Composable
+fun RemoteMediaFolderListRow(
+    folder: RemoteMediaFolder,
+    isSelected: Boolean = false,
+    isLastPlayed: Boolean = false,
+    unplayedCount: Int = folder.videoCount,
+    showUnplayedBadge: Boolean = true,
+    isPinned: Boolean = false,
+    selectionMode: Boolean = false,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
+) {
+    val colors = LocalFreedomColors.current
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(
+                when {
+                    isSelected -> colors.accent.copy(alpha = 0.16f)
+                    isLastPlayed -> colors.accent.copy(alpha = 0.08f)
+                    else -> colors.surface
+                }
+            )
+            .then(
+                if (isSelected) {
+                    Modifier.border(1.5.dp, colors.accent.copy(alpha = 0.55f), RoundedCornerShape(20.dp))
+                } else {
+                    Modifier
+                }
+            )
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            )
+            .padding(vertical = 10.dp, horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier.size(width = 54.dp, height = 40.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            FolderIcon(
+                color = colors.folderColor,
+                modifier = Modifier.size(width = 50.dp, height = 36.dp)
+            )
+
+            Image(
+                painter = painterResource(CoreUiR.drawable.ic_m3_cloud),
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(colors.accent),
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .offset(y = 2.dp)
+                    .size(16.dp)
+            )
+
+            if (isPinned && !selectionMode) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .offset(x = (-2).dp, y = (-2).dp)
+                        .size(16.dp)
+                        .clip(CircleShape)
+                        .background(colors.accent.copy(alpha = 0.22f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(CoreUiR.drawable.ic_m3_floating_pin),
+                        contentDescription = "Pinned",
+                        colorFilter = ColorFilter.tint(colors.accent),
+                        modifier = Modifier.size(10.dp)
+                    )
+                }
+            }
+
+            if (selectionMode) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = 2.dp, y = (-2).dp)
+                        .size(18.dp)
+                        .clip(CircleShape)
+                        .background(if (isSelected) colors.accent else Color.Black.copy(alpha = 0.5f))
+                        .border(1.5.dp, Color.White, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (isSelected) {
+                        val checkTint = contrastTextOn(colors.accent)
+                        Canvas(modifier = Modifier.size(9.dp)) {
+                            val w = size.width
+                            val h = size.height
+                            val stroke = 2f.dp.toPx()
+                            drawLine(checkTint, Offset(w * 0.15f, h * 0.5f), Offset(w * 0.45f, h * 0.8f), strokeWidth = stroke, cap = StrokeCap.Round)
+                            drawLine(checkTint, Offset(w * 0.45f, h * 0.8f), Offset(w * 0.85f, h * 0.2f), strokeWidth = stroke, cap = StrokeCap.Round)
+                        }
+                    }
+                }
+            } else if (unplayedCount > 0 && showUnplayedBadge) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = 2.dp, y = (-2).dp)
+                        .clip(CircleShape)
+                        .background(colors.badgeColor)
+                        .padding(horizontal = 6.dp, vertical = 1.5.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    BasicText(
+                        text = if (unplayedCount > 99) "99+" else "$unplayedCount",
+                        style = TextStyle(
+                            color = contrastTextOn(colors.badgeColor),
+                            fontSize = 9.5.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.width(14.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
+            BasicText(
+                text = cleanDisplayTitle(folder.name),
+                style = TextStyle(
+                    color = if (isLastPlayed) colors.accent else colors.text,
+                    fontSize = 14.5.sp,
+                    fontFamily = FontFamily.Default,
+                    fontWeight = if (isLastPlayed) FontWeight.SemiBold else FontWeight.Medium
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            val countText = if (folder.videoCount == 1) "1 video" else "${folder.videoCount} videos"
+            val sub = if (!folder.storageLabel.isNullOrBlank()) "$countText • ${folder.storageLabel}" else countText
+            BasicText(
+                text = sub,
+                style = TextStyle(color = colors.textSecondary, fontSize = 11.5.sp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+/**
  * 1:1 Parity with FreedomPlayer's FolderCardV2:
  * - Compact folder silhouette (FolderIcon) in theme accent
  * - Centered network cloud badge

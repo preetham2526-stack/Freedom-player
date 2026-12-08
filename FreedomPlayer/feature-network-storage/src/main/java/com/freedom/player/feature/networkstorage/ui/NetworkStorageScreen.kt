@@ -49,6 +49,7 @@ fun NetworkStorageScreen(
     isMiniPlayerVisible: Boolean = false,
     onUnlockPrivacy: () -> Unit = { NetworkPrivacyGate.setPrivacyMode(false) },
     onOpenNetworkStream: (() -> Unit)? = null,
+    onSettingsUpdated: ((AppSettings) -> Unit)? = null,
     onPlayVideo: (title: String, streamUri: String, sizeBytes: Long) -> Unit
 ) {
     val colors = LocalFreedomColors.current
@@ -88,6 +89,7 @@ fun NetworkStorageScreen(
             thumbnailFramePosition = thumbnailFramePosition,
             appSettings = appSettings,
             isMiniPlayerVisible = isMiniPlayerVisible,
+            onSettingsUpdated = onSettingsUpdated,
             onBack = {
                 activeBrowsingProfile = null
                 storageManager.setActiveServerId(null)

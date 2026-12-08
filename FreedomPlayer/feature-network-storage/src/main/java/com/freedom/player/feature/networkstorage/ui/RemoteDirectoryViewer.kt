@@ -77,6 +77,8 @@ import com.freedom.player.core.ui.components.SearchIcon
 import com.freedom.player.core.ui.components.SortBarsIcon
 import com.freedom.player.core.ui.components.ThreeDotsIcon
 import com.freedom.player.core.ui.components.touchTarget
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import com.freedom.player.feature.networkstorage.NetworkStorageManager
 import com.freedom.player.feature.networkstorage.download.RemoteMediaDownloader
@@ -99,6 +101,7 @@ fun RemoteDirectoryViewer(
     thumbnailFramePosition: Float = 0.15f,
     appSettings: AppSettings = remember { AppSettings() },
     isMiniPlayerVisible: Boolean = false,
+    onSettingsUpdated: ((AppSettings) -> Unit)? = null,
     onBack: () -> Unit,
     onPlayVideo: (title: String, streamUri: String, sizeBytes: Long) -> Unit
 ) {
@@ -114,7 +117,7 @@ fun RemoteDirectoryViewer(
     LaunchedEffect(thumbnailFramePosition) {
         thumbnailLoader.framePositionPercent = thumbnailFramePosition
     }
-    val prefs = remember { context.getSharedPreferences("network_browser_prefs", Context.MODE_PRIVATE) }
+    val viewPrefs = remember { RemoteBrowserViewPrefs(context) }
     val watchStates by storageManager.watchStates.collectAsState()
     val lastPlayedNetworkVideo by storageManager.lastPlayedVideo.collectAsState()
 
@@ -126,14 +129,66 @@ fun RemoteDirectoryViewer(
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var lastPlayedId by remember { mutableStateOf<String?>(null) }
 
-    var isListView by remember { mutableStateOf(prefs.getBoolean("is_list_view", false)) }
-    var folderColumnCount by remember { mutableIntStateOf(prefs.getInt("folder_columns", 3).coerceIn(1, 4)) }
-    var videoColumnCount by remember { mutableIntStateOf(prefs.getInt("video_columns", 2).coerceIn(1, 4)) }
-    var sortMode by remember {
-        val s = prefs.getString("sort_mode", RemoteSortMode.NAME.name) ?: RemoteSortMode.NAME.name
-        mutableStateOf(runCatching { RemoteSortMode.valueOf(s) }.getOrDefault(RemoteSortMode.NAME))
+    // Per-server + per-folder View Type (Grid vs List)
+    var folderIsListView by remember(profile.id) { mutableStateOf(viewPrefs.getFolderIsListView(profile.id)) }
+    var globalVideoIsListView by remember(profile.id) { mutableStateOf(viewPrefs.getGlobalVideoIsListView(profile.id)) }
+    var perFolderViewTypeMap by remember(profile.id) { mutableStateOf(viewPrefs.getPerFolderViewTypeMap(profile.id)) }
+    val currentFolderViewTypePref = remember(selectedFolder?.path, perFolderViewTypeMap, globalVideoIsListView) {
+        val fPath = selectedFolder?.path
+        val folderPref = fPath?.let { perFolderViewTypeMap[it] }
+        if (folderPref != null) folderPref to true else globalVideoIsListView to false
     }
-    var sortAscending by remember { mutableStateOf(prefs.getBoolean("sort_ascending", true)) }
+    val activeVideoIsListView = currentFolderViewTypePref.first
+    val isCurrentFolderCustomViewType = currentFolderViewTypePref.second
+    val isListView = if (selectedFolder == null) folderIsListView else activeVideoIsListView
+
+    // Per-server + per-folder Column Count
+    var folderColumnCount by remember(profile.id) { mutableIntStateOf(viewPrefs.getFolderColumnCount(profile.id)) }
+    var globalVideoColumnCount by remember(profile.id) { mutableIntStateOf(viewPrefs.getGlobalVideoColumnCount(profile.id)) }
+    var perFolderColumnCountMap by remember(profile.id) { mutableStateOf(viewPrefs.getPerFolderColumnCountMap(profile.id)) }
+    val currentFolderColumnCountPref = remember(selectedFolder?.path, perFolderColumnCountMap, globalVideoColumnCount) {
+        val fPath = selectedFolder?.path
+        val folderPref = fPath?.let { perFolderColumnCountMap[it] }
+        if (folderPref != null) folderPref to true else globalVideoColumnCount to false
+    }
+    val activeVideoColumnCount = currentFolderColumnCountPref.first
+    val isCurrentFolderCustomColumnCount = currentFolderColumnCountPref.second
+
+    // Per-server + per-folder Sort Mode & Direction
+    val initFolderSort = remember(profile.id) { viewPrefs.getFolderSort(profile.id) }
+    var folderSortMode by remember(profile.id) { mutableStateOf(initFolderSort.first) }
+    var folderSortAscending by remember(profile.id) { mutableStateOf(initFolderSort.second) }
+    val initGlobalVideoSort = remember(profile.id) { viewPrefs.getGlobalVideoSort(profile.id) }
+    var globalVideoSortMode by remember(profile.id) { mutableStateOf(initGlobalVideoSort.first) }
+    var globalVideoSortAscending by remember(profile.id) { mutableStateOf(initGlobalVideoSort.second) }
+    var perFolderSortMap by remember(profile.id) { mutableStateOf(viewPrefs.getPerFolderSortMap(profile.id)) }
+    val currentFolderSortPref = remember(selectedFolder?.path, perFolderSortMap, globalVideoSortMode, globalVideoSortAscending) {
+        val fPath = selectedFolder?.path
+        val folderPref = fPath?.let { perFolderSortMap[it] }
+        if (folderPref != null) Triple(folderPref.first, folderPref.second, true)
+        else Triple(globalVideoSortMode, globalVideoSortAscending, false)
+    }
+    val activeVideoSortMode = currentFolderSortPref.first
+    val activeVideoSortAscending = currentFolderSortPref.second
+    val isCurrentFolderCustomSort = currentFolderSortPref.third
+
+    // Per-server + per-folder Group By
+    val initFolderGroup = remember(profile.id) { viewPrefs.getFolderGroupBy(profile.id) }
+    var folderGroupByOption by remember(profile.id) { mutableStateOf(initFolderGroup.first) }
+    var folderGroupByAscending by remember(profile.id) { mutableStateOf(initFolderGroup.second) }
+    val initGlobalVideoGroup = remember(profile.id) { viewPrefs.getGlobalVideoGroupBy(profile.id) }
+    var globalVideoGroupByOption by remember(profile.id) { mutableStateOf(initGlobalVideoGroup.first) }
+    var globalVideoGroupByAscending by remember(profile.id) { mutableStateOf(initGlobalVideoGroup.second) }
+    var perFolderGroupMap by remember(profile.id) { mutableStateOf(viewPrefs.getPerFolderGroupMap(profile.id)) }
+    val currentFolderGroupPref = remember(selectedFolder?.path, perFolderGroupMap, globalVideoGroupByOption, globalVideoGroupByAscending) {
+        val fPath = selectedFolder?.path
+        val folderPref = fPath?.let { perFolderGroupMap[it] }
+        if (folderPref != null) Triple(folderPref.first, folderPref.second, true)
+        else Triple(globalVideoGroupByOption, globalVideoGroupByAscending, false)
+    }
+    val activeVideoGroupByOption = currentFolderGroupPref.first
+    val activeVideoGroupByAscending = currentFolderGroupPref.second
+    val isCurrentFolderCustomGroup = currentFolderGroupPref.third
 
     var isSearchActive by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
@@ -149,6 +204,7 @@ fun RemoteDirectoryViewer(
     var showSortDialog by remember { mutableStateOf(false) }
     var showViewTypeDialog by remember { mutableStateOf(false) }
     var showColumnCountDialog by remember { mutableStateOf(false) }
+    var showGroupByDialog by remember { mutableStateOf(false) }
     var showPropertiesDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
@@ -299,25 +355,25 @@ fun RemoteDirectoryViewer(
         }
     }
 
-    val filteredFolders = remember(folders, searchQuery, sortMode, sortAscending, pinnedFolders) {
+    val filteredFolders = remember(folders, searchQuery, folderSortMode, folderSortAscending, pinnedFolders) {
         val q = searchQuery.trim()
         val list = if (q.isEmpty()) folders else folders.filter { it.name.contains(q, ignoreCase = true) }
-        val sorted = when (sortMode) {
-            RemoteSortMode.NAME -> if (sortAscending) list.sortedBy { it.name.lowercase() } else list.sortedByDescending { it.name.lowercase() }
-            RemoteSortMode.DATE -> if (sortAscending) list.sortedBy { it.dateModifiedMs } else list.sortedByDescending { it.dateModifiedMs }
-            RemoteSortMode.SIZE, RemoteSortMode.DURATION -> if (sortAscending) list.sortedBy { it.videoCount } else list.sortedByDescending { it.videoCount }
+        val sorted = when (folderSortMode) {
+            RemoteSortMode.NAME -> if (folderSortAscending) list.sortedBy { it.name.lowercase() } else list.sortedByDescending { it.name.lowercase() }
+            RemoteSortMode.DATE -> if (folderSortAscending) list.sortedBy { it.dateModifiedMs } else list.sortedByDescending { it.dateModifiedMs }
+            RemoteSortMode.SIZE, RemoteSortMode.DURATION -> if (folderSortAscending) list.sortedBy { it.videoCount } else list.sortedByDescending { it.videoCount }
         }
         sorted.sortedByDescending { pinnedFolders.contains(it.path) }
     }
 
-    val filteredVideos = remember(videos, searchQuery, sortMode, sortAscending) {
+    val filteredVideos = remember(videos, searchQuery, activeVideoSortMode, activeVideoSortAscending) {
         val q = searchQuery.trim()
         val list = if (q.isEmpty()) videos else videos.filter { it.name.contains(q, ignoreCase = true) }
-        when (sortMode) {
-            RemoteSortMode.NAME -> if (sortAscending) list.sortedBy { it.name.lowercase() } else list.sortedByDescending { it.name.lowercase() }
-            RemoteSortMode.DATE -> if (sortAscending) list.sortedBy { it.dateModifiedMs } else list.sortedByDescending { it.dateModifiedMs }
-            RemoteSortMode.SIZE -> if (sortAscending) list.sortedBy { it.sizeBytes } else list.sortedByDescending { it.sizeBytes }
-            RemoteSortMode.DURATION -> if (sortAscending) list.sortedBy { it.durationMs } else list.sortedByDescending { it.durationMs }
+        when (activeVideoSortMode) {
+            RemoteSortMode.NAME -> if (activeVideoSortAscending) list.sortedBy { it.name.lowercase() } else list.sortedByDescending { it.name.lowercase() }
+            RemoteSortMode.DATE -> if (activeVideoSortAscending) list.sortedBy { it.dateModifiedMs } else list.sortedByDescending { it.dateModifiedMs }
+            RemoteSortMode.SIZE -> if (activeVideoSortAscending) list.sortedBy { it.sizeBytes } else list.sortedByDescending { it.sizeBytes }
+            RemoteSortMode.DURATION -> if (activeVideoSortAscending) list.sortedBy { it.durationMs } else list.sortedByDescending { it.durationMs }
         }
     }
 
@@ -330,10 +386,46 @@ fun RemoteDirectoryViewer(
             val totalCount = if (selectedFolder == null) (filteredFolders.size + searchMatchingVideos.size) else filteredVideos.size
 
             val onDownloadSelected: () -> Unit = {
-                val toDownload = filteredVideos.filter { selectedIds.contains(it.id) }
+                val toDownload = if (selectedFolder != null) {
+                    filteredVideos.filter { selectedIds.contains(it.id) }
+                } else emptyList()
                 selectionMode = false
                 selectedIds = emptySet()
-                toDownload.firstOrNull()?.let { startDownload(it) }
+                if (toDownload.isNotEmpty()) {
+                    downloadJob?.cancel()
+                    downloadJob = scope.launch {
+                        var successCount = 0
+                        toDownload.forEach { item ->
+                            downloadingItem = item
+                            downloadBytesCopied = 0L
+                            downloadBytesTotal = item.sizeBytes
+                            val result = RemoteMediaDownloader.downloadMediaFile(
+                                context = context,
+                                item = item,
+                                storageManager = storageManager,
+                                onProgress = { copied, total ->
+                                    downloadBytesCopied = copied
+                                    downloadBytesTotal = total
+                                }
+                            )
+                            if (result.isSuccess) {
+                                successCount++
+                            } else if (toDownload.size == 1) {
+                                val err = NetworkErrorSanitizer.sanitize(result.exceptionOrNull())
+                                Toast.makeText(context, "Download failed: $err", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                        downloadingItem = null
+                        if (successCount > 0) {
+                            val msg = if (toDownload.size == 1) {
+                                "Downloaded ${toDownload[0].name} to Downloads/FreedomPlayer"
+                            } else {
+                                "Downloaded $successCount of ${toDownload.size} videos to Downloads/FreedomPlayer"
+                            }
+                            Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
             }
 
             val onShareSelected: () -> Unit = {
@@ -379,10 +471,14 @@ fun RemoteDirectoryViewer(
             }
 
             val onCopyPathSelected: () -> Unit = {
-                val first = filteredVideos.firstOrNull { selectedIds.contains(it.id) }
-                if (first != null) {
+                val targetPath = if (selectedFolder != null) {
+                    filteredVideos.firstOrNull { selectedIds.contains(it.id) }?.path
+                } else {
+                    filteredFolders.firstOrNull { selectedIds.contains(it.id) }?.path
+                }
+                if (targetPath != null) {
                     val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                    cb?.setPrimaryClip(ClipData.newPlainText("Remote Path", first.path))
+                    cb?.setPrimaryClip(ClipData.newPlainText("Remote Path", targetPath))
                     Toast.makeText(context, "Path copied to clipboard", Toast.LENGTH_SHORT).show()
                 }
                 selectionMode = false
@@ -446,6 +542,7 @@ fun RemoteDirectoryViewer(
                     if (selectedFolder != null) selectedFolder?.let { loadFolderVideos(it) } else loadServerFolders(forceRefresh = true)
                 },
                 onOpenViewType = { showViewTypeDialog = true },
+                onOpenGroupBy = { showGroupByDialog = true },
                 onOpenColumnCount = { showColumnCountDialog = true },
                 onOpenFolderColor = { showFolderColorDialog = true },
                 onOpenBadgeColor = { showBadgeColorDialog = true },
@@ -530,6 +627,8 @@ fun RemoteDirectoryViewer(
                         showWatchedBadge = appSettings.alreadyPlayedTag,
                         isListView = isListView,
                         columnCount = folderColumnCount,
+                        groupByOption = folderGroupByOption,
+                        groupByAscending = folderGroupByAscending,
                         selectedIds = selectedIds,
                         selectionMode = selectionMode,
                         listState = folderListState,
@@ -575,7 +674,9 @@ fun RemoteDirectoryViewer(
                     RemoteVideoGridContent(
                         videos = filteredVideos,
                         isListView = isListView,
-                        columnCount = videoColumnCount,
+                        columnCount = activeVideoColumnCount,
+                        groupByOption = activeVideoGroupByOption,
+                        groupByAscending = activeVideoGroupByAscending,
                         selectedIds = selectedIds,
                         selectionMode = selectionMode,
                         lastPlayedId = lastPlayedId,
@@ -683,42 +784,153 @@ fun RemoteDirectoryViewer(
     }
 
     if (showSortDialog) {
+        val isFolderView = (selectedFolder == null)
         RemoteSortDialog(
-            isFolderView = (selectedFolder == null),
-            currentMode = sortMode,
-            currentAscending = sortAscending,
+            isFolderView = isFolderView,
+            currentMode = if (isFolderView) folderSortMode else activeVideoSortMode,
+            currentAscending = if (isFolderView) folderSortAscending else activeVideoSortAscending,
+            initialApplyToAll = if (isFolderView) false else !isCurrentFolderCustomSort,
             onDismiss = { showSortDialog = false },
-            onApply = { mode, asc ->
-                sortMode = mode
-                sortAscending = asc
-                prefs.edit().putString("sort_mode", mode.name).putBoolean("sort_ascending", asc).apply()
+            onApply = { mode, asc, applyToAll ->
+                if (isFolderView) {
+                    folderSortMode = mode
+                    folderSortAscending = asc
+                    viewPrefs.saveFolderSort(profile.id, mode, asc)
+                    if (applyToAll) {
+                        globalVideoSortMode = mode
+                        globalVideoSortAscending = asc
+                        viewPrefs.saveGlobalVideoSort(profile.id, mode, asc)
+                        viewPrefs.clearAllPerFolderSorts(profile.id)
+                        perFolderSortMap = emptyMap()
+                    }
+                } else {
+                    val fPath = selectedFolder?.path
+                    if (!applyToAll && fPath != null) {
+                        viewPrefs.savePerFolderSort(profile.id, fPath, mode, asc)
+                        perFolderSortMap = viewPrefs.getPerFolderSortMap(profile.id)
+                    } else {
+                        globalVideoSortMode = mode
+                        globalVideoSortAscending = asc
+                        viewPrefs.saveGlobalVideoSort(profile.id, mode, asc)
+                        if (fPath != null) {
+                            viewPrefs.clearPerFolderSort(profile.id, fPath)
+                        }
+                        perFolderSortMap = viewPrefs.getPerFolderSortMap(profile.id)
+                    }
+                }
             }
         )
     }
 
     if (showViewTypeDialog) {
+        val isFolderView = (selectedFolder == null)
         RemoteViewTypeDialog(
+            isFolderView = isFolderView,
             currentIsList = isListView,
+            initialFolderOnly = if (isFolderView) false else isCurrentFolderCustomViewType,
             onDismiss = { showViewTypeDialog = false },
-            onApply = { isList ->
-                isListView = isList
-                prefs.edit().putBoolean("is_list_view", isList).apply()
+            onApply = { isList, folderOnly ->
+                if (isFolderView) {
+                    folderIsListView = isList
+                    viewPrefs.saveFolderIsListView(profile.id, isList)
+                    if (folderOnly) {
+                        globalVideoIsListView = isList
+                        viewPrefs.saveGlobalVideoIsListView(profile.id, isList)
+                        viewPrefs.clearAllPerFolderViewTypes(profile.id)
+                        perFolderViewTypeMap = emptyMap()
+                    }
+                } else {
+                    val fPath = selectedFolder?.path
+                    if (folderOnly && fPath != null) {
+                        viewPrefs.savePerFolderViewType(profile.id, fPath, isList)
+                        perFolderViewTypeMap = viewPrefs.getPerFolderViewTypeMap(profile.id)
+                    } else {
+                        globalVideoIsListView = isList
+                        viewPrefs.saveGlobalVideoIsListView(profile.id, isList)
+                        if (fPath != null) {
+                            viewPrefs.clearPerFolderViewType(profile.id, fPath)
+                        }
+                        perFolderViewTypeMap = viewPrefs.getPerFolderViewTypeMap(profile.id)
+                    }
+                }
             }
         )
     }
 
     if (showColumnCountDialog) {
-        val currentCols = if (selectedFolder == null) folderColumnCount else videoColumnCount
+        val isFolderView = (selectedFolder == null)
+        val currentCols = if (isFolderView) folderColumnCount else activeVideoColumnCount
+        val initFolderOnly = if (isFolderView) false else isCurrentFolderCustomColumnCount
         RemoteColumnCountDialog(
+            isFolderView = isFolderView,
             currentCount = currentCols,
+            initialFolderOnly = initFolderOnly,
             onDismiss = { showColumnCountDialog = false },
-            onApply = { count ->
-                if (selectedFolder == null) {
+            onApply = { count, folderOnly ->
+                if (isFolderView) {
                     folderColumnCount = count
-                    prefs.edit().putInt("folder_columns", count).apply()
+                    viewPrefs.saveFolderColumnCount(profile.id, count)
+                    if (folderOnly) {
+                        globalVideoColumnCount = count
+                        viewPrefs.saveGlobalVideoColumnCount(profile.id, count)
+                        viewPrefs.clearAllPerFolderColumnCounts(profile.id)
+                        perFolderColumnCountMap = emptyMap()
+                    }
                 } else {
-                    videoColumnCount = count
-                    prefs.edit().putInt("video_columns", count).apply()
+                    val fPath = selectedFolder?.path
+                    if (folderOnly && fPath != null) {
+                        viewPrefs.savePerFolderColumnCount(profile.id, fPath, count)
+                        perFolderColumnCountMap = viewPrefs.getPerFolderColumnCountMap(profile.id)
+                    } else {
+                        globalVideoColumnCount = count
+                        viewPrefs.saveGlobalVideoColumnCount(profile.id, count)
+                        if (fPath != null) {
+                            viewPrefs.clearPerFolderColumnCount(profile.id, fPath)
+                        }
+                        perFolderColumnCountMap = viewPrefs.getPerFolderColumnCountMap(profile.id)
+                    }
+                }
+            }
+        )
+    }
+
+    if (showGroupByDialog) {
+        val isFolderView = (selectedFolder == null)
+        val currentGroup = if (isFolderView) folderGroupByOption else activeVideoGroupByOption
+        val currentAsc = if (isFolderView) folderGroupByAscending else activeVideoGroupByAscending
+        val initFolderOnly = if (isFolderView) false else isCurrentFolderCustomGroup
+        RemoteGroupByDialog(
+            isFolderView = isFolderView,
+            currentGroup = currentGroup,
+            currentAscending = currentAsc,
+            initialFolderOnly = initFolderOnly,
+            onDismiss = { showGroupByDialog = false },
+            onConfirm = { opt, asc, folderOnly ->
+                if (isFolderView) {
+                    folderGroupByOption = opt
+                    folderGroupByAscending = asc
+                    viewPrefs.saveFolderGroupBy(profile.id, opt, asc)
+                    if (folderOnly) {
+                        globalVideoGroupByOption = opt
+                        globalVideoGroupByAscending = asc
+                        viewPrefs.saveGlobalVideoGroupBy(profile.id, opt, asc)
+                        viewPrefs.clearAllPerFolderGroups(profile.id)
+                        perFolderGroupMap = emptyMap()
+                    }
+                } else {
+                    val fPath = selectedFolder?.path
+                    if (folderOnly && fPath != null) {
+                        viewPrefs.savePerFolderGroup(profile.id, fPath, opt, asc)
+                        perFolderGroupMap = viewPrefs.getPerFolderGroupMap(profile.id)
+                    } else {
+                        globalVideoGroupByOption = opt
+                        globalVideoGroupByAscending = asc
+                        viewPrefs.saveGlobalVideoGroupBy(profile.id, opt, asc)
+                        if (fPath != null) {
+                            viewPrefs.clearPerFolderGroup(profile.id, fPath)
+                        }
+                        perFolderGroupMap = viewPrefs.getPerFolderGroupMap(profile.id)
+                    }
                 }
             }
         )
@@ -733,13 +945,32 @@ fun RemoteDirectoryViewer(
                 showDeleteDialog = false
                 val toDelete = if (selectedFolder != null) {
                     filteredVideos.filter { it.id in selectedIds }
-                } else emptyList()
+                } else {
+                    filteredFolders
+                        .filter { it.id in selectedIds }
+                        .map { folder ->
+                            RemoteMediaItem(
+                                id = folder.id,
+                                serverId = profile.id,
+                                serverType = profile.type,
+                                name = folder.name,
+                                path = folder.path,
+                                isDirectory = true,
+                                dateModifiedMs = folder.dateModifiedMs
+                            )
+                        }
+                }
 
                 scope.launch {
                     var successCount = 0
+                    var lastError: String? = null
                     toDelete.forEach { item ->
                         val res = storageManager.deleteItem(profile, item)
-                        if (res.isSuccess) successCount++
+                        if (res.isSuccess) {
+                            successCount++
+                        } else {
+                            lastError = res.exceptionOrNull()?.message
+                        }
                     }
                     selectionMode = false
                     selectedIds = emptySet()
@@ -747,7 +978,8 @@ fun RemoteDirectoryViewer(
                         Toast.makeText(context, "Deleted $successCount item(s)", Toast.LENGTH_SHORT).show()
                         selectedFolder?.let { loadFolderVideos(it) } ?: loadServerFolders(true)
                     } else {
-                        Toast.makeText(context, "Delete failed: Server may be read-only", Toast.LENGTH_SHORT).show()
+                        val msg = lastError ?: "Server may be read-only"
+                        Toast.makeText(context, "Delete failed: $msg", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -823,7 +1055,19 @@ fun RemoteDirectoryViewer(
     if (showRenameDialog) {
         val targetItem = if (selectedFolder != null) {
             filteredVideos.firstOrNull { it.id in selectedIds }
-        } else null
+        } else {
+            filteredFolders.firstOrNull { it.id in selectedIds }?.let { folder ->
+                RemoteMediaItem(
+                    id = folder.id,
+                    serverId = profile.id,
+                    serverType = profile.type,
+                    name = folder.name,
+                    path = folder.path,
+                    isDirectory = true,
+                    dateModifiedMs = folder.dateModifiedMs
+                )
+            }
+        }
 
         if (targetItem != null) {
             RemoteRenameDialog(
@@ -837,7 +1081,11 @@ fun RemoteDirectoryViewer(
                         selectedIds = emptySet()
                         if (res.isSuccess) {
                             Toast.makeText(context, "Renamed to $newName", Toast.LENGTH_SHORT).show()
-                            selectedFolder?.let { loadFolderVideos(it) }
+                            if (selectedFolder != null) {
+                                selectedFolder?.let { loadFolderVideos(it) }
+                            } else {
+                                loadServerFolders(forceRefresh = true)
+                            }
                         } else {
                             val msg = res.exceptionOrNull()?.message ?: "Not permitted"
                             Toast.makeText(context, "Rename failed: $msg", Toast.LENGTH_SHORT).show()
@@ -879,6 +1127,7 @@ fun RemoteDirectoryViewer(
             previewMode = ColorPickerPreviewMode.FOLDER,
             onColorSelected = { hex ->
                 showFolderColorDialog = false
+                onSettingsUpdated?.invoke(appSettings.copy(customFolderColorHex = hex))
                 scope.launch(Dispatchers.IO) {
                     MediaLibraryStore(context).saveCustomFolderColor(hex)
                 }
@@ -896,6 +1145,7 @@ fun RemoteDirectoryViewer(
             previewMode = ColorPickerPreviewMode.ACCENT,
             onColorSelected = { hex ->
                 showBadgeColorDialog = false
+                onSettingsUpdated?.invoke(appSettings.copy(customBadgeColorHex = hex))
                 scope.launch(Dispatchers.IO) {
                     MediaLibraryStore(context).saveCustomBadgeColor(hex)
                 }
@@ -1026,38 +1276,42 @@ private fun RemoteSelectionHeaderV2(
                     )
                 }
 
-                // 5. Rename Button
-                Box(
-                    modifier = Modifier
-                        .touchTarget()
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .clickable(onClick = onRename),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(CoreUiR.drawable.ic_m3_edit),
-                        contentDescription = "Rename",
-                        colorFilter = ColorFilter.tint(colors.text),
-                        modifier = Modifier.size(20.dp)
-                    )
+                // 5. Rename Button (single selection only)
+                if (selectedCount == 1) {
+                    Box(
+                        modifier = Modifier
+                            .touchTarget()
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .clickable(onClick = onRename),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(CoreUiR.drawable.ic_m3_edit),
+                            contentDescription = "Rename",
+                            colorFilter = ColorFilter.tint(colors.text),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
 
-                // 6. Download Button
-                Box(
-                    modifier = Modifier
-                        .touchTarget()
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .clickable(onClick = onDownload),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(CoreUiR.drawable.ic_m3_download),
-                        contentDescription = "Download",
-                        colorFilter = ColorFilter.tint(colors.text),
-                        modifier = Modifier.size(20.dp)
-                    )
+                // 6. Download Button (videos only)
+                if (isInsideFolder) {
+                    Box(
+                        modifier = Modifier
+                            .touchTarget()
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .clickable(onClick = onDownload),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(CoreUiR.drawable.ic_m3_download),
+                            contentDescription = "Download",
+                            colorFilter = ColorFilter.tint(colors.text),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
 
                 // 7. Three Dots Overflow Menu
@@ -1098,14 +1352,16 @@ private fun RemoteSelectionHeaderV2(
                                 if (isAllSelected) onClose() else onSelectAll()
                             }
 
-                            RemoteMenuItem("Download to device") {
-                                menuExpanded = false
-                                onDownload()
-                            }
+                            if (isInsideFolder) {
+                                RemoteMenuItem("Download to device") {
+                                    menuExpanded = false
+                                    onDownload()
+                                }
 
-                            RemoteMenuItem("Share stream link") {
-                                menuExpanded = false
-                                onShare()
+                                RemoteMenuItem("Share stream link") {
+                                    menuExpanded = false
+                                    onShare()
+                                }
                             }
 
                             RemoteMenuItem("Mark as...") {
@@ -1128,9 +1384,11 @@ private fun RemoteSelectionHeaderV2(
                             }
 
                             if (selectedCount == 1) {
-                                RemoteMenuItem("Open with") {
-                                    menuExpanded = false
-                                    onOpenWith()
+                                if (isInsideFolder) {
+                                    RemoteMenuItem("Open with") {
+                                        menuExpanded = false
+                                        onOpenWith()
+                                    }
                                 }
                                 RemoteMenuItem("Copy path to clipboard") {
                                     menuExpanded = false
@@ -1183,6 +1441,7 @@ private fun RemoteViewerHeader(
     onOpenSort: () -> Unit,
     onRefresh: () -> Unit,
     onOpenViewType: () -> Unit,
+    onOpenGroupBy: () -> Unit,
     onOpenColumnCount: () -> Unit,
     onOpenFolderColor: (() -> Unit)? = null,
     onOpenBadgeColor: (() -> Unit)? = null,
@@ -1392,6 +1651,7 @@ private fun RemoteViewerHeader(
                                     ) {
                                         RemoteMenuItem("Refresh") { menuExpanded = false; onRefresh() }
                                         RemoteMenuItem("Change view type") { menuExpanded = false; onOpenViewType() }
+                                        RemoteMenuItem("Group by") { menuExpanded = false; onOpenGroupBy() }
                                         RemoteMenuItem("Column count") { menuExpanded = false; onOpenColumnCount() }
                                         if (!isInsideFolder && onOpenFolderColor != null) {
                                             RemoteMenuItem("Folder color") { menuExpanded = false; onOpenFolderColor() }
@@ -1429,6 +1689,35 @@ private fun RemoteMenuItem(text: String, isDestructive: Boolean = false, onClick
     }
 }
 
+private fun formatRemoteDateDaily(ms: Long): String {
+    if (ms <= 0L) return "Unknown date"
+    return SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(ms))
+}
+
+private fun formatRemoteDateMonthly(ms: Long): String {
+    if (ms <= 0L) return "Unknown date"
+    return SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date(ms))
+}
+
+private fun <T> groupRemoteByDate(
+    items: List<T>,
+    groupByOption: String,
+    ascending: Boolean,
+    dateSelector: (T) -> Long
+): Map<String, List<T>> {
+    val formatter: (Long) -> String = when (groupByOption) {
+        "Last modified (daily)" -> ::formatRemoteDateDaily
+        "Last modified (monthly)" -> ::formatRemoteDateMonthly
+        else -> return mapOf("" to items)
+    }
+    val grouped = items.groupBy { formatter(dateSelector(it)) }
+    val sorted = grouped.entries.sortedBy { entry ->
+        val time = entry.value.firstOrNull()?.let(dateSelector) ?: 0L
+        if (ascending) time else -time
+    }
+    return sorted.associate { it.key to it.value }
+}
+
 // -------------------------------------------------------------
 // Sub-Composable: Folders Grid & List Content
 // -------------------------------------------------------------
@@ -1449,6 +1738,8 @@ private fun RemoteFolderGridContent(
     showWatchedBadge: Boolean = true,
     isListView: Boolean,
     columnCount: Int,
+    groupByOption: String = RemoteBrowserViewPrefs.DEFAULT_GROUP_BY,
+    groupByAscending: Boolean = true,
     selectedIds: Set<String>,
     selectionMode: Boolean,
     listState: LazyListState,
@@ -1459,6 +1750,9 @@ private fun RemoteFolderGridContent(
     onVideoLongClick: (RemoteMediaItem) -> Unit
 ) {
     val colors = LocalFreedomColors.current
+    val groupedFolders = remember(folders, groupByOption, groupByAscending) {
+        groupRemoteByDate(folders, groupByOption, groupByAscending) { it.dateModifiedMs }
+    }
 
     if (folders.isEmpty() && searchVideos.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -1469,7 +1763,7 @@ private fun RemoteFolderGridContent(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 if (folders.isNotEmpty()) {
@@ -1482,31 +1776,42 @@ private fun RemoteFolderGridContent(
                             )
                         }
                     }
-                    items(folders, key = { "f_${it.id}" }) { folder ->
-                        val isLp = lastPlayedNetworkVideo?.let { lp ->
-                            lp.serverId == profileId && (
-                                lp.remotePath.startsWith(folder.path) ||
-                                lp.remotePath.substringBeforeLast('/') == folder.path ||
-                                lp.remotePath.endsWith(folder.path) ||
-                                cachedVideos.any {
-                                    (it.path == lp.remotePath || it.path.endsWith(lp.remotePath) || lp.remotePath.endsWith(it.path)) &&
-                                    (it.path.startsWith(folder.path) || folder.path == it.path || folder.path == it.path.substringBeforeLast('/'))
-                                }
+                    groupedFolders.forEach { (groupTitle, foldersInGroup) ->
+                        if (groupTitle.isNotBlank()) {
+                            item(key = "f_header_$groupTitle") {
+                                BasicText(
+                                    text = groupTitle,
+                                    style = TextStyle(color = colors.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                                    modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 4.dp)
+                                )
+                            }
+                        }
+                        items(foldersInGroup, key = { "f_${it.id}" }) { folder ->
+                            val isLp = lastPlayedNetworkVideo?.let { lp ->
+                                lp.serverId == profileId && (
+                                    lp.remotePath.startsWith(folder.path) ||
+                                    lp.remotePath.substringBeforeLast('/') == folder.path ||
+                                    lp.remotePath.endsWith(folder.path) ||
+                                    cachedVideos.any {
+                                        (it.path == lp.remotePath || it.path.endsWith(lp.remotePath) || lp.remotePath.endsWith(it.path)) &&
+                                        (it.path.startsWith(folder.path) || folder.path == it.path || folder.path == it.path.substringBeforeLast('/'))
+                                    }
+                                )
+                            } ?: false
+                            val unplayed = storageManager.getFolderUnplayedCount(profileId, folder.path, folder.videoCount)
+                            val isPinned = pinnedFolders.contains(folder.path)
+                            RemoteMediaFolderListRow(
+                                folder = folder,
+                                isSelected = selectedIds.contains(folder.id),
+                                isLastPlayed = isLp,
+                                unplayedCount = unplayed,
+                                showUnplayedBadge = showUnplayedBadge,
+                                isPinned = isPinned,
+                                selectionMode = selectionMode,
+                                onClick = { onFolderClick(folder) },
+                                onLongClick = { onFolderLongClick(folder) }
                             )
-                        } ?: false
-                        val unplayed = storageManager.getFolderUnplayedCount(profileId, folder.path, folder.videoCount)
-                        val isPinned = pinnedFolders.contains(folder.path)
-                        RemoteMediaFolderCard(
-                            folder = folder,
-                            isSelected = selectedIds.contains(folder.id),
-                            isLastPlayed = isLp,
-                            unplayedCount = unplayed,
-                            showUnplayedBadge = showUnplayedBadge,
-                            isPinned = isPinned,
-                            selectionMode = selectionMode,
-                            onClick = { onFolderClick(folder) },
-                            onLongClick = { onFolderLongClick(folder) }
-                        )
+                        }
                     }
                 }
 
@@ -1563,31 +1868,42 @@ private fun RemoteFolderGridContent(
                             )
                         }
                     }
-                    items(folders, key = { "f_${it.id}" }) { folder ->
-                        val isLp = lastPlayedNetworkVideo?.let { lp ->
-                            lp.serverId == profileId && (
-                                lp.remotePath.startsWith(folder.path) ||
-                                lp.remotePath.substringBeforeLast('/') == folder.path ||
-                                lp.remotePath.endsWith(folder.path) ||
-                                cachedVideos.any {
-                                    (it.path == lp.remotePath || it.path.endsWith(lp.remotePath) || lp.remotePath.endsWith(it.path)) &&
-                                    (it.path.startsWith(folder.path) || folder.path == it.path || folder.path == it.path.substringBeforeLast('/'))
-                                }
+                    groupedFolders.forEach { (groupTitle, foldersInGroup) ->
+                        if (groupTitle.isNotBlank()) {
+                            item(key = "fg_header_$groupTitle", span = { GridItemSpan(maxLineSpan) }) {
+                                BasicText(
+                                    text = groupTitle,
+                                    style = TextStyle(color = colors.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                                    modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 4.dp)
+                                )
+                            }
+                        }
+                        items(foldersInGroup, key = { "f_${it.id}" }) { folder ->
+                            val isLp = lastPlayedNetworkVideo?.let { lp ->
+                                lp.serverId == profileId && (
+                                    lp.remotePath.startsWith(folder.path) ||
+                                    lp.remotePath.substringBeforeLast('/') == folder.path ||
+                                    lp.remotePath.endsWith(folder.path) ||
+                                    cachedVideos.any {
+                                        (it.path == lp.remotePath || it.path.endsWith(lp.remotePath) || lp.remotePath.endsWith(it.path)) &&
+                                        (it.path.startsWith(folder.path) || folder.path == it.path || folder.path == it.path.substringBeforeLast('/'))
+                                    }
+                                )
+                            } ?: false
+                            val unplayed = storageManager.getFolderUnplayedCount(profileId, folder.path, folder.videoCount)
+                            val isPinned = pinnedFolders.contains(folder.path)
+                            RemoteMediaFolderCard(
+                                folder = folder,
+                                isSelected = selectedIds.contains(folder.id),
+                                isLastPlayed = isLp,
+                                unplayedCount = unplayed,
+                                showUnplayedBadge = showUnplayedBadge,
+                                isPinned = isPinned,
+                                selectionMode = selectionMode,
+                                onClick = { onFolderClick(folder) },
+                                onLongClick = { onFolderLongClick(folder) }
                             )
-                        } ?: false
-                        val unplayed = storageManager.getFolderUnplayedCount(profileId, folder.path, folder.videoCount)
-                        val isPinned = pinnedFolders.contains(folder.path)
-                        RemoteMediaFolderCard(
-                            folder = folder,
-                            isSelected = selectedIds.contains(folder.id),
-                            isLastPlayed = isLp,
-                            unplayedCount = unplayed,
-                            showUnplayedBadge = showUnplayedBadge,
-                            isPinned = isPinned,
-                            selectionMode = selectionMode,
-                            onClick = { onFolderClick(folder) },
-                            onLongClick = { onFolderLongClick(folder) }
-                        )
+                        }
                     }
                 }
 
@@ -1635,6 +1951,8 @@ private fun RemoteVideoGridContent(
     videos: List<RemoteMediaItem>,
     isListView: Boolean,
     columnCount: Int,
+    groupByOption: String = RemoteBrowserViewPrefs.DEFAULT_GROUP_BY,
+    groupByAscending: Boolean = true,
     selectedIds: Set<String>,
     selectionMode: Boolean,
     lastPlayedId: String?,
@@ -1652,6 +1970,9 @@ private fun RemoteVideoGridContent(
     onVideoLongClick: (RemoteMediaItem) -> Unit
 ) {
     val colors = LocalFreedomColors.current
+    val groupedVideos = remember(videos, groupByOption, groupByAscending) {
+        groupRemoteByDate(videos, groupByOption, groupByAscending) { it.dateModifiedMs }
+    }
 
     if (videos.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -1665,24 +1986,35 @@ private fun RemoteVideoGridContent(
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                items(videos, key = { it.id }) { video ->
-                    val ws = watchStates["$profileId:${video.path}"]
-                    val isLp = video.id == lastPlayedId || (lastPlayedNetworkVideo?.serverId == profileId && lastPlayedNetworkVideo?.remotePath == video.path)
-                    val isFav = favoriteVideos.contains(video.path)
-                    RemoteVideoListRow(
-                        item = video,
-                        thumbnailLoader = thumbnailLoader,
-                        storageManager = storageManager,
-                        watchState = ws,
-                        isLastPlayed = isLp,
-                        isSelected = selectedIds.contains(video.id),
-                        isFavorite = isFav,
-                        selectionMode = selectionMode,
-                        showNewBadge = showNewBadge,
-                        showWatchedBadge = showWatchedBadge,
-                        onClick = { onVideoClick(video) },
-                        onLongClick = { onVideoLongClick(video) }
-                    )
+                groupedVideos.forEach { (groupTitle, videosInGroup) ->
+                    if (groupTitle.isNotBlank()) {
+                        item(key = "vl_header_$groupTitle") {
+                            BasicText(
+                                text = groupTitle,
+                                style = TextStyle(color = colors.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                                modifier = Modifier.padding(start = 6.dp, top = 12.dp, bottom = 4.dp)
+                            )
+                        }
+                    }
+                    items(videosInGroup, key = { it.id }) { video ->
+                        val ws = watchStates["$profileId:${video.path}"]
+                        val isLp = video.id == lastPlayedId || (lastPlayedNetworkVideo?.serverId == profileId && lastPlayedNetworkVideo?.remotePath == video.path)
+                        val isFav = favoriteVideos.contains(video.path)
+                        RemoteVideoListRow(
+                            item = video,
+                            thumbnailLoader = thumbnailLoader,
+                            storageManager = storageManager,
+                            watchState = ws,
+                            isLastPlayed = isLp,
+                            isSelected = selectedIds.contains(video.id),
+                            isFavorite = isFav,
+                            selectionMode = selectionMode,
+                            showNewBadge = showNewBadge,
+                            showWatchedBadge = showWatchedBadge,
+                            onClick = { onVideoClick(video) },
+                            onLongClick = { onVideoLongClick(video) }
+                        )
+                    }
                 }
             }
             LazyListFastScrollbar(listState = listState, modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight())
@@ -1697,24 +2029,35 @@ private fun RemoteVideoGridContent(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                items(videos, key = { it.id }) { video ->
-                    val ws = watchStates["$profileId:${video.path}"]
-                    val isLp = video.id == lastPlayedId || (lastPlayedNetworkVideo?.serverId == profileId && lastPlayedNetworkVideo?.remotePath == video.path)
-                    val isFav = favoriteVideos.contains(video.path)
-                    RemoteVideoCard(
-                        item = video,
-                        thumbnailLoader = thumbnailLoader,
-                        storageManager = storageManager,
-                        watchState = ws,
-                        isLastPlayed = isLp,
-                        isSelected = selectedIds.contains(video.id),
-                        isFavorite = isFav,
-                        selectionMode = selectionMode,
-                        showNewBadge = showNewBadge,
-                        showWatchedBadge = showWatchedBadge,
-                        onClick = { onVideoClick(video) },
-                        onLongClick = { onVideoLongClick(video) }
-                    )
+                groupedVideos.forEach { (groupTitle, videosInGroup) ->
+                    if (groupTitle.isNotBlank()) {
+                        item(key = "vg_header_$groupTitle", span = { GridItemSpan(maxLineSpan) }) {
+                            BasicText(
+                                text = groupTitle,
+                                style = TextStyle(color = colors.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                                modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 4.dp)
+                            )
+                        }
+                    }
+                    items(videosInGroup, key = { it.id }) { video ->
+                        val ws = watchStates["$profileId:${video.path}"]
+                        val isLp = video.id == lastPlayedId || (lastPlayedNetworkVideo?.serverId == profileId && lastPlayedNetworkVideo?.remotePath == video.path)
+                        val isFav = favoriteVideos.contains(video.path)
+                        RemoteVideoCard(
+                            item = video,
+                            thumbnailLoader = thumbnailLoader,
+                            storageManager = storageManager,
+                            watchState = ws,
+                            isLastPlayed = isLp,
+                            isSelected = selectedIds.contains(video.id),
+                            isFavorite = isFav,
+                            selectionMode = selectionMode,
+                            showNewBadge = showNewBadge,
+                            showWatchedBadge = showWatchedBadge,
+                            onClick = { onVideoClick(video) },
+                            onLongClick = { onVideoLongClick(video) }
+                        )
+                    }
                 }
             }
             LazyGridFastScrollbar(gridState = gridState, modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight())

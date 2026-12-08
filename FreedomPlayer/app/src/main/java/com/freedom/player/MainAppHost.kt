@@ -35,6 +35,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.freedom.player.core.data.AppSettings
+import com.freedom.player.core.data.BrowserStartupPrefs
 import com.freedom.player.core.data.MediaLibraryStore
 import com.freedom.player.core.data.ResumePreference
 import com.freedom.player.core.data.SmartResume
@@ -104,9 +106,19 @@ data class ActivePlayerParams(
 )
 
 /**
+ * Pre-loaded startup state computed on Dispatchers.IO in parallel with MainActivity.onCreate.
+ */
+data class StartupSnapshot(
+    val appSettings: AppSettings,
+    val folders: List<MediaFolder>,
+    val browserPrefs: BrowserStartupPrefs
+)
+
+/**
  * Root Composable host managing screen navigation, theme tokens, system insets,
  * storage permissions, and top-level playback orchestration.
  */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 @Composable
 fun MainAppHost(
     initialScreen: Screen,
@@ -115,6 +127,7 @@ fun MainAppHost(
     onClearExternalIntent: () -> Unit,
     mediaRepo: MediaStoreRepository,
     mediaStore: MediaLibraryStore,
+    startupSnapshotDeferred: kotlinx.coroutines.Deferred<StartupSnapshot>? = null,
     onSetResultAndFinish: (Int, Intent?) -> Unit,
     onFinish: () -> Unit,
     callingActivityExists: Boolean
@@ -123,32 +136,54 @@ fun MainAppHost(
     val activity = context as? Activity
     val window = activity?.window
 
-    var startupReady by remember { mutableStateOf(isExternalFromIntent) }
+    val completedSnapshot = remember(startupSnapshotDeferred) {
+        if (startupSnapshotDeferred != null && startupSnapshotDeferred.isCompleted) {
+            runCatching { startupSnapshotDeferred.getCompleted() }.getOrNull()
+        } else {
+            null
+        }
+    }
+
+    var startupReady by remember { mutableStateOf(isExternalFromIntent || completedSnapshot != null) }
     var appSettings by remember {
         mutableStateOf(
-            if (isExternalFromIntent) mediaStore.getInitialAppSettings()
-            else com.freedom.player.core.data.AppSettings()
+            when {
+                completedSnapshot != null -> completedSnapshot.appSettings
+                isExternalFromIntent -> mediaStore.getInitialAppSettings()
+                else -> AppSettings()
+            }
         )
     }
     var folders by remember {
         mutableStateOf(
-            if (isExternalFromIntent) mediaRepo.getFastFolders()
-            else emptyList()
+            when {
+                completedSnapshot != null -> completedSnapshot.folders
+                isExternalFromIntent -> mediaRepo.getFastFolders()
+                else -> emptyList()
+            }
         )
+    }
+    var browserStartupPrefs by remember {
+        mutableStateOf(completedSnapshot?.browserPrefs)
     }
     var pendingRemoteIntent by remember { mutableStateOf<PendingRemoteIntent?>(null) }
 
     LaunchedEffect(Unit) {
         if (!startupReady) {
-            val loadedSettings = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                mediaStore.getInitialAppSettings()
+            val snapshot = if (startupSnapshotDeferred != null) {
+                startupSnapshotDeferred.await()
+            } else {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    val loadedSettings = mediaStore.getInitialAppSettings()
+                    val loadedFolders = mediaRepo.getFastFolders()
+                    val loadedPrefs = mediaStore.getBrowserStartupPrefsSync()
+                    StartupSnapshot(loadedSettings, loadedFolders, loadedPrefs)
+                }
             }
-            val loadedFolders = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                mediaRepo.getFastFolders()
-            }
-            appSettings = loadedSettings
-            folders = loadedFolders
-            com.freedom.player.core.network.NetworkPrivacyGate.setPrivacyMode(loadedSettings.privacyMode)
+            appSettings = snapshot.appSettings
+            folders = snapshot.folders
+            browserStartupPrefs = snapshot.browserPrefs
+            com.freedom.player.core.network.NetworkPrivacyGate.setPrivacyMode(snapshot.appSettings.privacyMode)
             startupReady = true
         }
     }
@@ -308,7 +343,9 @@ fun MainAppHost(
         }
 
         var hasPermission by remember { mutableStateOf(StoragePermissionHelper.hasStoragePermission(context)) }
-        var showOnboardingTour by remember { mutableStateOf(!isExternalFromIntent && !mediaStore.hasCompletedOnboarding()) }
+        var showOnboardingTour by remember {
+            mutableStateOf(!isExternalFromIntent && !(browserStartupPrefs?.hasCompletedOnboarding ?: mediaStore.hasCompletedOnboarding()))
+        }
         var isOnboardingReplay by remember { mutableStateOf(false) }
         var hasNotificationPermission by remember {
             mutableStateOf(
@@ -947,6 +984,7 @@ fun MainAppHost(
                         baseContent = {
                             BrowserScreenV2(
                                 folders = folders,
+                                initialStartupPrefs = browserStartupPrefs,
                                 onOpenSettings = {
                                     previousScreenBeforeSettings = Screen.Browser
                                     currentScreen = Screen.Settings()

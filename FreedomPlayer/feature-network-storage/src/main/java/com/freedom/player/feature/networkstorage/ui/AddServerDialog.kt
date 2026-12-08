@@ -32,6 +32,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.freedom.player.core.ui.FreedomPalette
 import com.freedom.player.core.ui.LocalFreedomColors
+import com.freedom.player.core.ui.contrastTextOn
 import com.freedom.player.core.ui.R as CoreUiR
 import com.freedom.player.core.ui.components.MorpheSwitch
 import com.freedom.player.core.ui.contrastTextOn
@@ -158,32 +159,34 @@ fun AddServerDialog(
                                 ServerType.JELLYFIN -> Pair(CoreUiR.drawable.ic_m3_movie, "Jellyfin")
                             }
 
+                            val onAccentColor = contrastTextOn(colors.accent)
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(CircleShape)
                                     .background(if (isSelected) colors.accent else Color.Transparent)
                                     .clickable { selectedType = type }
-                                    .padding(vertical = 8.dp),
+                                    .padding(horizontal = 6.dp, vertical = 8.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Image(
                                         painter = painterResource(typeIcon),
                                         contentDescription = null,
-                                        colorFilter = ColorFilter.tint(if (isSelected) Color.White else colors.textSecondary),
+                                        colorFilter = ColorFilter.tint(if (isSelected) onAccentColor else colors.textSecondary),
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Spacer(modifier = Modifier.width(5.dp))
                                     BasicText(
                                         text = typeLabel,
                                         style = TextStyle(
-                                            color = if (isSelected) Color.White else colors.textSecondary,
+                                            color = if (isSelected) onAccentColor else colors.textSecondary,
                                             fontSize = 11.sp,
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                         ),
                                         maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
                                     )
                                 }
                             }

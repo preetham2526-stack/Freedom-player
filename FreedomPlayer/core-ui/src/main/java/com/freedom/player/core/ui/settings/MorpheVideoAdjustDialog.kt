@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,6 +51,7 @@ fun MorpheVideoAdjustDialog(
     onDismiss: () -> Unit
 ) {
     val colors = LocalFreedomColors.current
+    val onAccentColor = if (colors.accent.luminance() > 0.55f) Color(0xFF0F172A) else Color.White
     var activeTab by remember { mutableStateOf(0) }
     var filterPreset by remember { mutableStateOf(initialFilterPreset) }
     var brightness by remember { mutableStateOf(initialBrightness) }
@@ -85,7 +87,7 @@ fun MorpheVideoAdjustDialog(
                         .touchTarget()
                         .size(30.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.08f))
+                        .background(colors.text.copy(alpha = 0.08f))
                         .clickable { onDismiss() },
                     contentAlignment = Alignment.Center
                 ) {
@@ -99,32 +101,32 @@ fun MorpheVideoAdjustDialog(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(Color.White.copy(alpha = 0.06f))
+                    .clip(RoundedCornerShape(50))
+                    .background(colors.text.copy(alpha = 0.06f))
                     .padding(3.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(50))
                         .background(if (activeTab == 0) colors.accent else Color.Transparent)
                         .clickable { activeTab = 0 }
                         .padding(vertical = 7.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    BasicText("Color & Exposure", style = TextStyle(color = if (activeTab == 0) Color.Black else colors.text, fontSize = 12.sp, fontWeight = FontWeight.Bold))
+                    BasicText("Color & Exposure", maxLines = 1, style = TextStyle(color = if (activeTab == 0) onAccentColor else colors.text, fontSize = 12.sp, fontWeight = FontWeight.Bold))
                 }
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(50))
                         .background(if (activeTab == 1) colors.accent else Color.Transparent)
                         .clickable { activeTab = 1 }
                         .padding(vertical = 7.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    BasicText("Texture & Clarity", style = TextStyle(color = if (activeTab == 1) Color.Black else colors.text, fontSize = 12.sp, fontWeight = FontWeight.Bold))
+                    BasicText("Texture & Clarity", maxLines = 1, style = TextStyle(color = if (activeTab == 1) onAccentColor else colors.text, fontSize = 12.sp, fontWeight = FontWeight.Bold))
                 }
             }
 
@@ -167,12 +169,12 @@ fun MorpheVideoAdjustDialog(
                                 val isSelected = filterPreset.equals(preset.id, ignoreCase = true)
                                 Box(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(if (isSelected) colors.accent else Color.White.copy(alpha = 0.08f))
+                                        .clip(RoundedCornerShape(50))
+                                        .background(if (isSelected) colors.accent else colors.text.copy(alpha = 0.08f))
                                         .border(
                                             1.dp,
-                                            if (isSelected) colors.accent else Color.White.copy(alpha = 0.12f),
-                                            RoundedCornerShape(8.dp)
+                                            if (isSelected) colors.accent else colors.outlineVariant,
+                                            RoundedCornerShape(50)
                                         )
                                         .clickable {
                                             val profile = VideoFilterPresets.getProfile(preset.id)
@@ -187,8 +189,9 @@ fun MorpheVideoAdjustDialog(
                                 ) {
                                     BasicText(
                                         preset.name,
+                                        maxLines = 1,
                                         style = TextStyle(
-                                            color = if (isSelected) Color.Black else Color.White,
+                                            color = if (isSelected) onAccentColor else colors.text,
                                             fontSize = 11.5.sp,
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                         )
@@ -207,7 +210,7 @@ fun MorpheVideoAdjustDialog(
                     MorpheSliderStepperRow("Film Grain", filmGrain, 0..100, unit = "%") { filmGrain = it }
 
                     Spacer(Modifier.height(4.dp))
-                    BasicText("Denoise (Noise Smoothing)", style = TextStyle(color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Medium))
+                    BasicText("Denoise (Noise Smoothing)", style = TextStyle(color = colors.text, fontSize = 12.5.sp, fontWeight = FontWeight.Medium))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -217,16 +220,17 @@ fun MorpheVideoAdjustDialog(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(if (isSelected) colors.accent else Color.White.copy(alpha = 0.08f))
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (isSelected) colors.accent else colors.text.copy(alpha = 0.08f))
                                     .clickable { denoise = option }
                                     .padding(vertical = 8.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 BasicText(
                                     option,
+                                    maxLines = 1,
                                     style = TextStyle(
-                                        color = if (isSelected) Color.Black else Color.White,
+                                        color = if (isSelected) onAccentColor else colors.text,
                                         fontSize = 11.5.sp,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -242,8 +246,8 @@ fun MorpheVideoAdjustDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            BasicText("Deband Filter", style = TextStyle(color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium))
-                            BasicText("Removes color banding from flat gradients", style = TextStyle(color = Color.Gray, fontSize = 11.sp))
+                            BasicText("Deband Filter", style = TextStyle(color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.Medium))
+                            BasicText("Removes color banding from flat gradients", style = TextStyle(color = colors.onSurfaceVariant, fontSize = 11.sp))
                         }
                         MorpheSwitch(checked = deband, onCheckedChange = { deband = it })
                     }
@@ -261,8 +265,8 @@ fun MorpheVideoAdjustDialog(
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color.White.copy(alpha = 0.08f))
+                        .clip(RoundedCornerShape(50))
+                        .background(colors.text.copy(alpha = 0.08f))
                         .clickable {
                             filterPreset = VideoFilterPresets.PRESET_OFF
                             brightness = 0
@@ -276,21 +280,21 @@ fun MorpheVideoAdjustDialog(
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    BasicText("Reset Defaults", style = TextStyle(color = FreedomPalette.DangerRed, fontSize = 13.sp, fontWeight = FontWeight.Bold))
+                    BasicText("Reset Defaults", maxLines = 1, style = TextStyle(color = FreedomPalette.DangerRed, fontSize = 13.sp, fontWeight = FontWeight.Bold))
                 }
 
                 Box(
                     modifier = Modifier
                         .weight(1.4f)
                         .height(48.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(50))
                         .background(colors.accent)
                         .clickable {
                             onSave(filterPreset, brightness, contrast, saturation, gamma, sharpen, filmGrain, denoise, deband)
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    BasicText("Save & Apply", style = TextStyle(color = Color.Black, fontSize = 13.5.sp, fontWeight = FontWeight.Bold))
+                    BasicText("Save & Apply", maxLines = 1, style = TextStyle(color = onAccentColor, fontSize = 13.5.sp, fontWeight = FontWeight.Bold))
                 }
             }
         }
@@ -306,11 +310,12 @@ private fun MorpheSliderStepperRow(
     onValueChange: (Int) -> Unit
 ) {
     val colors = LocalFreedomColors.current
+    val onAccentColor = if (colors.accent.luminance() > 0.55f) Color(0xFF0F172A) else Color.White
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(Color.White.copy(alpha = 0.04f))
+            .background(colors.text.copy(alpha = 0.05f))
             .padding(10.dp)
     ) {
         Row(
@@ -355,7 +360,7 @@ private fun MorpheSliderStepperRow(
                         .fillMaxWidth()
                         .height(5.dp)
                         .clip(RoundedCornerShape(3.dp))
-                        .background(Color.White.copy(alpha = 0.15f))
+                        .background(colors.text.copy(alpha = 0.15f))
                 )
                 val totalSpan = (range.last - range.first).toFloat().coerceAtLeast(1f)
                 val frac = (value - range.first) / totalSpan

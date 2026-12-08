@@ -6,6 +6,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -150,7 +151,7 @@ fun FCastReceiverHubContent(
                     modifier = Modifier
                         .size(36.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.08f))
+                        .background(colors.text.copy(alpha = 0.08f))
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null
@@ -347,14 +348,15 @@ fun FCastReceiverHubContent(
                                 }),
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(Color.White.copy(alpha = 0.08f))
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(colors.text.copy(alpha = 0.08f))
                                     .padding(horizontal = 10.dp, vertical = 6.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
+                            val onAccentColor = if (colors.accent.luminance() > 0.55f) Color(0xFF0F172A) else Color.White
                             Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(RoundedCornerShape(50))
                                     .background(colors.accent)
                                     .clickable {
                                         isEditingName = false
@@ -362,12 +364,13 @@ fun FCastReceiverHubContent(
                                         receiverManager.setCustomDeviceName(tempName)
                                         qrPayload = receiverManager.getQrPayloadString()
                                     }
-                                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                                    .padding(horizontal = 14.dp, vertical = 6.dp)
                             ) {
                                 BasicText(
                                     text = "Save",
+                                    maxLines = 1,
                                     style = TextStyle(
-                                        color = Color.Black,
+                                        color = onAccentColor,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold
                                     )

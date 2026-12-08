@@ -57,6 +57,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.freedom.player.core.data.BrowserStartupPrefs
 import com.freedom.player.core.data.MediaLibraryStore
 import com.freedom.player.core.data.WatchState
 import com.freedom.player.core.ui.LocalFreedomColors
@@ -97,6 +98,7 @@ fun BrowserScreenV2(
     onReturnToPlayer: (() -> Unit)? = null,
     onSettingsUpdated: ((AppSettings) -> Unit)? = null,
     initialSettings: AppSettings? = null,
+    initialStartupPrefs: BrowserStartupPrefs? = null,
     isMiniPlayerVisible: Boolean = false,
     onBottomNavVisibilityChanged: ((Boolean) -> Unit)? = null
 ) {
@@ -118,7 +120,7 @@ fun BrowserScreenV2(
     }
 
     // Navigation state — persisted synchronously via libraryStore fastPrefs to avoid bundle serialization crashes
-    val savedFolder = remember { libraryStore.getActiveBrowserFolder() }
+    val savedFolder = remember { initialStartupPrefs?.activeBrowserFolder ?: libraryStore.getActiveBrowserFolder() }
     var currentFolderId by remember { mutableStateOf(savedFolder.first) }
     var currentFolderName by remember { mutableStateOf(savedFolder.second) }
     var currentFolderRelativePath by remember { mutableStateOf(savedFolder.third) }
@@ -178,7 +180,8 @@ fun BrowserScreenV2(
         if (pages.isEmpty()) listOf("local") else pages
     }
     val initialBrowserTab = remember(contentPages) {
-        libraryStore.getActiveBrowserTab().coerceIn(0, (contentPages.size - 1).coerceAtLeast(0))
+        (initialStartupPrefs?.activeBrowserTab ?: libraryStore.getActiveBrowserTab())
+            .coerceIn(0, (contentPages.size - 1).coerceAtLeast(0))
     }
     val pagerState = rememberPagerState(
         initialPage = initialBrowserTab,
@@ -221,17 +224,17 @@ fun BrowserScreenV2(
 
     // Folder screen view type (Grid vs List, independent from video view type)
     var folderIsListView by remember {
-        mutableStateOf(libraryStore.getFolderViewTypeSync())
+        mutableStateOf(initialStartupPrefs?.folderIsListView ?: libraryStore.getFolderViewTypeSync())
     }
 
     // Global default video view type (Grid vs List)
     var globalVideoIsListView by remember {
-        mutableStateOf(libraryStore.getGlobalVideoViewTypeSync())
+        mutableStateOf(initialStartupPrefs?.globalVideoIsListView ?: libraryStore.getGlobalVideoViewTypeSync())
     }
 
     // Per-folder video view type overrides (folderId -> isListView)
     var perFolderViewTypeMap by remember {
-        mutableStateOf(libraryStore.getPerFolderViewTypeMapSync())
+        mutableStateOf(initialStartupPrefs?.perFolderViewTypeMap ?: libraryStore.getPerFolderViewTypeMapSync())
     }
 
     // Active view type for the current folder
@@ -251,14 +254,14 @@ fun BrowserScreenV2(
 
 
     // Group By state with decoupled Folder and Video settings + fast persistence
-    val initialFolderGroup = remember { libraryStore.getFolderGroupBySync() }
+    val initialFolderGroup = remember { initialStartupPrefs?.folderGroupBy ?: libraryStore.getFolderGroupBySync() }
     var folderGroupByOption by remember {
         mutableStateOf(initialFolderGroup.first)
     }
     var folderGroupByAscending by remember {
         mutableStateOf(initialFolderGroup.second)
     }
-    val initialGlobalVideoGroup = remember { libraryStore.getGlobalVideoGroupBySync() }
+    val initialGlobalVideoGroup = remember { initialStartupPrefs?.globalVideoGroupBy ?: libraryStore.getGlobalVideoGroupBySync() }
     var globalVideoGroupByOption by remember {
         mutableStateOf(initialGlobalVideoGroup.first)
     }
@@ -266,7 +269,7 @@ fun BrowserScreenV2(
         mutableStateOf(initialGlobalVideoGroup.second)
     }
     var perFolderGroupMap by remember {
-        mutableStateOf(libraryStore.getPerFolderGroupMapSync())
+        mutableStateOf(initialStartupPrefs?.perFolderGroupMap ?: libraryStore.getPerFolderGroupMapSync())
     }
 
     // Active video group by preference: resolves folder-specific override, fallback to global video group by
@@ -285,9 +288,9 @@ fun BrowserScreenV2(
 
 
     // Column counts (Independent for folders vs videos, with per-folder overrides)
-    var folderColumnCount by remember { mutableStateOf(libraryStore.getFolderColumnCountSync()) }
-    var globalVideoColumnCount by remember { mutableStateOf(libraryStore.getGlobalVideoColumnCountSync()) }
-    var perFolderColumnCountMap by remember { mutableStateOf(libraryStore.getPerFolderColumnCountMapSync()) }
+    var folderColumnCount by remember { mutableStateOf(initialStartupPrefs?.folderColumnCount ?: libraryStore.getFolderColumnCountSync()) }
+    var globalVideoColumnCount by remember { mutableStateOf(initialStartupPrefs?.globalVideoColumnCount ?: libraryStore.getGlobalVideoColumnCountSync()) }
+    var perFolderColumnCountMap by remember { mutableStateOf(initialStartupPrefs?.perFolderColumnCountMap ?: libraryStore.getPerFolderColumnCountMapSync()) }
 
     val currentFolderColumnCountPref = remember(currentFolderId, perFolderColumnCountMap, globalVideoColumnCount) {
         val folderOverride = currentFolderId?.let { perFolderColumnCountMap[it] }
@@ -301,27 +304,29 @@ fun BrowserScreenV2(
     val isCurrentFolderCustomColumnCount = currentFolderColumnCountPref.second
 
     // Folder list sorting state (independent from video sorting)
+    val initialFolderSort = remember { initialStartupPrefs?.folderSort ?: libraryStore.getFolderSortSync() }
     var folderSortModeName by remember {
-        mutableStateOf(libraryStore.getFolderSortSync().first)
+        mutableStateOf(initialFolderSort.first)
     }
     val folderSortMode = remember(folderSortModeName) {
         runCatching { SortMode.valueOf(folderSortModeName) }.getOrDefault(SortMode.Title)
     }
     var folderSortAscending by remember {
-        mutableStateOf(libraryStore.getFolderSortSync().second)
+        mutableStateOf(initialFolderSort.second)
     }
 
     // Global default video sorting state
+    val initialGlobalVideoSort = remember { initialStartupPrefs?.globalVideoSort ?: libraryStore.getGlobalVideoSortSync() }
     var globalVideoSortModeName by remember {
-        mutableStateOf(libraryStore.getGlobalVideoSortSync().first)
+        mutableStateOf(initialGlobalVideoSort.first)
     }
     var globalVideoSortAscending by remember {
-        mutableStateOf(libraryStore.getGlobalVideoSortSync().second)
+        mutableStateOf(initialGlobalVideoSort.second)
     }
 
     // Per-folder video sorting overrides (folderId -> FolderSortPref)
     var perFolderSortMap by remember {
-        mutableStateOf(libraryStore.getPerFolderSortMapSync())
+        mutableStateOf(initialStartupPrefs?.perFolderSortMap ?: libraryStore.getPerFolderSortMapSync())
     }
 
     // Active video sort for the current folder
@@ -340,13 +345,13 @@ fun BrowserScreenV2(
     val isCurrentFolderCustomSort = currentFolderSortPref.third
 
     // Unplayed counts per folder: keyed by folder.id. Initialized synchronously from fastPrefs for 0ms cold start.
-    var unplayedCounts by remember { mutableStateOf<Map<String, Int>>(libraryStore.getFastUnplayedCounts()) }
+    var unplayedCounts by remember { mutableStateOf<Map<String, Int>>(initialStartupPrefs?.unplayedCounts ?: libraryStore.getFastUnplayedCounts()) }
     val watchStates by libraryStore.watchStatesFlow.collectAsState()
 
     // Last played for FAB, folder highlighting, and video blue title designation
     val liveLastPlayed by libraryStore.lastPlayedFlow.collectAsState()
-    var lastPlayedPath by remember { mutableStateOf<String?>(libraryStore.getFastLastPlayedPath()) }
-    var lastPlayedTitle by remember { mutableStateOf<String?>(libraryStore.getFastLastPlayedTitle()) }
+    var lastPlayedPath by remember { mutableStateOf<String?>(if (initialStartupPrefs != null) initialStartupPrefs.lastPlayedPath else libraryStore.getFastLastPlayedPath()) }
+    var lastPlayedTitle by remember { mutableStateOf<String?>(if (initialStartupPrefs != null) initialStartupPrefs.lastPlayedTitle else libraryStore.getFastLastPlayedTitle()) }
     var lastPlayedFolderId by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(liveLastPlayed) {
@@ -1097,6 +1102,10 @@ fun BrowserScreenV2(
                 },
                 onOpenNetworkStream = {
                     dialogsState.showNetworkStream = true
+                },
+                onSettingsUpdated = { updated ->
+                    appSettings = updated
+                    onSettingsUpdated?.invoke(updated)
                 },
                 onPlayVideo = { title, streamUri, sizeBytes ->
                     onPlayVideo(title, streamUri, 0L, 0L, false)

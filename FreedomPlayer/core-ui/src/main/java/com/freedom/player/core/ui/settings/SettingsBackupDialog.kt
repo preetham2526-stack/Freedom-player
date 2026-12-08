@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -265,7 +266,7 @@ fun MorpheSettingsBackupDialog(
                         .touchTarget()
                         .size(36.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.06f))
+                        .background(colors.text.copy(alpha = 0.06f))
                         .clickable(enabled = !isRestoring) { onDismiss() },
                     contentAlignment = Alignment.Center
                 ) {
@@ -357,7 +358,7 @@ fun MorpheSettingsBackupDialog(
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(50))
-                                    .background(Color.White.copy(alpha = 0.08f))
+                                    .background(colors.text.copy(alpha = 0.08f))
                                     .clickable(enabled = !isRestoring) {
                                         stagedImport = null
                                         statusMessage = null
@@ -543,7 +544,7 @@ fun MorpheSettingsBackupDialog(
                         .height(44.dp)
                         .touchTarget(minHeight = 48.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(Color.White.copy(alpha = 0.08f))
+                        .background(colors.text.copy(alpha = 0.08f))
                         .border(1.dp, colors.outlineVariant, RoundedCornerShape(50))
                         .clickable(enabled = !isRestoring) {
                             importFileLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
@@ -578,7 +579,7 @@ fun MorpheSettingsBackupDialog(
                         .height(40.dp)
                         .touchTarget(minHeight = 48.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color.White.copy(alpha = 0.05f))
+                        .background(colors.text.copy(alpha = 0.05f))
                         .clickable(enabled = canCopy) {
                             exportedJson?.let { payload ->
                                 val byteSize = payload.toByteArray(Charsets.UTF_8).size
@@ -620,7 +621,7 @@ fun MorpheSettingsBackupDialog(
                         .height(40.dp)
                         .touchTarget(minHeight = 48.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color.White.copy(alpha = 0.05f))
+                        .background(colors.text.copy(alpha = 0.05f))
                         .clickable(enabled = !isRestoring) {
                             val clip = clipboardManager.getText()?.text
                             if (!clip.isNullOrBlank()) {
@@ -777,11 +778,12 @@ fun MorpheSettingsBackupDialog(
                         }
                         .padding(horizontal = 20.dp)
                 ) {
+                    val onAccentColor = if (colors.accent.luminance() > 0.55f) Color(0xFF0F172A) else Color.White
                     BasicText(
                         text = if (isRestoring) "RESTORING…" else "APPLY & RESTORE",
                         maxLines = 1,
                         style = TextStyle(
-                            color = Color.White,
+                            color = onAccentColor,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -802,7 +804,7 @@ private fun BackupMetricPill(
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(Color.White.copy(alpha = 0.04f))
+            .background(colors.text.copy(alpha = 0.05f))
             .padding(horizontal = 10.dp, vertical = 7.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically

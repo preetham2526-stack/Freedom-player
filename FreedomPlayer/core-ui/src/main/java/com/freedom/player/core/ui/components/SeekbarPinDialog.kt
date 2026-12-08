@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -119,7 +120,7 @@ fun SeekbarPinDialog(
                     modifier = Modifier
                         .size(34.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.08f))
+                        .background(colors.text.copy(alpha = 0.08f))
                         .clickable {
                             pinStyle = SeekbarPinDefaults.PIN_STYLE_AUTO
                             pinSizeMode = SeekbarPinDefaults.PIN_SIZE_AUTO
@@ -145,12 +146,13 @@ fun SeekbarPinDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // Live Interactive Preview Box with Rest / Excited Toggle
+                val onAccentColor = if (colors.accent.luminance() > 0.55f) Color(0xFF0F172A) else Color.White
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Color.Black.copy(alpha = 0.45f))
-                        .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(colors.surfaceContainer)
+                        .border(1.dp, colors.outlineVariant, RoundedCornerShape(16.dp))
                         .padding(horizontal = 14.dp, vertical = 10.dp)
                 ) {
                     Row(
@@ -167,8 +169,8 @@ fun SeekbarPinDialog(
 
                         Row(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(Color.White.copy(alpha = 0.07f))
+                                .clip(RoundedCornerShape(50))
+                                .background(colors.text.copy(alpha = 0.07f))
                                 .padding(2.dp),
                             horizontalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
@@ -176,7 +178,7 @@ fun SeekbarPinDialog(
                                 val selected = previewExcited == excitedState
                                 Box(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
+                                        .clip(RoundedCornerShape(50))
                                         .background(if (selected) colors.accent else Color.Transparent)
                                         .clickable { previewExcited = excitedState }
                                         .padding(horizontal = 9.dp, vertical = 3.dp),
@@ -185,7 +187,7 @@ fun SeekbarPinDialog(
                                     BasicText(
                                         text = label,
                                         style = TextStyle(
-                                            color = if (selected) Color.Black else colors.onSurfaceVariant,
+                                            color = if (selected) onAccentColor else colors.onSurfaceVariant,
                                             fontSize = 10.5.sp,
                                             fontWeight = FontWeight.Bold
                                         ),
@@ -247,12 +249,12 @@ fun SeekbarPinDialog(
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(if (isSelected) colors.accent else Color.White.copy(alpha = 0.06f))
+                                        .clip(RoundedCornerShape(50))
+                                        .background(if (isSelected) colors.accent else colors.text.copy(alpha = 0.06f))
                                         .border(
                                             1.dp,
-                                            if (isSelected) colors.accent else Color.White.copy(alpha = 0.10f),
-                                            RoundedCornerShape(10.dp)
+                                            if (isSelected) colors.accent else colors.outlineVariant,
+                                            RoundedCornerShape(50)
                                         )
                                         .clickable { pinStyle = key }
                                         .padding(horizontal = 6.dp, vertical = 9.dp),
@@ -261,7 +263,7 @@ fun SeekbarPinDialog(
                                     BasicText(
                                         text = label,
                                         style = TextStyle(
-                                            color = if (isSelected) Color.Black else colors.text,
+                                            color = if (isSelected) onAccentColor else colors.text,
                                             fontSize = 11.5.sp,
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                         ),
@@ -309,12 +311,12 @@ fun SeekbarPinDialog(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(if (isSelected) colors.accent else Color.White.copy(alpha = 0.06f))
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (isSelected) colors.accent else colors.text.copy(alpha = 0.06f))
                                     .border(
                                         1.dp,
-                                        if (isSelected) colors.accent else Color.White.copy(alpha = 0.10f),
-                                        RoundedCornerShape(10.dp)
+                                        if (isSelected) colors.accent else colors.outlineVariant,
+                                        RoundedCornerShape(50)
                                     )
                                     .clickable { pinColorMode = key }
                                     .padding(horizontal = 4.dp, vertical = 9.dp),
@@ -323,7 +325,7 @@ fun SeekbarPinDialog(
                                 BasicText(
                                     text = label,
                                     style = TextStyle(
-                                        color = if (isSelected) Color.Black else colors.text,
+                                        color = if (isSelected) onAccentColor else colors.text,
                                         fontSize = 11.sp,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                     ),
@@ -338,12 +340,12 @@ fun SeekbarPinDialog(
                         Row(
                             modifier = Modifier
                                 .weight(1.15f)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (isCustomHex) colors.accent.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.06f))
+                                .clip(RoundedCornerShape(50))
+                                .background(if (isCustomHex) colors.accent.copy(alpha = 0.18f) else colors.text.copy(alpha = 0.06f))
                                 .border(
                                     1.dp,
-                                    if (isCustomHex) colors.accent else Color.White.copy(alpha = 0.10f),
-                                    RoundedCornerShape(10.dp)
+                                    if (isCustomHex) colors.accent else colors.outlineVariant,
+                                    RoundedCornerShape(50)
                                 )
                                 .clickable { showColorPicker = true }
                                 .padding(horizontal = 6.dp, vertical = 8.dp),
@@ -415,8 +417,8 @@ fun SeekbarPinDialog(
                     modifier = Modifier
                         .weight(1f)
                         .height(44.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(Color.White.copy(alpha = 0.08f))
+                        .clip(RoundedCornerShape(50))
+                        .background(colors.text.copy(alpha = 0.08f))
                         .clickable { onDismiss() },
                     contentAlignment = Alignment.Center
                 ) {
@@ -441,7 +443,7 @@ fun SeekbarPinDialog(
                 ) {
                     BasicText(
                         text = "Apply",
-                        style = TextStyle(color = Color.Black, fontSize = 14.sp, fontWeight = FontWeight.Bold),
+                        style = TextStyle(color = if (colors.accent.luminance() > 0.55f) Color(0xFF0F172A) else Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -478,6 +480,7 @@ private fun PinRadiusSliderCard(
     mutedColor: Color,
     onSizeModeChange: (String) -> Unit
 ) {
+    val colors = LocalFreedomColors.current
     val parsedDp = parseSeekbarPinRadiusDp(sizeMode, minDp, maxDp)
     val isAuto = parsedDp == null
     val displayDp = parsedDp ?: fallbackStartDp
@@ -485,9 +488,9 @@ private fun PinRadiusSliderCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(Color.White.copy(alpha = 0.04f))
-            .border(1.dp, Color.White.copy(alpha = 0.06f), RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
+            .background(colors.surfaceContainer)
+            .border(1.dp, colors.outlineVariant, RoundedCornerShape(16.dp))
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -508,14 +511,15 @@ private fun PinRadiusSliderCard(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val autoOnAccent = if (accentColor.luminance() > 0.55f) Color(0xFF0F172A) else Color.White
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(if (isAuto) accentColor else Color.White.copy(alpha = 0.08f))
+                        .clip(RoundedCornerShape(50))
+                        .background(if (isAuto) accentColor else textColor.copy(alpha = 0.08f))
                         .border(
                             1.dp,
-                            if (isAuto) accentColor else Color.White.copy(alpha = 0.14f),
-                            RoundedCornerShape(6.dp)
+                            if (isAuto) accentColor else textColor.copy(alpha = 0.14f),
+                            RoundedCornerShape(50)
                         )
                         .clickable { onSizeModeChange(SeekbarPinDefaults.PIN_SIZE_AUTO) }
                         .padding(horizontal = 8.dp, vertical = 2.dp)
@@ -523,7 +527,7 @@ private fun PinRadiusSliderCard(
                     BasicText(
                         text = "Auto",
                         style = TextStyle(
-                            color = if (isAuto) Color.Black else textColor,
+                            color = if (isAuto) autoOnAccent else textColor,
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.Bold
                         ),
@@ -558,7 +562,7 @@ private fun PinRadiusSliderCard(
                 modifier = Modifier
                     .size(32.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Color.White.copy(alpha = 0.08f))
+                    .background(colors.text.copy(alpha = 0.08f))
                     .clickable {
                         val base = parsedDp ?: fallbackStartDp
                         val next = (((base - 0.5f) * 10f).roundToInt() / 10f).coerceIn(minDp, maxDp)
@@ -608,7 +612,7 @@ private fun PinRadiusSliderCard(
                         .fillMaxWidth()
                         .height(6.dp)
                         .clip(RoundedCornerShape(3.dp))
-                        .background(Color.White.copy(alpha = 0.15f))
+                        .background(colors.text.copy(alpha = 0.15f))
                 )
                 Box(
                     modifier = Modifier
@@ -631,7 +635,7 @@ private fun PinRadiusSliderCard(
                 modifier = Modifier
                     .size(32.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Color.White.copy(alpha = 0.08f))
+                    .background(colors.text.copy(alpha = 0.08f))
                     .clickable {
                         val base = parsedDp ?: fallbackStartDp
                         val next = (((base + 0.5f) * 10f).roundToInt() / 10f).coerceIn(minDp, maxDp)

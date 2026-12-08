@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -751,14 +752,14 @@ fun MorpheColorPickerDialog(
                 // Hex input
                 BasicText(
                     text = "HEX COLOR CODE",
-                    style = TextStyle(color = Color.Gray, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    style = TextStyle(color = colors.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 )
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color.White.copy(alpha = 0.06f))
-                        .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(colors.text.copy(alpha = 0.06f))
+                        .border(1.dp, colors.outlineVariant, RoundedCornerShape(12.dp))
                         .padding(horizontal = 12.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -780,6 +781,7 @@ fun MorpheColorPickerDialog(
             Spacer(modifier = Modifier.height(14.dp))
 
             // Action Buttons Bar
+            val onAccentColor = if (colors.accent.luminance() > 0.55f) Color(0xFF0F172A) else Color.White
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -788,17 +790,20 @@ fun MorpheColorPickerDialog(
                 if (onResetDefault != null) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(Color.White.copy(alpha = 0.08f))
+                            .touchTarget(minHeight = 48.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(colors.text.copy(alpha = 0.08f))
                             .clickable {
                                 onResetDefault()
                                 onDismiss()
                             }
-                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.Center
                     ) {
                         BasicText(
                             text = "RESET DEFAULT",
-                            style = TextStyle(color = Color.LightGray, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            maxLines = 1,
+                            style = TextStyle(color = colors.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         )
                     }
                 } else {
@@ -808,13 +813,16 @@ fun MorpheColorPickerDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .touchTarget(minHeight = 48.dp)
+                            .clip(RoundedCornerShape(50))
                             .clickable { onDismiss() }
-                            .padding(horizontal = 14.dp, vertical = 8.dp)
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.Center
                     ) {
                         BasicText(
                             text = "CANCEL",
-                            style = TextStyle(color = Color.Gray, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            maxLines = 1,
+                            style = TextStyle(color = colors.onSurfaceVariant, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         )
                     }
 
@@ -822,16 +830,19 @@ fun MorpheColorPickerDialog(
 
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .touchTarget(minHeight = 48.dp)
+                            .clip(RoundedCornerShape(50))
                             .background(colors.accent)
                             .clickable {
                                 if (customHex.isNotBlank()) onColorSelected(customHex)
                             }
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .padding(horizontal = 18.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.Center
                     ) {
                         BasicText(
                             text = "APPLY",
-                            style = TextStyle(color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            maxLines = 1,
+                            style = TextStyle(color = onAccentColor, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         )
                     }
                 }
@@ -1156,14 +1167,14 @@ fun <T> MorpheRadioChoiceDialog(
                     .height(42.dp)
                     .touchTarget(minHeight = 48.dp)
                     .clip(RoundedCornerShape(21.dp))
-                    .background(Color.White.copy(alpha = 0.08f))
+                    .background(colors.text.copy(alpha = 0.08f))
                     .clickable { onDismiss() },
                 contentAlignment = Alignment.Center
             ) {
                 BasicText(
                     text = "Cancel",
                     style = TextStyle(
-                        color = Color.White.copy(alpha = 0.85f),
+                        color = colors.text,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
                     )
@@ -1341,10 +1352,10 @@ fun MorpheThemePaletteDialog(
                             horizontalArrangement = Arrangement.spacedBy(3.dp),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(Color.White.copy(alpha = 0.06f))
+                                .background(colors.text.copy(alpha = 0.06f))
                                 .padding(horizontal = 6.dp, vertical = 4.dp)
                         ) {
-                            Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(item.background).border(0.5.dp, Color.White.copy(alpha = 0.2f), CircleShape))
+                            Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(item.background).border(0.5.dp, colors.outlineVariant, CircleShape))
                             Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(item.surface))
                             Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(item.accent))
                         }
@@ -1361,7 +1372,7 @@ fun MorpheThemePaletteDialog(
                     .height(42.dp)
                     .touchTarget(minHeight = 48.dp)
                     .clip(RoundedCornerShape(21.dp))
-                    .background(Color.White.copy(alpha = 0.08f))
+                    .background(colors.text.copy(alpha = 0.08f))
                     .clickable { onDismiss() },
                 contentAlignment = Alignment.Center
             ) {
@@ -1429,11 +1440,11 @@ fun AppIconSelectorDialog(
                             .clip(RoundedCornerShape(14.dp))
                             .background(
                                 if (isSelected) colors.accent.copy(alpha = 0.12f)
-                                else Color.White.copy(alpha = 0.04f)
+                                else colors.surfaceContainer
                             )
                             .border(
                                 width = if (isSelected) 1.5.dp else 1.dp,
-                                color = if (isSelected) colors.accent else Color.White.copy(alpha = 0.06f),
+                                color = if (isSelected) colors.accent else colors.outlineVariant,
                                 shape = RoundedCornerShape(14.dp)
                             )
                             .clickable { onSelectIcon(icon.id) }
@@ -1446,7 +1457,7 @@ fun AppIconSelectorDialog(
                             modifier = Modifier
                                 .size(46.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(12.dp))
+                                .border(1.dp, colors.outlineVariant, RoundedCornerShape(12.dp))
                         )
 
                         Spacer(modifier = Modifier.width(12.dp))
@@ -1472,7 +1483,7 @@ fun AppIconSelectorDialog(
                                         modifier = Modifier
                                             .background(
                                                 if (isSelected) colors.accent.copy(alpha = 0.2f)
-                                                else Color.White.copy(alpha = 0.08f),
+                                                else colors.text.copy(alpha = 0.08f),
                                                 RoundedCornerShape(4.dp)
                                             )
                                             .padding(horizontal = 6.dp, vertical = 2.dp)
@@ -1480,7 +1491,7 @@ fun AppIconSelectorDialog(
                                         BasicText(
                                             text = icon.badge,
                                             style = TextStyle(
-                                                color = if (isSelected) colors.accent else Color.LightGray,
+                                                color = if (isSelected) colors.accent else colors.onSurfaceVariant,
                                                 fontSize = 9.5.sp,
                                                 fontWeight = FontWeight.Bold
                                             ),
@@ -1522,7 +1533,7 @@ fun AppIconSelectorDialog(
                     .height(42.dp)
                     .touchTarget(minHeight = 48.dp)
                     .clip(RoundedCornerShape(21.dp))
-                    .background(Color.White.copy(alpha = 0.08f))
+                    .background(colors.text.copy(alpha = 0.08f))
                     .clickable { onDismiss() },
                 contentAlignment = Alignment.Center
             ) {
@@ -1595,6 +1606,7 @@ fun MorpheConfirmationDialog(
                 Spacer(modifier = Modifier.width(10.dp))
 
                 val buttonBg = if (isDestructive) FreedomPalette.DangerRed else colors.accent
+                val confirmTextColor = if (isDestructive || colors.accent.luminance() <= 0.55f) Color.White else Color(0xFF0F172A)
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
@@ -1610,7 +1622,7 @@ fun MorpheConfirmationDialog(
                 ) {
                     BasicText(
                         text = confirmButtonText,
-                        style = TextStyle(color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        style = TextStyle(color = confirmTextColor, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     )
                 }
             }

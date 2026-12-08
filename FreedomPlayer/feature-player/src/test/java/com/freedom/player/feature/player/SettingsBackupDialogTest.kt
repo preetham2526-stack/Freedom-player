@@ -13,11 +13,15 @@ import com.freedom.player.core.data.AppSettings
 import com.freedom.player.core.data.MediaLibraryStore
 import com.freedom.player.core.data.NamedStudioPreset
 import com.freedom.player.core.data.SettingsBackupManager
+import com.freedom.player.core.data.StudioLayoutConfig
+import com.freedom.player.core.data.StudioPresetHelper
 import com.freedom.player.core.data.StudioTemplates
 import com.freedom.player.core.data.WatchState
 import kotlinx.coroutines.runBlocking
 import com.freedom.player.core.ui.FreedomTheme
 import com.freedom.player.core.ui.settings.MorpheSettingsBackupDialog
+import com.freedom.player.core.ui.settings.SavedLayoutPresetsContent
+import com.freedom.player.core.ui.settings.TransferLayoutDialog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -140,5 +144,74 @@ class SettingsBackupDialogTest {
         composeRule.waitUntil(timeoutMillis = 5000) { appliedSettings != null && dismissed }
         assertNotNull(appliedSettings)
         assertEquals(9, appliedSettings?.controlsTimeoutSeconds)
+    }
+
+    @Test
+    fun savedLayoutPresetsDialog_rendersInLightThemeWithoutSqueezingActiveBadge() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        StudioTemplates.init(context)
+        val config = StudioTemplates.loadFactoryPreset(StudioTemplates.DEFAULT_PRESET_NAME, context)
+        val longName = "Very Long Custom Cinema Layout Preset Name For Overflow Check"
+        val presets = listOf(NamedStudioPreset(name = longName, config = config))
+
+        var applied: NamedStudioPreset? = null
+        composeRule.setContent {
+            FreedomTheme(themeKey = "light") {
+                SavedLayoutPresetsContent(
+                    savedPresets = presets,
+                    activePresetName = longName,
+                    onSaveNewPreset = {},
+                    onApplyPreset = { applied = it },
+                    onDeletePreset = {},
+                    onDismiss = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Saved Layout Presets").assertIsDisplayed()
+        composeRule.onNodeWithText("ACTIVE").assertIsDisplayed()
+        composeRule.onNodeWithText("CLOSE").assertIsDisplayed()
+        composeRule.onNodeWithText(longName).performClick()
+        assertNotNull(applied)
+    }
+
+    @Test
+    fun transferLayoutDialog_pastesCodeAndImportsInLightTheme() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        StudioTemplates.init(context)
+        val config = StudioTemplates.loadFactoryPreset(StudioTemplates.DEFAULT_PRESET_NAME, context)
+        val preset = NamedStudioPreset(name = "ImportedCinema", config = config)
+        val code = StudioPresetHelper.exportToString(preset)
+
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText("layout", code))
+
+        var importedConfig: StudioLayoutConfig? = null
+        var savedPresetName: String? = null
+
+        composeRule.setContent {
+            FreedomTheme(themeKey = "light") {
+                TransferLayoutDialog(
+                    currentConfig = config,
+                    savedPresets = listOf(preset),
+                    onImportConfig = { importedConfig = it },
+                    onSaveNewPreset = { name, _ -> savedPresetName = name },
+                    onDismiss = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Transfer & Share Layout").assertIsDisplayed()
+        composeRule.onNodeWithText("Paste Code").performClick()
+        composeRule.waitUntil(timeoutMillis = 5000) {
+            runCatching {
+                composeRule.onNodeWithText("ImportedCinema").assertIsDisplayed()
+                true
+            }.getOrDefault(false)
+        }
+        composeRule.onNodeWithText("IMPORT & APPLY").performClick()
+
+        assertNotNull(importedConfig)
+        assertEquals("ImportedCinema", savedPresetName)
     }
 }

@@ -40,6 +40,8 @@ fun SettingsLibrarySection(
     onShowThumbnailPositionDialog: () -> Unit,
     onShowClearHistoryDialog: () -> Unit,
     onShowClearCacheDialog: () -> Unit,
+    onShowClearNetworkCacheDialog: () -> Unit = {},
+    onShowResetNetworkPrefsDialog: () -> Unit = {},
     onShowBottomNavConfigDialog: () -> Unit = {},
     onShowBadgeColorDialog: () -> Unit = {}
 ) {
@@ -319,6 +321,42 @@ fun SettingsLibrarySection(
                                                 }
                                             },
                                             onClick = { onShowClearCacheDialog() }
+                                        )
+
+                                        M3CardDivider()
+
+                                        MorphePreferenceRow(
+                                            title = "Clear Network Cache & Memory",
+                                            settingId = "clear_network_cache",
+                                            description = "Clears scanned remote folders, durations, thumbnail RAM/disk cache, and active stream proxies",
+                                            trailingContent = {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+                                                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                                                ) {
+                                                    BasicText("Clear", style = TextStyle(color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold))
+                                                }
+                                            },
+                                            onClick = { onShowClearNetworkCacheDialog() }
+                                        )
+
+                                        M3CardDivider()
+
+                                        MorphePreferenceRow(
+                                            title = "Reset Network View Preferences",
+                                            settingId = "reset_network_prefs",
+                                            description = "Restores per-server and per-folder view, column, sort, and group-by settings",
+                                            trailingContent = {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .background(FreedomPalette.DangerRed.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
+                                                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                                                ) {
+                                                    BasicText("Reset", style = TextStyle(color = FreedomPalette.DangerRed, fontSize = 12.sp, fontWeight = FontWeight.SemiBold))
+                                                }
+                                            },
+                                            onClick = { onShowResetNetworkPrefsDialog() }
                                         )
                                     }
 

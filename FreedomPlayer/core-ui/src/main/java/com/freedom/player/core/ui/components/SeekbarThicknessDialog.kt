@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.TextStyle
@@ -133,9 +134,9 @@ fun SeekbarThicknessDialog(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Color.Black.copy(alpha = 0.40f))
-                        .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(colors.surfaceContainer)
+                        .border(1.dp, colors.outlineVariant, RoundedCornerShape(16.dp))
                         .padding(horizontal = 14.dp, vertical = 10.dp)
                 ) {
                     Row(
@@ -179,6 +180,7 @@ fun SeekbarThicknessDialog(
                         style = TextStyle(color = colors.onSurfaceVariant, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
                     )
 
+                    val onAccentColor = if (colors.accent.luminance() > 0.55f) Color(0xFF0F172A) else Color.White
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -188,19 +190,19 @@ fun SeekbarThicknessDialog(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(if (isSelected) colors.accent else Color.White.copy(alpha = 0.06f))
-                                    .border(1.dp, if (isSelected) colors.accent else Color.White.copy(alpha = 0.10f), RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (isSelected) colors.accent else colors.text.copy(alpha = 0.06f))
+                                    .border(1.dp, if (isSelected) colors.accent else colors.outlineVariant, RoundedCornerShape(50))
                                     .clickable {
                                         currentThicknessDp = targetDp
                                     }
-                                    .padding(vertical = 10.dp),
+                                    .padding(vertical = 10.dp, horizontal = 6.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 BasicText(
                                     text = label,
                                     style = TextStyle(
-                                        color = if (isSelected) Color.Black else colors.text,
+                                        color = if (isSelected) onAccentColor else colors.text,
                                         fontSize = 11.5.sp,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                     ),
@@ -305,7 +307,7 @@ fun SeekbarThicknessDialog(
                                     .fillMaxWidth()
                                     .height(6.dp)
                                     .clip(RoundedCornerShape(3.dp))
-                                    .background(Color.White.copy(alpha = 0.15f))
+                                    .background(colors.text.copy(alpha = 0.15f))
                             )
                             // Active track
                             Box(
@@ -331,7 +333,7 @@ fun SeekbarThicknessDialog(
                             modifier = Modifier
                                 .size(32.dp)
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Color.White.copy(alpha = 0.08f))
+                                .background(colors.text.copy(alpha = 0.08f))
                                 .clickable {
                                     val next = ((currentThicknessDp + 0.5f) * 10f).roundToInt() / 10f
                                     currentThicknessDp = next.coerceIn(minDp, maxDp)
@@ -347,6 +349,7 @@ fun SeekbarThicknessDialog(
             Spacer(modifier = Modifier.height(18.dp))
 
             // Actions Row
+            val onAccentColor = if (colors.accent.luminance() > 0.55f) Color(0xFF0F172A) else Color.White
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -356,12 +359,12 @@ fun SeekbarThicknessDialog(
                     modifier = Modifier
                         .weight(1f)
                         .height(44.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(Color.White.copy(alpha = 0.08f))
+                        .clip(RoundedCornerShape(50))
+                        .background(colors.text.copy(alpha = 0.08f))
                         .clickable { onDismiss() },
                     contentAlignment = Alignment.Center
                 ) {
-                    BasicText("Cancel", style = TextStyle(color = colors.text, fontSize = 14.sp, fontWeight = FontWeight.Medium))
+                    BasicText("Cancel", maxLines = 1, style = TextStyle(color = colors.text, fontSize = 14.sp, fontWeight = FontWeight.Medium))
                 }
 
                 // Apply
@@ -369,14 +372,14 @@ fun SeekbarThicknessDialog(
                     modifier = Modifier
                         .weight(1f)
                         .height(44.dp)
-                        .clip(RoundedCornerShape(22.dp))
+                        .clip(RoundedCornerShape(50))
                         .background(colors.accent)
                         .clickable {
                             onSelect(currentModeString)
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    BasicText("Apply", style = TextStyle(color = Color.Black, fontSize = 14.sp, fontWeight = FontWeight.Bold))
+                    BasicText("Apply", maxLines = 1, style = TextStyle(color = onAccentColor, fontSize = 14.sp, fontWeight = FontWeight.Bold))
                 }
             }
         }

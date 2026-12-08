@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -95,7 +96,7 @@ fun MorpheAudioEqualizerDialog(
                         .touchTarget()
                         .size(32.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.08f))
+                        .background(colors.text.copy(alpha = 0.08f))
                         .clickable { onDismiss() },
                     contentAlignment = Alignment.Center
                 ) {
@@ -109,6 +110,7 @@ fun MorpheAudioEqualizerDialog(
             Spacer(modifier = Modifier.height(14.dp))
 
             // Presets Horizontal Chip Bar (including Custom with live A/B restoration)
+            val onAccentColor = if (colors.accent.luminance() > 0.55f) Color(0xFF0F172A) else Color.White
             val presets = AudioEqualizerPresets.ALL_PRESETS
             LazyRow(
                 modifier = Modifier.fillMaxWidth(),
@@ -120,10 +122,10 @@ fun MorpheAudioEqualizerDialog(
                         modifier = Modifier
                             .height(34.dp)
                             .clip(RoundedCornerShape(17.dp))
-                            .background(if (isSel) colors.accent else Color.White.copy(alpha = 0.08f))
+                            .background(if (isSel) colors.accent else colors.text.copy(alpha = 0.08f))
                             .border(
                                 width = 1.dp,
-                                color = if (isSel) colors.accent else Color.White.copy(alpha = 0.12f),
+                                color = if (isSel) colors.accent else colors.outlineVariant,
                                 shape = RoundedCornerShape(17.dp)
                             )
                             .clickable { applyPreset(p) }
@@ -132,8 +134,9 @@ fun MorpheAudioEqualizerDialog(
                     ) {
                         BasicText(
                             text = p,
+                            maxLines = 1,
                             style = TextStyle(
-                                color = if (isSel) Color.Black else colors.text,
+                                color = if (isSel) onAccentColor else colors.text,
                                 fontSize = 12.5.sp,
                                 fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium
                             )
@@ -163,7 +166,7 @@ fun MorpheAudioEqualizerDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
-                            .background(Color.White.copy(alpha = 0.04f))
+                            .background(colors.text.copy(alpha = 0.05f))
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
                         Row(
@@ -187,7 +190,7 @@ fun MorpheAudioEqualizerDialog(
                                     .touchTarget()
                                     .size(32.dp)
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(Color.White.copy(alpha = 0.08f))
+                                    .background(colors.text.copy(alpha = 0.08f))
                                     .clickable {
                                         currentGains[index] = (gain - 1).coerceIn(-12, 12)
                                         currentPreset = "Custom"
@@ -211,7 +214,7 @@ fun MorpheAudioEqualizerDialog(
                                         .fillMaxWidth()
                                         .height(6.dp)
                                         .clip(RoundedCornerShape(3.dp))
-                                        .background(Color.White.copy(alpha = 0.15f))
+                                        .background(colors.text.copy(alpha = 0.15f))
                                 )
                                 val fraction = (gain + 12f) / 24f
                                 Box(
@@ -230,7 +233,7 @@ fun MorpheAudioEqualizerDialog(
                                     .touchTarget()
                                     .size(32.dp)
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(Color.White.copy(alpha = 0.08f))
+                                    .background(colors.text.copy(alpha = 0.08f))
                                     .clickable {
                                         currentGains[index] = (gain + 1).coerceIn(-12, 12)
                                         currentPreset = "Custom"
@@ -257,12 +260,12 @@ fun MorpheAudioEqualizerDialog(
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color.White.copy(alpha = 0.08f))
+                        .clip(RoundedCornerShape(50))
+                        .background(colors.text.copy(alpha = 0.08f))
                         .clickable { applyPreset("Flat") },
                     contentAlignment = Alignment.Center
                 ) {
-                    BasicText("Reset EQ", style = TextStyle(color = FreedomPalette.DangerRed, fontSize = 13.sp, fontWeight = FontWeight.Bold))
+                    BasicText("Reset EQ", maxLines = 1, style = TextStyle(color = FreedomPalette.DangerRed, fontSize = 13.sp, fontWeight = FontWeight.Bold))
                 }
 
                 // Save & Apply Button
@@ -270,14 +273,14 @@ fun MorpheAudioEqualizerDialog(
                     modifier = Modifier
                         .weight(1.5f)
                         .height(48.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(50))
                         .background(colors.accent)
                         .clickable {
                             onSave(currentPreset, currentGains.toList())
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    BasicText("Save & Apply", style = TextStyle(color = Color.Black, fontSize = 14.sp, fontWeight = FontWeight.Bold))
+                    BasicText("Save & Apply", maxLines = 1, style = TextStyle(color = onAccentColor, fontSize = 14.sp, fontWeight = FontWeight.Bold))
                 }
             }
         }

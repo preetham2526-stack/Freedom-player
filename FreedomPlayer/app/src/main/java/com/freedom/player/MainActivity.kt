@@ -18,7 +18,9 @@ import com.freedom.player.feature.browser.MediaStoreRepository
 import com.freedom.player.feature.player.MediaPlaybackService
 import com.freedom.player.feature.networkstorage.NetworkStorageManager
 import `is`.xyz.mpv.MPVLib
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -96,13 +98,21 @@ class MainActivity : ComponentActivity() {
             false
         }
 
-        if (!isExternalFromIntent) {
-            // Pre-warm settings and cached folders off the main thread in parallel with setContent
-            lifecycleScope.launch(Dispatchers.IO) {
+        val startupSnapshotDeferred: Deferred<StartupSnapshot>? = if (!isExternalFromIntent) {
+            // Pre-warm settings, cached folders, and browser startup prefs off the main thread in parallel with setContent
+            lifecycleScope.async(Dispatchers.IO) {
                 val initial = mediaStore.getInitialAppSettings()
                 com.freedom.player.core.network.NetworkPrivacyGate.setPrivacyMode(initial.privacyMode)
-                mediaRepo.getFastFolders()
+                val fastFolders = mediaRepo.getFastFolders()
+                val browserPrefs = mediaStore.getBrowserStartupPrefsSync()
+                StartupSnapshot(
+                    appSettings = initial,
+                    folders = fastFolders,
+                    browserPrefs = browserPrefs
+                )
             }
+        } else {
+            null
         }
 
         val initialScreen: Screen = if (isExternalFromIntent && !shouldBlockForPrivacy) {
@@ -137,6 +147,7 @@ class MainActivity : ComponentActivity() {
                 onClearExternalIntent = { externalIntentState.value = null },
                 mediaRepo = mediaRepo,
                 mediaStore = mediaStore,
+                startupSnapshotDeferred = startupSnapshotDeferred,
                 onSetResultAndFinish = { resultCode, resultData ->
                     if (resultData != null) {
                         setResult(resultCode, resultData)
