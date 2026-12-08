@@ -157,7 +157,7 @@ fun MainAppHost(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0xFF0A0A0C))
+                .background(Color(0xFF0D1117))
         )
         return
     }

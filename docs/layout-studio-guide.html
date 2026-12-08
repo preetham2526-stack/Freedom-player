@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freedom Player — Layout Studio &amp; Presets Visual Guide</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface-1: #131620;
+      --surface-2: #1b1f2d;
+      --surface-3: #23283a;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text: #f3f5fa;
+      --text-muted: #a0a8bd;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.15);
+      --crimson: #ef4444;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.55;
+    }
+
+    a { color: #7aa8ff; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 64px;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, #151a28 0%, #0f131d 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 24px;
+      margin-bottom: 24px;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: #8eb6ff;
+      border: 1px solid rgba(79, 140, 255, 0.3);
+    }
+    .pill-badge.amber {
+      background: var(--amber-soft);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3.6vw, 34px);
+      line-height: 1.2;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--text-muted);
+      max-width: 780px;
+    }
+
+    /* Section nav */
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 0;
+    }
+    .quick-nav a {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .quick-nav a:hover {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+    }
+
+    section.block {
+      margin-top: 28px;
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+    }
+    section.block h2 {
+      margin: 0 0 6px;
+      font-size: 21px;
+    }
+    .sub {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+      font-size: 14.5px;
+    }
+
+    /* Interactive Player Map */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 880px) {
+      .studio-grid { grid-template-columns: 1fr; }
+    }
+
+    .phone-frame {
+      background: #07080c;
+      border: 2px solid #2b3248;
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .studio-topbar-mock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .mini-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-3);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-btn:hover, .mini-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #a8c7ff;
+    }
+    .mini-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .video-canvas {
+      position: relative;
+      background: radial-gradient(circle at 50% 42%, #1d2842 0%, #0b0e17 70%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 320px;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .scrim-strip {
+      position: relative;
+      border: 1px dashed rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.06);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      color: #fbbf24;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 600;
+    }
+    .scrim-strip.active {
+      border-style: solid;
+      background: var(--amber-soft);
+    }
+
+    .zone-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+    .zone-btn:hover {
+      border-color: rgba(79, 140, 255, 0.7);
+      background: rgba(79, 140, 255, 0.12);
+    }
+    .zone-btn.active {
+      border-color: var(--accent);
+      background: rgba(79, 140, 255, 0.22);
+      box-shadow: 0 0 0 2px rgba(79, 140, 255, 0.25);
+    }
+    .zone-title {
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .zone-preview {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 10.5px;
+      color: #e5ebfa;
+    }
+    .chip.crimson {
+      border-color: rgba(239, 68, 68, 0.65);
+      background: rgba(239, 68, 68, 0.2);
+    }
+
+    .middle-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 78px;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .thumb-col {
+      min-height: 74px;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 6px;
+    }
+
+    /* Inspector Panel */
+    .inspector-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .inspector-card h3 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      color: #a8c7ff;
+    }
+    .inspector-tag {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--amber);
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+    .kv-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .kv-item {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kv-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .kv-val {
+      font-size: 13.5px;
+    }
+
+    /* Tabs */
+    .tablist {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2px;
+      margin-bottom: 16px;
+    }
+    .tablist [role="tab"] {
+      position: relative;
+      flex: none;
+      appearance: none;
+      background: transparent;
+      border: 0;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px 8px 0 0;
+    }
+    .tablist [role="tab"]:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .tablist [role="tab"][aria-selected="true"] {
+      color: #8eb6ff;
+    }
+    .tablist [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 8px 0;
+      border-block-end: 3px solid var(--accent);
+      border-radius: 3px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+    }
+    .comp-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .comp-card h4 {
+      margin: 0;
+      font-size: 14.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sheet-tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: #8eb6ff;
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .comp-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .comp-card .modifies {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: #d6def0;
+    }
+
+    /* Super Button 5-way diagram */
+    .super-wrap {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 720px) {
+      .super-wrap { grid-template-columns: 1fr; }
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 260px;
+      margin: 0 auto;
+    }
+    .dpad-btn {
+      appearance: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 14px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .dpad-btn:hover, .dpad-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #a8c7ff;
+    }
+    .dpad-spacer { visibility: hidden; }
+
+    /* Mock Preset Builder Walkthrough */
+    .step-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .step-pill {
+      appearance: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .step-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .walkthrough-box {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    @media (max-width: 820px) {
+      .walkthrough-box { grid-template-columns: 1fr; }
+    }
+    .mock-screen {
+      background: #090b10;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 185px;
+      gap: 10px;
+    }
+    .mock-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mock-bar {
+      height: 6px;
+      flex: 1;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      position: relative;
+    }
+    .mock-bar-fill {
+      height: 100%;
+      width: 42%;
+      border-radius: 999px;
+      background: var(--crimson);
+    }
+
+    /* Presets Import/Export flow */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .flow-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .flow-box h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: #a8c7ff;
+    }
+    .flow-box ol {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+    .flow-box li { margin-bottom: 6px; }
+    code {
+      font-family: var(--mono);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 10px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    details p {
+      margin: 8px 0 0;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .footer {
+      margin-top: 28px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="badge-row">
+        <span class="pill-badge">Freedom Player v1.0-dev308</span>
+        <span class="pill-badge amber">Beginner Visual Manual</span>
+      </div>
+      <h1>Layout Studio &amp; Presets — Interactive Visual Guide</h1>
+      <p>
+        New to <strong>Freedom Player</strong>? This guide shows every zone, button, bottom sheet, and preset tool inside
+        <strong>Mode 5 Layout Studio</strong>. Click anything in the diagrams below to see <em>what you tap</em>,
+        <em>what opens</em>, and <em>what it changes</em>.
+      </p>
+      <nav class="quick-nav" aria-label="Guide sections">
+        <a href="#where-to-open">1. How to Open</a>
+        <a href="#interactive-map">2. Interactive Studio Map</a>
+        <a href="#all-components">3. Every Component &amp; Sheet</a>
+        <a href="#super-button">4. Super Button</a>
+        <a href="#mock-preset">5. Build a Mock Preset</a>
+        <a href="#presets-transfer">6. Save, Export &amp; Import</a>
+      </nav>
+    </header>
+
+    <!-- 1. HOW TO OPEN -->
+    <section class="block" id="where-to-open">
+      <h2>1. How to Open Layout Studio &amp; Presets</h2>
+      <p class="sub">Everything lives inside Settings so you can test changes live on the preview stage.</p>
+      <div class="flow-grid">
+        <div class="flow-box">
+          <h3>Open Layout Studio</h3>
+          <ol>
+            <li>Open <strong>Freedom Player</strong> &rarr; tap <strong>Settings</strong>.</li>
+            <li>Open <strong>Player UI</strong> &rarr; <strong>Layouts &amp; Modes</strong>.</li>
+            <li>Tap <strong>Landscape Controls &amp; Layouts</strong> (<code>Mode 5 Layout Studio</code>).</li>
+          </ol>
+        </div>
+        <div class="flow-box">
+          <h3>Switch or Manage Presets</h3>
+          <ol>
+            <li>Inside Layout Studio, tap the <strong>⋮ Menu</strong> (top-right) &rarr; <strong>Choose Preset / Template...</strong></li>
+            <li>Pick a built-in template (<strong>Pill YouTube</strong>, <strong>Clean YouTube</strong>, <strong>Legacy MX Player</strong>, or <strong>Blank Canvas</strong>) or any preset you saved.</li>
+          </ol>
+        </div>
+        <div class="flow-box">
+          <h3>Import / Share a Preset</h3>
+          <ol>
+            <li>Open <strong>Saved Layout Presets</strong> or <strong>Transfer &amp; Share Layout</strong>.</li>
+            <li>Tap <strong>Import File</strong> (pick a <code>.json</code> file) or <strong>Paste Code</strong> (<code>FPLAYER-LAYOUT:v1:...</code>).</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. INTERACTIVE STUDIO MAP -->
+    <section class="block" id="interactive-map">
+      <h2>2. Interactive Layout Studio Map</h2>
+      <p class="sub">
+        Click any <strong>top-bar button</strong>, <strong>player zone</strong>, or <strong>scrim strip</strong> on the mockup to inspect what it opens and what it modifies.
+      </p>
+
+      <div class="studio-grid">
+        <!-- Left: Visual Phone Mockup -->
+        <div class="phone-frame">
+          <div class="studio-topbar-mock">
+            <div class="topbar-left">
+              <span>Layout Studio</span>
+            </div>
+            <div class="topbar-actions">
+              <button type="button" class="mini-btn" data-inspect="undo_redo">Undo / Redo</button>
+              <button type="button" class="mini-btn" data-inspect="overflow_menu">⋮ Menu</button>
+              <button type="button" class="mini-btn primary" data-inspect="save_apply">Save / Exit</button>
+            </div>
+          </div>
+
+          <div class="video-canvas">
+            <button type="button" class="scrim-strip" data-inspect="scrims">
+              Top / Bottom / YouTube Scrim (Background Shadow)
+            </button>
+
+            <button type="button" class="zone-btn active" data-inspect="top_header">
+              <div>
+                <div class="zone-title">1. Top Header (<code>top_header</code>)</div>
+                <div class="zone-preview">
+                  <span class="chip">Back</span>
+                  <span class="chip">Video Title</span>
+                  <span class="chip">Cast</span>
+                  <span class="chip">Chapters</span>
+                  <span class="chip">Settings</span>
+                </div>
+              </div>
+              <span>&#9654;</span>
+            </button>
+
+            <button type="button" class="zone-btn" data-inspect="tool_shelf">
+              <div>
+                <div class="zone-title">2. Tool Shelf (<code>tool_shelf</code>)</div>
+                <div class="zone-preview">
+                  <span class="chip">Lock</span>
+                  <span class="chip">Rotate</span>
+                  <span class="chip">Aspect</span>
+                  <span class="chip">Audio</span>
+                  <span class="chip">Subtitles</span>
+                </div>
+              </div>
+              <span>&#9654;</span>
+            </button>
+
+            <div class="middle-row">
+              <button type="button" class="zone-btn thumb-col" data-inspect="left_thumb">
+                <div class="zone-title">7. Left Thumb</div>
+                <div class="zone-preview"><span class="chip">Lock</span></div>
+              </button>
+
+              <button type="button" class="zone-btn" data-inspect="center_stage" style="justify-content:center; text-align:center;">
+                <div>
+                  <div class="zone-title">3. Center Stage (<code>center_stage</code>)</div>
+                  <div class="zone-preview" style="justify-content:center; margin-top:4px;">
+                    <span class="chip">Prev</span>
+                    <span class="chip">Rew</span>
+                    <span class="chip">Play / Pause</span>
+                    <span class="chip">Fwd</span>
+                    <span class="chip">Next</span>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" class="zone-btn thumb-col" data-inspect="right_thumb">
+                <div class="zone-title">8. Right Thumb</div>
+                <div class="zone-preview"><span class="chip">Super</span></div>
+              </button>
+            </div>
+
+            <button type="button" class="zone-btn" data-inspect="above_progress">
+              <div>
+                <div class="zone-title">4. Above Progress (<code>above_progress</code>)</div>
+                <div class="zone-preview">
+                  <span class="chip">01:24 / 24:00</span>
+                  <span class="chip">Spacer (Elastic)</span>
+                  <span class="chip">Chapter Pill</span>
+                </div>
+              </div>
+              <span>&#9654;</span>
+            </button>
+
+            <button type="button" class="zone-btn" data-inspect="progress_bar">
+              <div>
+                <div class="zone-title">5. Progress Bar (<code>progress_bar</code>)</div>
+                <div class="zone-preview">
+                  <span class="chip crimson">Seekbar Track + Pin + Filmstrip</span>
+                </div>
+              </div>
+              <span>&#9654;</span>
+            </button>
+
+            <button type="button" class="zone-btn" data-inspect="bottom_transport">
+              <div>
+                <div class="zone-title">6. Bottom Transport (<code>bottom_transport</code>)</div>
+                <div class="zone-preview">
+                  <span class="chip">Speed</span>
+                  <span class="chip">Bookmarks</span>
+                  <span class="chip">Pip</span>
+                  <span class="chip">Super Button</span>
+                </div>
+              </div>
+              <span>&#9654;</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Live Inspector -->
+        <aside class="inspector-card" aria-live="polite">
+          <h3 id="ins-title">Top Header</h3>
+          <span class="inspector-tag" id="ins-tag">Zone ID: top_header</span>
+          <p id="ins-desc" style="margin:0; font-size:14px; color:var(--text-muted);">
+            The top bar across the video player. Usually holds Back, Video Title, Cast, Chapters, Bookmarks, and Settings.
+          </p>
+          <div class="kv-list">
+            <div class="kv-item">
+              <div class="kv-label">What you click</div>
+              <div class="kv-val" id="ins-click">Tap the Top Header on the preview stage or pick it in the Section Dropdown.</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-label">What it opens</div>
+              <div class="kv-val" id="ins-opens">Unified Section Bar (▲/▼ nudge, ↺ reset position) + Active Section Card with [+ Add Button] catalog and per-token bottom sheets.</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-label">What it modifies or creates</div>
+              <div class="kv-val" id="ins-modifies">Adds, reorders, styles, or deletes buttons, spacers, stoppers, and text tokens inside the top row.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 3. EVERY COMPONENT & BOTTOM SHEET -->
+    <section class="block" id="all-components">
+      <h2>3. Every Component, Token Type &amp; Global Sheet</h2>
+      <p class="sub">Nothing is left out: every token type, layout helper, top-bar menu item, and global effect sheet in Layout Studio.</p>
+
+      <div class="tablist" role="tablist" aria-label="Layout Studio components">
+        <button type="button" role="tab" id="tab-tokens" aria-selected="true">Tokens &amp; Controls (9)</button>
+        <button type="button" role="tab" id="tab-global" aria-selected="false">Global &amp; Menu Sheets (8)</button>
+        <button type="button" role="tab" id="tab-sectionbar" aria-selected="false">Section Bar &amp; Catalog (4)</button>
+      </div>
+
+      <div role="tabpanel" id="panel-tokens" aria-labelledby="tab-tokens" tabindex="0">
+        <div class="card-grid">
+          <article class="comp-card">
+            <h4>Action Button <span class="sheet-tag">ActionTokenSheet</span></h4>
+            <p>Any clickable player button (Play/Pause, Lock, Rotate, Aspect, Chapters, Bookmarks, Audio, Subtitles, Cast, PiP, Super Button, etc.).</p>
+            <div class="modifies"><strong>Modifies:</strong> Icon variant, size (S/M/L/XL), label, pill override, active ON/OFF indicator style &amp; color.</div>
+          </article>
+          <article class="comp-card">
+            <h4>Island / Pill Group <span class="sheet-tag">IslandBottomSheet</span></h4>
+            <p>Groups adjacent buttons into one shared capsule/pill container instead of separate floating icons.</p>
+            <div class="modifies"><strong>Modifies:</strong> Group background, corner shape, acrylic/frost optics, padding, and border.</div>
+          </article>
+          <article class="comp-card">
+            <h4>Seekbar <span class="sheet-tag">SeekbarBottomSheet</span></h4>
+            <p>The main video scrubber bar in the <code>progress_bar</code> zone.</p>
+            <div class="modifies"><strong>Modifies:</strong> Seekbar style (YouTube, MX, Material, etc.), track thickness, active/buffered colors, pin style, and excited pin size.</div>
+          </article>
+          <article class="comp-card">
+            <h4>Slider <span class="sheet-tag">SliderBottomSheet</span></h4>
+            <p>Inline draggable bar for Volume, Brightness, Speed, Seek, Audio Sync, Subtitle Sync, or Video Zoom.</p>
+            <div class="modifies"><strong>Modifies:</strong> Target parameter, slider width/height, track contrast, and thumb style.</div>
+          </article>
+          <article class="comp-card">
+            <h4>Stepper <span class="sheet-tag">StepperBottomSheet</span></h4>
+            <p>Compact <code>− / +</code> increment control for Speed, Audio Sync, Subtitle Sync, Volume, Brightness, or Frame Step.</p>
+            <div class="modifies"><strong>Modifies:</strong> Step size, target control, and pill/label appearance.</div>
+          </article>
+          <article class="comp-card">
+            <h4>Text Token <span class="sheet-tag">TextTokenBottomSheet</span></h4>
+            <p>Dynamic text labels like Video Title, Timecode (Current / Duration / Remaining), Battery, or Clock.</p>
+            <div class="modifies"><strong>Modifies:</strong> Font size, weight, color, truncation, and pill enclosure.</div>
+          </article>
+          <article class="comp-card">
+            <h4>Spacer <span class="sheet-tag">SpacerBottomSheet</span></h4>
+            <p>Invisible gap placed between tokens to create breathing room or push buttons to opposite corners.</p>
+            <div class="modifies"><strong>Modifies:</strong> Mode (<code>Fixed dp</code> exact gap vs <code>Elastic</code> stretch-to-fill).</div>
+          </article>
+          <article class="comp-card">
+            <h4>Hairline Separator <span class="sheet-tag">SeparatorBottomSheet</span></h4>
+            <p>A thin vertical divider line (<code>|</code>) between related button groups.</p>
+            <div class="modifies"><strong>Modifies:</strong> Line height, thickness, opacity, and tint.</div>
+          </article>
+          <article class="comp-card">
+            <h4>Stopper (Wall) <span class="sheet-tag">StopperBottomSheet</span></h4>
+            <p>Spatial boundary barrier placed inside a row to prevent buttons from drifting past a chosen point.</p>
+            <div class="modifies"><strong>Modifies:</strong> Barrier mode (<code>%</code> of screen width or fixed <code>dp</code>) and anchor position.</div>
+          </article>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="panel-global" aria-labelledby="tab-global" hidden="until-found">
+        <div class="card-grid">
+          <article class="comp-card">
+            <h4>Master Pill Theming &amp; Optics <span class="sheet-tag">⋮ Menu</span></h4>
+            <p>Sets the global pill look across the whole player at once.</p>
+            <div class="modifies"><strong>Modifies:</strong> Recipe (YouTube HUD, Smoked Obsidian, Acrylic Frost, Custom), stadium/rounded shape, height, padding, opacity, and auto-contrast.</div>
+          </article>
+          <article class="comp-card">
+            <h4>Master Icon Style <span class="sheet-tag">⋮ Menu</span></h4>
+            <p>Switches the icon pack used across buttons that follow the master style.</p>
+            <div class="modifies"><strong>Modifies:</strong> Icon family (Material 3, Phosphor, etc.) and stroke weight.</div>
+          </article>
+          <article class="comp-card">
+            <h4>Atmosphere &amp; Contrast <span class="sheet-tag">⋮ Menu / Catalog</span></h4>
+            <p>Balances icon/text readability against bright or dark video frames.</p>
+            <div class="modifies"><strong>Modifies:</strong> Auto-contrast strength, shadow depth, and backdrop tint.</div>
+          </article>
+          <article class="comp-card">
+            <h4>Scrim Inspector <span class="sheet-tag">Tap Scrim</span></h4>
+            <p>Controls the dark gradient fade behind controls (<code>scrim_top</code>, <code>scrim_bottom</code>, <code>scrim_youtube</code>).</p>
+            <div class="modifies"><strong>Modifies:</strong> Y/X position, width %, height, opacity, diffusion style, and color.</div>
+          </article>
+          <article class="comp-card">
+            <h4>Controls Animation <span class="sheet-tag">Catalog</span></h4>
+            <p>Sets how player controls enter and exit when you tap the screen.</p>
+            <div class="modifies"><strong>Modifies:</strong> Fade, slide, or instant transition behavior.</div>
+          </article>
+          <article class="comp-card">
+            <h4>Swipe HUD <span class="sheet-tag">Catalog</span></h4>
+            <p>Styles the pop-up indicator when swiping for Brightness, Volume, or Seek.</p>
+            <div class="modifies"><strong>Modifies:</strong> Frameless vs pill HUD style, placement, and bar visuals.</div>
+          </article>
+          <article class="comp-card">
+            <h4>Ambient Glow <span class="sheet-tag">Catalog</span></h4>
+            <p>Adds a soft ambient glow effect behind player UI elements.</p>
+            <div class="modifies"><strong>Modifies:</strong> Glow intensity, spread, and color behavior.</div>
+          </article>
+          <article class="comp-card">
+            <h4>Playback &amp; Gesture Settings <span class="sheet-tag">⋮ Menu</span></h4>
+            <p>Links experience settings (timeouts, gestures, behaviors) directly to your active preset.</p>
+            <div class="modifies"><strong>Modifies:</strong> Preset-scoped playback and gesture preferences.</div>
+          </article>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="panel-sectionbar" aria-labelledby="tab-sectionbar" hidden="until-found">
+        <div class="card-grid">
+          <article class="comp-card">
+            <h4>Section Dropdown <span class="sheet-tag">Section Bar</span></h4>
+            <p>Lets you switch between the 8 zones or add a custom section when the canvas is empty.</p>
+            <div class="modifies"><strong>Opens:</strong> List of active sections on your layout.</div>
+          </article>
+          <article class="comp-card">
+            <h4>▲ / ▼ / ↺ Nudge Controls <span class="sheet-tag">Section Bar</span></h4>
+            <p>Moves an entire zone up or down by small steps (<code>2dp</code> per tap) or resets its position.</p>
+            <div class="modifies"><strong>Modifies:</strong> Section <code>yPercent</code> vertical placement on screen.</div>
+          </article>
+          <article class="comp-card">
+            <h4>+ Add Button Catalog <span class="sheet-tag">Catalog Drawer</span></h4>
+            <p>Slides up a 3-tab drawer (<strong>Tools</strong>, <strong>Transport</strong>, <strong>Structure</strong>) plus Scrims and Global Sheets.</p>
+            <div class="modifies"><strong>Creates:</strong> New buttons, sliders, steppers, spacers, separators, stoppers, or scrims in the active zone.</div>
+          </article>
+          <article class="comp-card">
+            <h4>Drag Reorder &amp; ↺ Reset Section <span class="sheet-tag">Section Card</span></h4>
+            <p>Drag rows up/down inside the Active Section Card to reorder buttons left-to-right on the player.</p>
+            <div class="modifies"><strong>Modifies:</strong> Token order in that zone (or resets that single zone back to baseline).</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SUPER BUTTON -->
+    <section class="block" id="super-button">
+      <h2>4. Super Button (5-in-1 Gesture Control)</h2>
+      <p class="sub">
+        Found in the corner of <strong>Pill YouTube</strong> and <strong>YouTube</strong> presets. Tap any direction below to see how it works:
+      </p>
+      <div class="super-wrap">
+        <div class="dpad" role="group" aria-label="Super Button directions">
+          <span class="dpad-spacer"></span>
+          <button type="button" class="dpad-btn" data-super="up">&uarr; Swipe Up</button>
+          <span class="dpad-spacer"></span>
+          <button type="button" class="dpad-btn" data-super="left">&larr; Left</button>
+          <button type="button" class="dpad-btn active" data-super="tap">&#9673; Tap</button>
+          <button type="button" class="dpad-btn" data-super="right">Right &rarr;</button>
+          <span class="dpad-spacer"></span>
+          <button type="button" class="dpad-btn" data-super="down">&darr; Swipe Down</button>
+          <span class="dpad-spacer"></span>
+        </div>
+        <div class="inspector-card">
+          <h3 id="sb-title">Tap Action (Center)</h3>
+          <p id="sb-desc" style="margin:6px 0 10px; font-size:14px; color:var(--text-muted);">
+            A normal quick tap triggers your primary action (for example: Speed, Lock, or Audio Track).
+          </p>
+          <div class="kv-item">
+            <div class="kv-label">Appearance Options (StudioSuperButtonGlyphSection)</div>
+            <div class="kv-val">
+              Choose between <strong>Auto</strong>, <strong>Reticle</strong> (tactical diamond &amp; chevrons),
+              <strong>Crosshair</strong>, <strong>Target</strong>, or <strong>Cardinal</strong> (4-way arrows), plus stroke weight (Thin to Fill).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. BUILD A MOCK PRESET -->
+    <section class="block" id="mock-preset">
+      <h2>5. Build a Mock Preset (Step-by-Step)</h2>
+      <p class="sub">Follow these 6 clicks to build a clean custom preset from scratch — watch the mock preview update at each step.</p>
+
+      <div class="step-bar" role="group" aria-label="Mock preset steps">
+        <button type="button" class="step-pill active" data-step="1">Step 1: Template</button>
+        <button type="button" class="step-pill" data-step="2">Step 2: Pick &amp; Nudge</button>
+        <button type="button" class="step-pill" data-step="3">Step 3: Add Tokens</button>
+        <button type="button" class="step-pill" data-step="4">Step 4: Customize</button>
+        <button type="button" class="step-pill" data-step="5">Step 5: Master Pill</button>
+        <button type="button" class="step-pill" data-step="6">Step 6: Save &amp; Export</button>
+      </div>
+
+      <div class="walkthrough-box">
+        <div>
+          <h3 id="ms-title" style="margin:0 0 6px; color:#a8c7ff;">Step 1: Start from a Template</h3>
+          <p id="ms-body" style="margin:0 0 10px; font-size:14px; color:var(--text-muted);">
+            Tap <strong>⋮ Menu &rarr; Choose Preset / Template...</strong> and select <strong>Pill YouTube</strong> (easier to tweak) or <strong>Blank Canvas</strong> (build from zero).
+          </p>
+          <div class="kv-item">
+            <div class="kv-label">What happened</div>
+            <div class="kv-val" id="ms-result">Loaded starter zones and default tokens onto the Sticky Preview Stage.</div>
+          </div>
+        </div>
+
+        <div class="mock-screen" id="ms-preview">
+          <div class="mock-row" style="justify-content:space-between;">
+            <span class="chip">&larr; Back</span>
+            <span class="chip">My Video.mkv</span>
+            <span class="chip">&#9881; Settings</span>
+          </div>
+          <div class="mock-row" style="justify-content:center;">
+            <span class="chip">&#9654; Play / Pause</span>
+          </div>
+          <div class="mock-row">
+            <div class="mock-bar"><div class="mock-bar-fill"></div></div>
+          </div>
+          <div class="mock-row" style="justify-content:space-between;">
+            <span class="chip">Speed</span>
+            <span class="chip">Chapters</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SAVE, EXPORT & IMPORT -->
+    <section class="block" id="presets-transfer">
+      <h2>6. Save, Export &amp; Import Presets</h2>
+      <p class="sub">Share your creations with friends or import community presets like the 4 bonus presets on GitHub.</p>
+
+      <div class="flow-grid">
+        <div class="flow-box">
+          <h3>Save Your Work</h3>
+          <ol>
+            <li>Tap <strong>⋮ Menu &rarr; Save as New Preset...</strong></li>
+            <li>Enter a name (e.g., <em>Gaming, Minimal, Commute</em>) and tap <strong>Save</strong>.</li>
+            <li>To update an existing custom preset later, use <strong>⋮ Menu &rarr; Update '&lt;Name&gt;'</strong>.</li>
+            <li>If you hit Back with unsaved edits, choose <strong>SAVE &amp; EXIT</strong> or <strong>DISCARD</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="flow-box">
+          <h3>Export &amp; Share</h3>
+          <ol>
+            <li>Open <strong>Saved Layout Presets</strong> or <strong>Transfer &amp; Share Layout</strong>.</li>
+            <li>Tap <strong>Share File (.json)</strong> to send a standalone preset file (like <code>modern_mxplayer.json</code>).</li>
+            <li>Or tap <strong>Copy Code</strong> to copy a single-line <code>FPLAYER-LAYOUT:v1:...</code> text string to your clipboard.</li>
+          </ol>
+        </div>
+
+        <div class="flow-box">
+          <h3>Import a Preset</h3>
+          <ol>
+            <li>Open <strong>Transfer &amp; Share Layout</strong> &rarr; <strong>IMPORT LAYOUT</strong>.</li>
+            <li>Tap <strong>Import File</strong> to pick a <code>.json</code> file, OR tap <strong>Paste Code</strong> to paste a <code>FPLAYER-LAYOUT:v1:...</code> string.</li>
+            <li>Check <strong>Save to my presets list</strong> so it stays in your library, then apply it!</li>
+          </ol>
+        </div>
+      </div>
+
+      <details>
+        <summary>Tip: Why didn't my edit change one specific button?</summary>
+        <p>
+          If a button has its own custom pill or icon override set inside <code>ActionTokenBottomSheet</code>, it ignores the global
+          <strong>Master Pill</strong> / <strong>Master Icon Style</strong>. Reset that token's override to <em>Auto / Follow Master</em> if you want it to match the global theme again.
+        </p>
+      </details>
+    </section>
+
+    <footer class="footer">
+      Freedom Player &bull; Open-Source Android Video Player &bull; <a href="../README.md">Back to Project README</a>
+    </footer>
+  </div>
+
+  <script>
+    // 1. Interactive Studio Map data
+    const INSPECT_DATA = {
+      undo_redo: {
+        title: "Undo / Redo Buttons",
+        tag: "Top Bar Controls",
+        desc: "Step backward or forward through every edit you made in the current Layout Studio session.",
+        click: "Tap Undo or Redo in the top bar.",
+        opens: "Does not open a popup — immediately reverts or reapplies your last change.",
+        modifies: "Restores or replays token edits, nudges, additions, deletions, and master style changes."
+      },
+      overflow_menu: {
+        title: "⋮ Overflow Menu",
+        tag: "StudioTopBar Popup",
+        desc: "Main command menu for presets, global themes, experience settings, and resetting.",
+        click: "Tap the 3-dot (⋮) button in the top-right corner.",
+        opens: "Dropdown menu with: Choose Preset / Template..., Update Preset, Save as New Preset..., Master Pill Theming & Optics..., Master Icon Style..., Atmosphere & Contrast..., Playback & Gesture Settings..., Reset Entire Layout, and Exit Layout Studio.",
+        modifies: "Switches templates, saves presets, or changes global styling across all zones."
+      },
+      save_apply: {
+        title: "Save / Exit Controls",
+        tag: "Session Persistence",
+        desc: "Applies your working layout to the live video player and saves it.",
+        click: "Tap Save / Apply or press Back / Exit Layout Studio.",
+        opens: "If you have unsaved edits, opens 'Unsaved Changes' (SAVE & EXIT / DISCARD / CANCEL) or 'Save Layout as Preset'.",
+        modifies: "Writes your active layout configuration to app settings and saved presets."
+      },
+      scrims: {
+        title: "Background Scrims",
+        tag: "scrim_top • scrim_bottom • scrim_youtube",
+        desc: "Gradient shadow layers behind the controls so white icons stay readable over bright video scenes.",
+        click: "Tap a scrim strip on the preview stage (or add one from the + Catalog).",
+        opens: "StudioScrimInspector bottom sheet.",
+        modifies: "Adjusts Y/X position, width %, height, opacity, diffusion curve, and tint color."
+      },
+      top_header: {
+        title: "1. Top Header",
+        tag: "Zone ID: top_header",
+        desc: "The top horizontal row across the player. Usually holds Back, Video Title, Cast, Chapters, Bookmarks, and Settings.",
+        click: "Tap Top Header on the preview or choose it from the Section Dropdown.",
+        opens: "Unified Section Bar (▲/▼ nudge, ↺ reset) + Active Section Card with [+ Add Button] catalog.",
+        modifies: "Adds, reorders, styles, or deletes buttons, text tokens, spacers, and stoppers in the top bar."
+      },
+      tool_shelf: {
+        title: "2. Tool Shelf",
+        tag: "Zone ID: tool_shelf",
+        desc: "A secondary horizontal row right below the Top Header for quick tools (Lock, Rotate, Aspect, Audio, Subtitles).",
+        click: "Tap Tool Shelf on the preview stage.",
+        opens: "Active Section Card for tool_shelf + [+ Add Button] catalog.",
+        modifies: "Controls which quick tools sit under the top bar and their vertical offset."
+      },
+      center_stage: {
+        title: "3. Center Stage",
+        tag: "Zone ID: center_stage",
+        desc: "The middle transport row for Play/Pause, Previous/Next, and Rewind/Forward.",
+        click: "Tap Center Stage on the preview stage.",
+        opens: "Active Section Card for center_stage.",
+        modifies: "Button sizes (often L/XL for Play/Pause), spacing, and which center controls appear."
+      },
+      above_progress: {
+        title: "4. Above Progress",
+        tag: "Zone ID: above_progress",
+        desc: "Horizontal row sitting right above the seekbar — great for Timecodes, Chapter pills, and Elastic Spacers.",
+        click: "Tap Above Progress on the preview stage.",
+        opens: "Active Section Card for above_progress.",
+        modifies: "Places time labels or action pills directly above the progress bar."
+      },
+      progress_bar: {
+        title: "5. Progress Bar",
+        tag: "Zone ID: progress_bar",
+        desc: "Holds the main video Seekbar and optional flanking timecodes.",
+        click: "Tap Progress Bar on the preview stage, then tap the Seekbar row inside the card.",
+        opens: "StudioSeekbarBottomSheet.",
+        modifies: "Seekbar style, track thickness, active/buffered colors, pin style, and excited pin size."
+      },
+      bottom_transport: {
+        title: "6. Bottom Transport",
+        tag: "Zone ID: bottom_transport",
+        desc: "The bottom action row — ideal for Speed, Bookmarks, PiP, Fullscreen, and the Super Button.",
+        click: "Tap Bottom Transport on the preview stage.",
+        opens: "Active Section Card for bottom_transport + [+ Add Button] catalog.",
+        modifies: "Bottom row buttons, pill groups (islands), spacers, and corner Super Button."
+      },
+      left_thumb: {
+        title: "7. Left Thumb Column",
+        tag: "Zone ID: left_thumb (Vertical)",
+        desc: "A vertical column along the left edge for easy one-handed thumb reach in landscape.",
+        click: "Tap Left Thumb on the preview stage.",
+        opens: "Active Section Card for left_thumb.",
+        modifies: "Vertical stack of buttons/sliders on the left side of the screen."
+      },
+      right_thumb: {
+        title: "8. Right Thumb Column",
+        tag: "Zone ID: right_thumb (Vertical)",
+        desc: "A vertical column along the right edge for easy right-thumb reach (e.g., Super Button, Lock, Brightness/Volume).",
+        click: "Tap Right Thumb on the preview stage.",
+        opens: "Active Section Card for right_thumb.",
+        modifies: "Vertical stack of buttons/sliders on the right side of the screen."
+      }
+    };
+
+    const inspectTriggers = document.querySelectorAll("[data-inspect]");
+    const insTitle = document.getElementById("ins-title");
+    const insTag = document.getElementById("ins-tag");
+    const insDesc = document.getElementById("ins-desc");
+    const insClick = document.getElementById("ins-click");
+    const insOpens = document.getElementById("ins-opens");
+    const insModifies = document.getElementById("ins-modifies");
+
+    inspectTriggers.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.inspect;
+        const item = INSPECT_DATA[key];
+        if (!item) return;
+        inspectTriggers.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        insTitle.textContent = item.title;
+        insTag.textContent = item.tag;
+        insDesc.textContent = item.desc;
+        insClick.textContent = item.click;
+        insOpens.textContent = item.opens;
+        insModifies.textContent = item.modifies;
+      });
+    });
+
+    // 2. Accessible Tabs (Components / Global / Section Bar)
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+    function selectTab(targetTab) {
+      tabs.forEach(t => {
+        const isSel = t === targetTab;
+        t.setAttribute("aria-selected", String(isSel));
+      });
+      panels.forEach(p => {
+        const match = p.getAttribute("aria-labelledby") === targetTab.id;
+        if (match) {
+          p.removeAttribute("hidden");
+          p.setAttribute("tabindex", "0");
+        } else {
+          p.setAttribute("hidden", "until-found");
+          p.removeAttribute("tabindex");
+        }
+      });
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => selectTab(tab));
+      tab.addEventListener("keydown", e => {
+        if (e.key === "ArrowRight") selectTab(tabs[(idx + 1) % tabs.length]);
+        if (e.key === "ArrowLeft") selectTab(tabs[(idx - 1 + tabs.length) % tabs.length]);
+      });
+    });
+
+    panels.forEach(panel => {
+      panel.addEventListener("beforematch", () => {
+        const owner = document.getElementById(panel.getAttribute("aria-labelledby"));
+        if (owner) selectTab(owner);
+      });
+    });
+
+    // 3. Super Button 5-way interactive diagram
+    const SUPER_DATA = {
+      tap: {
+        title: "Tap Action (Center)",
+        desc: "A quick single tap triggers your primary assigned action (for example: Speed Menu, Screen Lock, or Audio Track)."
+      },
+      up: {
+        title: "Swipe Up Action",
+        desc: "Sliding your thumb upward from the Super Button triggers a second custom action (for example: Open Chapters or Brightness)."
+      },
+      down: {
+        title: "Swipe Down Action",
+        desc: "Sliding your thumb downward triggers a third custom action (for example: Bookmarks or Hide Controls)."
+      },
+      left: {
+        title: "Swipe Left Action",
+        desc: "Sliding left from the Super Button triggers a fourth custom action (for example: Aspect Ratio or Subtitles)."
+      },
+      right: {
+        title: "Swipe Right Action",
+        desc: "Sliding right triggers a fifth custom action (for example: Picture-in-Picture or Next Video)."
+      }
+    };
+
+    const superBtns = document.querySelectorAll("[data-super]");
+    const sbTitle = document.getElementById("sb-title");
+    const sbDesc = document.getElementById("sb-desc");
+    superBtns.forEach(b => {
+      b.addEventListener("click", () => {
+        const d = SUPER_DATA[b.dataset.super];
+        if (!d) return;
+        superBtns.forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        sbTitle.textContent = d.title;
+        sbDesc.textContent = d.desc;
+      });
+    });
+
+    // 4. Mock Preset Builder Steps
+    const MOCK_STEPS = {
+      "1": {
+        title: "Step 1: Start from a Template",
+        body: "Tap ⋮ Menu → Choose Preset / Template... and pick Pill YouTube (easy to customize) or Blank Canvas (build from zero).",
+        result: "Loaded starter zones and baseline buttons onto the Sticky Preview Stage.",
+        html: `
+          <div class="mock-row" style="justify-content:space-between;">
+            <span class="chip">&larr; Back</span><span class="chip">My Video.mkv</span><span class="chip">&#9881; Settings</span>
+          </div>
+          <div class="mock-row" style="justify-content:center;"><span class="chip">&#9654; Play / Pause</span></div>
+          <div class="mock-row"><div class="mock-bar"><div class="mock-bar-fill"></div></div></div>
+          <div class="mock-row" style="justify-content:space-between;"><span class="chip">Speed</span><span class="chip">Chapters</span></div>
+        `
+      },
+      "2": {
+        title: "Step 2: Pick a Zone & Nudge Position",
+        body: "Tap Bottom Transport on the preview (or Section Dropdown), then use ▲ / ▼ in the Unified Section Bar to move that whole bar up or down by 2dp steps.",
+        result: "Adjusted vertical position (yPercent) of Bottom Transport so it sits comfortably above your gesture bar.",
+        html: `
+          <div class="mock-row" style="justify-content:space-between; opacity:0.6;">
+            <span class="chip">&larr; Back</span><span class="chip">My Video.mkv</span><span class="chip">&#9881;</span>
+          </div>
+          <div class="mock-row" style="justify-content:center; opacity:0.6;"><span class="chip">&#9654; Play / Pause</span></div>
+          <div class="mock-row"><div class="mock-bar"><div class="mock-bar-fill"></div></div></div>
+          <div class="mock-row" style="justify-content:space-between; padding:4px; border:1px solid #4f8cff; border-radius:8px;">
+            <span class="chip">Speed</span><span class="chip">&#9650; Nudged Up</span><span class="chip">Chapters</span>
+          </div>
+        `
+      },
+      "3": {
+        title: "Step 3: Add & Reorder Tokens",
+        body: "Tap + Add Button to open the Catalog (Tools / Transport / Structure). Add an Elastic Spacer + Super Button, then drag rows up/down to reorder.",
+        result: "Added Elastic Spacer (pushes buttons apart) and Super Button to the right corner.",
+        html: `
+          <div class="mock-row" style="justify-content:space-between; opacity:0.7;">
+            <span class="chip">&larr; Back</span><span class="chip">My Video.mkv</span><span class="chip">&#9881;</span>
+          </div>
+          <div class="mock-row" style="justify-content:center; opacity:0.7;"><span class="chip">&#9654; Play / Pause</span></div>
+          <div class="mock-row"><div class="mock-bar"><div class="mock-bar-fill"></div></div></div>
+          <div class="mock-row" style="justify-content:space-between;">
+            <span class="chip">Speed</span>
+            <span class="chip" style="border-style:dashed;">&#8596; Elastic Spacer</span>
+            <span class="chip" style="border-color:#4f8cff;">&#9673; Super Button</span>
+          </div>
+        `
+      },
+      "4": {
+        title: "Step 4: Customize a Component",
+        body: "Tap the Seekbar row to open StudioSeekbarBottomSheet (change thickness/color/pin), or tap Super Button to assign 4-way swipe actions and Reticle glyph.",
+        result: "Updated Seekbar to thick crimson with pin, and set Super Button swipe directions.",
+        html: `
+          <div class="mock-row" style="justify-content:space-between; opacity:0.8;">
+            <span class="chip">&larr; Back</span><span class="chip">My Video.mkv</span><span class="chip">&#9881;</span>
+          </div>
+          <div class="mock-row" style="justify-content:center; opacity:0.8;"><span class="chip">&#9654; Play / Pause</span></div>
+          <div class="mock-row"><div class="mock-bar" style="height:9px;"><div class="mock-bar-fill"></div></div></div>
+          <div class="mock-row" style="justify-content:space-between;">
+            <span class="chip">Speed</span>
+            <span class="chip" style="border-color:#f59e0b;">&#10022; Super (Reticle)</span>
+          </div>
+        `
+      },
+      "5": {
+        title: "Step 5: Apply Master Pill & Icon Style",
+        body: "Open ⋮ Menu → Master Pill Theming & Optics... and choose Acrylic Frost or Smoked Obsidian with Auto-Contrast so all buttons share one cohesive look.",
+        result: "Unified capsule shapes, frost opacity, and ON/OFF contrast across the entire player.",
+        html: `
+          <div class="mock-row" style="justify-content:space-between; background:rgba(255,255,255,0.08); padding:5px 8px; border-radius:999px;">
+            <span class="chip">&larr;</span><span class="chip">My Video.mkv</span><span class="chip">&#9881;</span>
+          </div>
+          <div class="mock-row" style="justify-content:center;"><span class="chip" style="padding:5px 14px;">&#9654; Play</span></div>
+          <div class="mock-row"><div class="mock-bar" style="height:9px;"><div class="mock-bar-fill"></div></div></div>
+          <div class="mock-row" style="justify-content:space-between; background:rgba(255,255,255,0.08); padding:5px 8px; border-radius:999px;">
+            <span class="chip">Speed</span><span class="chip">&#10022; Super</span>
+          </div>
+        `
+      },
+      "6": {
+        title: "Step 6: Save, Export & Share",
+        body: "Tap ⋮ Menu → Save as New Preset... (e.g. 'Cinema Frost'). Then open Transfer & Share Layout to Share File (.json) or Copy Code (FPLAYER-LAYOUT:v1:...).",
+        result: "Saved to your preset library and ready for anyone to import in two taps!",
+        html: `
+          <div class="mock-row" style="justify-content:center; padding:8px; background:rgba(34,197,94,0.14); border:1px solid rgba(34,197,94,0.45); border-radius:10px;">
+            <span style="font-size:12px; font-weight:700; color:#86efac;">&#10003; Saved as "Cinema Frost"</span>
+          </div>
+          <div class="mock-row" style="justify-content:center; gap:8px;">
+            <span class="chip">Share File (.json)</span>
+            <span class="chip">Copy Code</span>
+          </div>
+        `
+      }
+    };
+
+    const stepPills = document.querySelectorAll("[data-step]");
+    const msTitle = document.getElementById("ms-title");
+    const msBody = document.getElementById("ms-body");
+    const msResult = document.getElementById("ms-result");
+    const msPreview = document.getElementById("ms-preview");
+
+    stepPills.forEach(p => {
+      p.addEventListener("click", () => {
+        const s = MOCK_STEPS[p.dataset.step];
+        if (!s) return;
+        stepPills.forEach(x => x.classList.remove("active"));
+        p.classList.add("active");
+        msTitle.textContent = s.title;
+        msBody.textContent = s.body;
+        msResult.textContent = s.result;
+        msPreview.innerHTML = s.html;
+      });
+    });
+  </script>
+</body>
+</html>

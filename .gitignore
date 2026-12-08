@@ -44,3 +44,10 @@ tools/screenshots/
 *.keystore
 keystore.properties
 FreedomPlayer/keystore.properties
+
+# Local scratch & backup files
+.directory
+temp_*
+*_backup*
+ChatBackup_*
+docs/layout-studio-guide.html

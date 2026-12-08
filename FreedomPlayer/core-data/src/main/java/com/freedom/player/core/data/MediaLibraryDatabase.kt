@@ -251,11 +251,12 @@ class MediaLibraryDatabase private constructor(context: Context) : SQLiteOpenHel
     }
 
     fun restoreWatchStates(states: Map<String, WatchState>) {
+        val filtered = states.filterKeys { !isNetworkPath(it) }
         val db = writableDatabase
         db.beginTransaction()
         try {
             db.delete(TABLE_WATCH_STATES, null, null)
-            for ((path, state) in states) {
+            for ((path, state) in filtered) {
                 val values = watchStateToContentValues(path, state)
                 db.insertWithOnConflict(TABLE_WATCH_STATES, null, values, SQLiteDatabase.CONFLICT_REPLACE)
             }
@@ -375,11 +376,12 @@ class MediaLibraryDatabase private constructor(context: Context) : SQLiteOpenHel
     }
 
     fun restoreBookmarks(bookmarks: Map<String, List<Bookmark>>) {
+        val filtered = bookmarks.filterKeys { !isNetworkPath(it) }
         val db = writableDatabase
         db.beginTransaction()
         try {
             db.delete(TABLE_BOOKMARKS, null, null)
-            for ((path, list) in bookmarks) {
+            for ((path, list) in filtered) {
                 for (b in list) {
                     val values = ContentValues().apply {
                         put(COL_BOOKMARK_ID, b.id)

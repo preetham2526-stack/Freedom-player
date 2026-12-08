@@ -2,6 +2,15 @@
 
 A modern, customizable Android video player built with Jetpack Compose and `libmpv`.
 
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![Android API](https://img.shields.io/badge/API-24%2B-brightgreen.svg)](https://developer.android.com/about/versions/nougat)
+[![Kotlin](https://img.shields.io/badge/Kotlin-1.9-purple.svg)](https://kotlinlang.org)
+[![Latest Release](https://img.shields.io/github/v/release/preetham2526-stack/Freedom-player?label=Download%20APK)](https://github.com/preetham2526-stack/Freedom-player/releases)
+
+## Installation
+
+Download the latest signed APK from [**GitHub Releases**](https://github.com/preetham2526-stack/Freedom-player/releases) (universal APK supporting `arm64-v8a`, `armeabi-v7a`, `x86`, and `x86_64`).
+
 ## Inspiration & My Honest View About This Project
 
 This is the very first project of mine which has been successfully done.

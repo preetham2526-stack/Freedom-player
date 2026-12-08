@@ -1422,23 +1422,54 @@ class MediaLibraryStore(private val context: Context) {
         saveGlobalVideoGroupBy(payload.globalVideoGroupBy, payload.globalVideoGroupByAscending)
 
         val perFolderSortJson = json.encodeToString(payload.perFolderSort)
-        fastPrefs.edit().putString("per_folder_sort_json", perFolderSortJson).apply()
-        context.dataStore.edit { it[Keys.PER_FOLDER_SORT] = perFolderSortJson }
-
         val perFolderViewJson = json.encodeToString(payload.perFolderViewType)
-        fastPrefs.edit().putString("per_folder_view_type_json", perFolderViewJson).apply()
-        context.dataStore.edit { it[Keys.PER_FOLDER_VIEW_TYPE] = perFolderViewJson }
-
         val perFolderGroupJson = json.encodeToString(payload.perFolderGroup)
-        fastPrefs.edit().putString("per_folder_group_json", perFolderGroupJson).apply()
-        context.dataStore.edit { it[Keys.PER_FOLDER_GROUP] = perFolderGroupJson }
-
         val perFolderColJson = json.encodeToString(payload.perFolderColumnCount)
-        fastPrefs.edit().putString("per_folder_column_count_json", perFolderColJson).apply()
-        context.dataStore.edit { it[Keys.PER_FOLDER_COLUMN_COUNT] = perFolderColJson }
+
+        fastPrefs.edit()
+            .putString("per_folder_sort_json", perFolderSortJson)
+            .putString("per_folder_view_type_json", perFolderViewJson)
+            .putString("per_folder_group_json", perFolderGroupJson)
+            .putString("per_folder_column_count_json", perFolderColJson)
+            .apply()
+
+        context.dataStore.edit {
+            it[Keys.PER_FOLDER_SORT] = perFolderSortJson
+            it[Keys.PER_FOLDER_VIEW_TYPE] = perFolderViewJson
+            it[Keys.PER_FOLDER_GROUP] = perFolderGroupJson
+            it[Keys.PER_FOLDER_COLUMN_COUNT] = perFolderColJson
+        }
 
         setFavoriteFolders(payload.favoriteFolders)
         setFavoriteFiles(payload.favoriteFiles)
+    }
+
+    /**
+     * Updates equalizer fastPrefs and DataStore keys without re-writing AppSettings,
+     * avoiding write-write races during full backup restoration.
+     */
+    suspend fun syncEqualizerPrefsOnly(preset: String, gains: List<Int>) {
+        val str = gains.joinToString(",")
+        fastPrefs.edit()
+            .putString("equalizer_preset", preset)
+            .putString("equalizer_gains", str)
+            .apply()
+        context.dataStore.edit {
+            it[Keys.EQUALIZER_PRESET] = preset
+            it[stringPreferencesKey("equalizer_gains")] = str
+        }
+    }
+
+    /**
+     * Merges restored playlists in a single DataStore transaction instead of N sequential writes.
+     */
+    suspend fun restorePlaylists(playlists: List<com.freedom.player.core.data.model.CustomPlaylist>) {
+        if (playlists.isEmpty()) return
+        val current = getUserPlaylists().toMutableList()
+        val byId = current.associateBy { it.id }.toMutableMap()
+        playlists.forEach { byId[it.id] = it }
+        val merged = byId.values.toList()
+        context.dataStore.edit { it[Keys.USER_PLAYLISTS] = json.encodeToString(merged) }
     }
 
     suspend fun getAllBookmarks(): Map<String, List<Bookmark>> {
@@ -1451,8 +1482,10 @@ class MediaLibraryStore(private val context: Context) {
     }
 
     suspend fun restoreWatchStates(states: Map<String, WatchState>) {
-        cachedWatchStates = states.toMutableMap()
-        dbHelper.restoreWatchStates(states)
+        val localOnly = states.filterKeys { !isNetworkPath(it) }
+        cachedWatchStates = localOnly.toMutableMap()
+        dbHelper.restoreWatchStates(localOnly)
+        _watchStatesFlow.value = localOnly
     }
 }
 

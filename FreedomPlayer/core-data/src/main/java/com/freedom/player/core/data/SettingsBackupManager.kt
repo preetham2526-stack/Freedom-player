@@ -50,7 +50,8 @@ data class FreedomBackupPayload(
     val bookmarks: Map<String, List<Bookmark>>? = null,
     val watchStates: Map<String, WatchState>? = null,
     val playlists: List<com.freedom.player.core.data.model.CustomPlaylist>? = null,
-    val playerBrightness: Float? = null
+    val playerBrightness: Float? = null,
+    val quickSettingsJson: String? = null
 )
 
 /**
@@ -63,7 +64,23 @@ data class BackupImportResult(
     val watchStates: Map<String, WatchState>? = null,
     val playlists: List<com.freedom.player.core.data.model.CustomPlaylist>? = null,
     val playerBrightness: Float? = null,
+    val quickSettingsJson: String? = null,
     val schemaVersion: Int = 1
+)
+
+/**
+ * Lightweight summary of a backup payload for UI display without rendering raw JSON.
+ */
+data class BackupSummary(
+    val schemaVersion: Int,
+    val presetCount: Int,
+    val hasLibraryPreferences: Boolean,
+    val bookmarkFileCount: Int,
+    val bookmarkTotalCount: Int,
+    val watchHistoryCount: Int,
+    val playlistCount: Int,
+    val sizeBytes: Int,
+    val hasQuickSettings: Boolean = false
 )
 
 object SettingsBackupManager {
@@ -72,6 +89,7 @@ object SettingsBackupManager {
         prettyPrint = true
         ignoreUnknownKeys = true
         encodeDefaults = true
+        allowSpecialFloatingPointValues = true
     }
 
     fun generateFileName(): String {
@@ -96,7 +114,8 @@ object SettingsBackupManager {
         bookmarks: Map<String, List<Bookmark>>? = null,
         watchStates: Map<String, WatchState>? = null,
         playlists: List<com.freedom.player.core.data.model.CustomPlaylist>? = null,
-        playerBrightness: Float? = null
+        playerBrightness: Float? = null,
+        quickSettingsJson: String? = null
     ): String {
         val normalizedSettings = normalizeLayouts(settings)
         val payload = FreedomBackupPayload(
@@ -105,7 +124,8 @@ object SettingsBackupManager {
             bookmarks = bookmarks,
             watchStates = watchStates,
             playlists = playlists,
-            playerBrightness = playerBrightness
+            playerBrightness = playerBrightness,
+            quickSettingsJson = quickSettingsJson
         )
         return json.encodeToString(payload)
     }
@@ -128,6 +148,7 @@ object SettingsBackupManager {
                     watchStates = payload.watchStates,
                     playlists = payload.playlists,
                     playerBrightness = payload.playerBrightness,
+                    quickSettingsJson = payload.quickSettingsJson,
                     schemaVersion = payload.schemaVersion
                 )
             }
@@ -136,6 +157,22 @@ object SettingsBackupManager {
         // Fallback: try direct AppSettings decoding for backward compatibility with Schema v1 or raw settings
         val fallbackSettings = json.decodeFromString<AppSettings>(trimmed)
         BackupImportResult(settings = normalizeLayouts(fallbackSettings), schemaVersion = 1)
+    }
+
+    fun summarize(result: BackupImportResult, sizeBytes: Int = 0): BackupSummary {
+        val bookmarkFiles = result.bookmarks?.size ?: 0
+        val bookmarkTotals = result.bookmarks?.values?.sumOf { it.size } ?: 0
+        return BackupSummary(
+            schemaVersion = result.schemaVersion,
+            presetCount = result.settings.savedStudioPresets.size,
+            hasLibraryPreferences = result.libraryPreferences != null,
+            bookmarkFileCount = bookmarkFiles,
+            bookmarkTotalCount = bookmarkTotals,
+            watchHistoryCount = result.watchStates?.size ?: 0,
+            playlistCount = result.playlists?.size ?: 0,
+            sizeBytes = sizeBytes,
+            hasQuickSettings = !result.quickSettingsJson.isNullOrBlank()
+        )
     }
 
     fun writeToUri(context: Context, uri: Uri, content: String): Boolean {

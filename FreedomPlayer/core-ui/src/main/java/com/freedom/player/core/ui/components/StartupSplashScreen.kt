@@ -49,6 +49,7 @@ fun StartupSplashScreen(
     }
 
     val scale = remember { Animatable(0.75f) }
+    val backdropAlpha = remember { Animatable(1f) }
     val contentAlpha = remember { Animatable(0f) }
     val glowPulse = remember { Animatable(0.3f) }
 
@@ -69,15 +70,18 @@ fun StartupSplashScreen(
             )
         }
         delay(260)
-        contentAlpha.animateTo(0f, tween(durationMillis = 160, easing = FastOutSlowInEasing))
+        launch {
+            contentAlpha.animateTo(0f, tween(durationMillis = 160, easing = FastOutSlowInEasing))
+        }
+        backdropAlpha.animateTo(0f, tween(durationMillis = 160, easing = FastOutSlowInEasing))
         onAnimationFinished()
     }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.background)
-            .graphicsLayer { alpha = contentAlpha.value }
+            .graphicsLayer { alpha = backdropAlpha.value }
+            .background(Color(0xFF0D1117))
             .clickable { onAnimationFinished() },
         contentAlignment = Alignment.Center
     ) {
@@ -86,6 +90,7 @@ fun StartupSplashScreen(
             modifier = Modifier
                 .size(160.dp)
                 .scale(scale.value * 1.15f)
+                .graphicsLayer { alpha = contentAlpha.value }
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
@@ -97,7 +102,8 @@ fun StartupSplashScreen(
         )
 
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.graphicsLayer { alpha = contentAlpha.value }
         ) {
             // Branded Icon Tile
             Box(
