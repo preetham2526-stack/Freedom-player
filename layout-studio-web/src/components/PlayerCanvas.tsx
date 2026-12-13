@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, Shield, Smartphone, Sparkles, Subtitles, ZoomIn } from 'lucide-react';
+import { Crosshair, Eye, EyeOff, Shield, Smartphone, Sparkles, Subtitles, ZoomIn } from 'lucide-react';
 import type {
   StudioLayoutConfig,
   StudioPillSpec,
@@ -50,6 +50,7 @@ export const PlayerCanvas: React.FC<PlayerCanvasProps> = ({
   const [deviceId, setDeviceId] = useState(DEVICE_PRESETS[0].id);
   const [zoom, setZoom] = useState(1);
   const [showSafeGuides, setShowSafeGuides] = useState(true);
+  const [showCenterGuides, setShowCenterGuides] = useState(true);
   const [showScrims, setShowScrims] = useState(true);
   const [showSubtitles, setShowSubtitles] = useState(true);
   const [simulateActive, setSimulateActive] = useState(false);
@@ -511,6 +512,13 @@ export const PlayerCanvas: React.FC<PlayerCanvasProps> = ({
           <Shield size={13} /> Safe Guides
         </button>
         <button
+          className={`studio-btn ${showCenterGuides ? 'studio-btn-primary' : ''}`}
+          style={{ padding: '4px 9px', fontSize: 11 }}
+          onClick={() => setShowCenterGuides((v) => !v)}
+        >
+          <Crosshair size={13} /> Center
+        </button>
+        <button
           className={`studio-btn ${showScrims ? 'studio-btn-primary' : ''}`}
           style={{ padding: '4px 9px', fontSize: 11 }}
           onClick={() => setShowScrims((v) => !v)}
@@ -640,6 +648,103 @@ export const PlayerCanvas: React.FC<PlayerCanvasProps> = ({
               );
             })}
 
+          {/* Simulated Android Status Bar */}
+          {config.showStatusBarInPlayer && (
+            <div
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                height: device.statusBarTopDp,
+                background: config.transparentStatusBarInLandscape
+                  ? 'transparent'
+                  : 'rgba(0, 0, 0, 0.55)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: `0 ${Math.max(18, device.cutoutLeftDp)}px`,
+                fontSize: 10,
+                fontWeight: 600,
+                color: 'rgba(255,255,255,0.85)',
+                pointerEvents: 'none',
+                zIndex: 35,
+              }}
+            >
+              <span>11:16</span>
+              <span>5G · 88%</span>
+            </div>
+          )}
+
+          {/* Simulated Android Side Navigation Bar (Landscape 3-Button) */}
+          {config.showNavBarInPlayer && (
+            <div
+              style={{
+                position: 'absolute',
+                top: 0,
+                bottom: 0,
+                right: 0,
+                width: 40,
+                background: config.transparentNavBarInLandscape
+                  ? 'transparent'
+                  : 'rgba(0, 0, 0, 0.72)',
+                borderLeft: config.transparentNavBarInLandscape
+                  ? '1px dashed rgba(255, 204, 0, 0.35)'
+                  : '1px solid rgba(255, 255, 255, 0.10)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'space-evenly',
+                padding: '36px 0',
+                pointerEvents: 'none',
+                zIndex: 35,
+              }}
+            >
+              <div style={{ width: 11, height: 11, borderRadius: 2, border: '1.5px solid rgba(255,255,255,0.75)' }} />
+              <div style={{ width: 12, height: 12, borderRadius: '50%', border: '1.5px solid rgba(255,255,255,0.75)' }} />
+              <div style={{ width: 0, height: 0, borderTop: '6px solid transparent', borderBottom: '6px solid transparent', borderRight: '10px solid rgba(255,255,255,0.75)' }} />
+            </div>
+          )}
+
+          {/* Absolute Physical Center Crosshair (50% X, 50% Y) */}
+          {showCenterGuides && (
+            <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 41 }}>
+              <div
+                style={{
+                  position: 'absolute',
+                  left: '50%',
+                  top: 0,
+                  bottom: 0,
+                  width: 0,
+                  borderLeft: '1px dashed rgba(34, 211, 238, 0.55)',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: 0,
+                  right: 0,
+                  height: 0,
+                  borderTop: '1px dashed rgba(34, 211, 238, 0.55)',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  left: '50%',
+                  top: '50%',
+                  transform: 'translate(-50%, -50%)',
+                  width: 7,
+                  height: 7,
+                  borderRadius: '50%',
+                  background: 'rgba(34, 211, 238, 0.9)',
+                  boxShadow: '0 0 6px rgba(34, 211, 238, 0.8)',
+                }}
+              />
+            </div>
+          )}
+
           {/* Safe Area Guides */}
           {showSafeGuides && (
             <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 40 }}>
@@ -662,9 +767,9 @@ export const PlayerCanvas: React.FC<PlayerCanvasProps> = ({
                 style={{
                   position: 'absolute',
                   left: device.cutoutLeftDp,
-                  right: 12,
+                  right: config.showNavBarInPlayer ? 42 : 12,
                   top: config.showStatusBarInPlayer ? device.statusBarTopDp : 8,
-                  bottom: config.showNavBarInPlayer ? device.navBarBottomDp : 8,
+                  bottom: 8,
                   border: '1px dashed rgba(56, 189, 248, 0.25)',
                   borderRadius: 10,
                 }}
@@ -678,11 +783,15 @@ export const PlayerCanvas: React.FC<PlayerCanvasProps> = ({
             const isDragTarget = dragOver?.sectionId === sec.id;
             const insertIdx = isDragTarget ? dragOver.insertIndex : -1;
             const isEdge = sec.boundsMode === StudioBoundsMode.EDGE_TO_EDGE;
-            const padLeft = isEdge ? 12 : Math.max(16, device.cutoutLeftDp);
-            const padRight = isEdge ? 12 : 16;
+            const padLeft = isEdge ? 0 : Math.max(16, device.cutoutLeftDp);
+            const padRight = isEdge ? 0 : config.showNavBarInPlayer ? 46 : 16;
             const availWidth = device.widthDp - padLeft - padRight;
             const isVert = sec.orientation === 'vertical';
-            const topPx = sec.yPercent * device.heightDp + sec.yOffsetDp;
+            const rawTopPx = sec.yPercent * device.heightDp + sec.yOffsetDp;
+            // Clamp visually inside the web canvas frame so negative/over-1.0 yPercent presets (e.g. Pill YouTube) stay visible
+            const topPx = isVert
+              ? rawTopPx
+              : Math.min(device.heightDp - 24, Math.max(28, rawTopPx));
 
             const insertionBar = (key: string) => (
               <div
