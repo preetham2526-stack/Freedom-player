@@ -321,21 +321,20 @@ fun MainAppHost(
 
         LaunchedEffect(Unit) {
             if (initialScreen is Screen.Player) {
-                val p = initialScreen as Screen.Player
-                val targetPath = p.videoPath
+                val targetPath = initialScreen.videoPath
                 if (targetPath != null) {
                     activePlayerParams = ActivePlayerParams(
-                        videoTitle = p.videoTitle,
+                        videoTitle = initialScreen.videoTitle,
                         videoPath = targetPath,
-                        startPositionMs = p.startPositionMs,
-                        startInPortrait = p.startInPortrait,
-                        startInYouTubePortrait = p.startInYouTubePortrait,
-                        externalSubtitleUrls = p.externalSubtitleUrls,
-                        activeSubtitleTrack = p.activeSubtitleTrack,
-                        activeSubtitlePath = p.activeSubtitlePath,
-                        startPaused = p.startPaused,
-                        mediaId = p.mediaId,
-                        dateModifiedMs = p.dateModifiedMs
+                        startPositionMs = initialScreen.startPositionMs,
+                        startInPortrait = initialScreen.startInPortrait,
+                        startInYouTubePortrait = initialScreen.startInYouTubePortrait,
+                        externalSubtitleUrls = initialScreen.externalSubtitleUrls,
+                        activeSubtitleTrack = initialScreen.activeSubtitleTrack,
+                        activeSubtitlePath = initialScreen.activeSubtitlePath,
+                        startPaused = initialScreen.startPaused,
+                        mediaId = initialScreen.mediaId,
+                        dateModifiedMs = initialScreen.dateModifiedMs
                     )
                     slidingPlayerState.expandImmediate()
                     currentScreen = Screen.Browser
@@ -392,6 +391,9 @@ fun MainAppHost(
 
         LaunchedEffect(hasPermission, currentScreen, showOnboardingTour) {
             if (hasPermission) {
+                if (folders.isNotEmpty()) {
+                    kotlinx.coroutines.delay(250)
+                }
                 val fresh = mediaRepo.getFoldersWithVideos()
                 if (fresh != folders) {
                     folders = fresh
@@ -402,31 +404,49 @@ fun MainAppHost(
         }
 
         val lifecycleOwner = LocalLifecycleOwner.current
-        val castController = remember { FCastController(context.applicationContext) }
-        val castReceiverManager = remember { FCastReceiverManager.getInstance(context.applicationContext) }
-        val incomingCastRequest by castReceiverManager.incomingRequest.collectAsState()
-        val isHubVisible by castReceiverManager.isHubVisible.collectAsState()
-        val activeCastSession by castReceiverManager.activeSession.collectAsState()
+        val shouldEnableCastReceiver = appSettings.fcastReceiverEnabled &&
+            !appSettings.privacyMode &&
+            com.freedom.player.core.network.NetworkPrivacyGate.isAllowed()
+        var castController by remember { mutableStateOf<FCastController?>(null) }
+        var castReceiverManager by remember { mutableStateOf<FCastReceiverManager?>(null) }
+        LaunchedEffect(activePlayerParams != null, currentScreen is Screen.Player) {
+            if ((activePlayerParams != null || currentScreen is Screen.Player) && castController == null) {
+                castController = FCastController(context.applicationContext)
+            }
+        }
+        val incomingCastRequest = castReceiverManager?.incomingRequest?.collectAsState()?.value
+        val isHubVisible = castReceiverManager?.isHubVisible?.collectAsState()?.value ?: false
+        val activeCastSession = castReceiverManager?.activeSession?.collectAsState()?.value
 
+        var skipInitialOnStart by remember { mutableStateOf(true) }
         var skipInitialOnResume by remember { mutableStateOf(true) }
         DisposableEffect(lifecycleOwner) {
             val observer = LifecycleEventObserver { _, event ->
                 when (event) {
                     Lifecycle.Event.ON_START -> {
+                        val isColdOnStart = skipInitialOnStart
+                        skipInitialOnStart = false
                         scope.launch {
-                            val latest = withContext(Dispatchers.IO) { mediaStore.getAppSettings() }
+                            val latest = if (isColdOnStart) {
+                                appSettings
+                            } else {
+                                withContext(Dispatchers.IO) { mediaStore.getAppSettings() }
+                            }
                             if (latest != appSettings) {
                                 appSettings = latest
                             }
                             if (latest.fcastReceiverEnabled && !latest.privacyMode && com.freedom.player.core.network.NetworkPrivacyGate.isAllowed()) {
-                                castReceiverManager.startListening(latest.fcastDeviceName)
+                                val mgr = castReceiverManager ?: FCastReceiverManager.getInstance(context.applicationContext).also {
+                                    castReceiverManager = it
+                                }
+                                mgr.startListening(latest.fcastDeviceName)
                             }
                         }
                     }
                     Lifecycle.Event.ON_STOP -> {
                         // If receiver is disabled or background listen is disabled and no active streaming session is running, release receiver
-                        if ((!appSettings.fcastReceiverEnabled || !appSettings.fcastReceiverBackground) && castReceiverManager.activeSession.value == null) {
-                            castReceiverManager.stopListening()
+                        if ((!appSettings.fcastReceiverEnabled || !appSettings.fcastReceiverBackground) && castReceiverManager?.activeSession?.value == null) {
+                            castReceiverManager?.stopListening()
                         }
                     }
                     Lifecycle.Event.ON_RESUME -> {
@@ -474,16 +494,19 @@ fun MainAppHost(
             }
         }
 
-        LaunchedEffect(appSettings.fcastReceiverEnabled, appSettings.fcastReceiverBackground, appSettings.privacyMode, appSettings.fcastDeviceName) {
-            if (appSettings.privacyMode || !com.freedom.player.core.network.NetworkPrivacyGate.isAllowed() || !appSettings.fcastReceiverEnabled) {
+        LaunchedEffect(shouldEnableCastReceiver, appSettings.fcastReceiverBackground, appSettings.fcastDeviceName) {
+            if (!shouldEnableCastReceiver) {
                 FCastReceiverService.stop(context.applicationContext)
-                castReceiverManager.stopListening()
+                castReceiverManager?.stopListening()
             } else {
+                val mgr = castReceiverManager ?: FCastReceiverManager.getInstance(context.applicationContext).also {
+                    castReceiverManager = it
+                }
                 if (appSettings.fcastReceiverBackground) {
                     FCastReceiverService.start(context.applicationContext)
                 } else {
                     FCastReceiverService.stop(context.applicationContext)
-                    castReceiverManager.startListening(appSettings.fcastDeviceName)
+                    mgr.startListening(appSettings.fcastDeviceName)
                 }
             }
         }
@@ -491,7 +514,7 @@ fun MainAppHost(
         val livePrivacyMode by com.freedom.player.core.network.NetworkPrivacyGate.isPrivacyMode.collectAsState()
         LaunchedEffect(appSettings.privacyMode, livePrivacyMode) {
             if (appSettings.privacyMode || livePrivacyMode) {
-                castController.stopCasting()
+                castController?.stopCasting()
                 networkStorageManager.stopActiveLoopbackServers()
                 val activePath = activePlayerParams?.videoPath ?: (currentScreen as? Screen.Player)?.videoPath
                 if (activePath != null && com.freedom.player.core.network.NetworkPrivacyGate.isRemoteUri(activePath)) {
@@ -508,8 +531,9 @@ fun MainAppHost(
             }
         }
         DisposableEffect(castController) {
+            val controller = castController
             onDispose {
-                castController.release()
+                controller?.release()
             }
         }
 
@@ -815,7 +839,7 @@ fun MainAppHost(
                     runCatching { MPVLib.command(arrayOf("stop")) }
                     MediaPlaybackService.stop(context)
                     slidingPlayerState.dismiss()
-                    castReceiverManager.endActiveSession()
+                    castReceiverManager?.endActiveSession()
                     activePlayerParams = null
                     currentScreen = Screen.Browser
                 }
@@ -1029,8 +1053,8 @@ fun MainAppHost(
                                 },
                                 castController = castController,
                                 onReturnToPlayer = {
-                                    val path = castController.currentFilePath
-                                    val title = castController.currentVideoTitle ?: "Casting Media"
+                                    val path = castController?.currentFilePath
+                                    val title = castController?.currentVideoTitle ?: "Casting Media"
                                     if (path != null) {
                                         playVideo(title, path, forcePlay = true)
                                     }
@@ -1044,9 +1068,14 @@ fun MainAppHost(
                                 onBottomNavVisibilityChanged = { isBottomNavVisible = it }
                             )
                         },
-                        playerContent = { slideProgress ->
+                        playerContent = { _ ->
                             val target = activePlayerParams
                             if (target != null) {
+                                fun resolvePathAndTitle(activePath: String?, activeTitle: String): Pair<String, String> {
+                                    val resolvedPath = activePath ?: (if (MediaPlaybackService.isServiceRunning) MediaPlaybackService.currentVideoPath ?: target.videoPath else target.videoPath)
+                                    val resolvedTitle = if (activeTitle.isNotBlank()) activeTitle else (if (MediaPlaybackService.isServiceRunning && MediaPlaybackService.currentVideoPath != null) MediaPlaybackService.currentVideoTitle else target.videoTitle)
+                                    return resolvedPath to resolvedTitle
+                                }
                                 key(target.sessionId) {
                                     PlayerScreen(
                                         videoTitle = target.videoTitle,
@@ -1075,7 +1104,7 @@ fun MainAppHost(
                                             runCatching { MPVLib.command(arrayOf("stop")) }
                                             MediaPlaybackService.stop(context)
                                             slidingPlayerState.dismiss()
-                                            castReceiverManager.endActiveSession()
+                                            castReceiverManager?.endActiveSession()
                                             activePlayerParams = null
                                             currentScreen = Screen.Browser
                                         },
@@ -1118,7 +1147,7 @@ fun MainAppHost(
                                             com.freedom.player.core.network.NetworkPrivacyGate.setPrivacyMode(updated.privacyMode)
                                         },
                                         castController = castController,
-                                        onMinimizeToMiniPlayer = { minTitle, minPath, minPos ->
+                                        onMinimizeToMiniPlayer = { _, _, _ ->
                                             activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                                             slidingPlayerState.collapse()
                                         },
@@ -1142,9 +1171,8 @@ fun MainAppHost(
                                                 }
                                             }
 
-                                            val path = activePath ?: (if (MediaPlaybackService.isServiceRunning) MediaPlaybackService.currentVideoPath ?: target.videoPath else target.videoPath)
-                                            val title = if (activeTitle.isNotBlank()) activeTitle else (if (MediaPlaybackService.isServiceRunning && MediaPlaybackService.currentVideoPath != null) MediaPlaybackService.currentVideoTitle else target.videoTitle)
-                                            if (path != null && !target.preserveWatchHistory) {
+                                            val (path, title) = resolvePathAndTitle(activePath, activeTitle)
+                                            if (!target.preserveWatchHistory) {
                                                 scope.launch {
                                                     val finished = finalDurationMs > 0 && finalPositionMs >= finalDurationMs - 1000L
                                                     val existing = mediaStore.getWatchState(path)
@@ -1186,52 +1214,33 @@ fun MainAppHost(
                                                 )
                                                 onFinish()
                                             } else {
-                                                val path = activePath ?: (if (MediaPlaybackService.isServiceRunning) MediaPlaybackService.currentVideoPath ?: target.videoPath else target.videoPath)
-                                                val title = if (activeTitle.isNotBlank()) activeTitle else (if (MediaPlaybackService.isServiceRunning && MediaPlaybackService.currentVideoPath != null) MediaPlaybackService.currentVideoTitle else target.videoTitle)
-                                                if (path == null) {
-                                                    activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-                                                    slidingPlayerState.dismiss()
-                                                    activePlayerParams = null
-                                                } else {
-                                                    playlistNavigator.playNextOrBack(
-                                                        finishedTitle = title,
-                                                        finishedPath = path,
-                                                        finalDurationMs = finalDurationMs,
-                                                        inPortrait = inPortrait,
-                                                        loopState = MediaPlaybackService.currentLoopState,
-                                                        inYouTubePortrait = inYouTubePortrait,
-                                                        preserveWatchHistory = target.preserveWatchHistory
-                                                    )
-                                                }
+                                                val (path, title) = resolvePathAndTitle(activePath, activeTitle)
+                                                playlistNavigator.playNextOrBack(
+                                                    finishedTitle = title,
+                                                    finishedPath = path,
+                                                    finalDurationMs = finalDurationMs,
+                                                    inPortrait = inPortrait,
+                                                    loopState = MediaPlaybackService.currentLoopState,
+                                                    inYouTubePortrait = inYouTubePortrait,
+                                                    preserveWatchHistory = target.preserveWatchHistory
+                                                )
                                             }
                                         },
                                         onNextVideo = { pos, dur, inPortrait, inYouTubePortrait, activePath, activeTitle ->
-                                            val path = activePath ?: (if (MediaPlaybackService.isServiceRunning) MediaPlaybackService.currentVideoPath ?: target.videoPath else target.videoPath)
-                                            val title = if (activeTitle.isNotBlank()) activeTitle else (if (MediaPlaybackService.isServiceRunning && MediaPlaybackService.currentVideoPath != null) MediaPlaybackService.currentVideoTitle else target.videoTitle)
-                                            if (path != null) {
-                                                playlistNavigator.skipToNextVideo(path, title, pos, dur, inPortrait = inPortrait, loopState = MediaPlaybackService.currentLoopState, inYouTubePortrait = inYouTubePortrait)
-                                            }
+                                            val (path, title) = resolvePathAndTitle(activePath, activeTitle)
+                                            playlistNavigator.skipToNextVideo(path, title, pos, dur, inPortrait = inPortrait, loopState = MediaPlaybackService.currentLoopState, inYouTubePortrait = inYouTubePortrait)
                                         },
                                         onPreviousVideo = { pos, dur, inPortrait, inYouTubePortrait, activePath, activeTitle ->
-                                            val path = activePath ?: (if (MediaPlaybackService.isServiceRunning) MediaPlaybackService.currentVideoPath ?: target.videoPath else target.videoPath)
-                                            val title = if (activeTitle.isNotBlank()) activeTitle else (if (MediaPlaybackService.isServiceRunning && MediaPlaybackService.currentVideoPath != null) MediaPlaybackService.currentVideoTitle else target.videoTitle)
-                                            if (path != null) {
-                                                playlistNavigator.skipToPreviousVideo(path, title, pos, dur, inPortrait = inPortrait, loopState = MediaPlaybackService.currentLoopState, inYouTubePortrait = inYouTubePortrait)
-                                            }
+                                            val (path, title) = resolvePathAndTitle(activePath, activeTitle)
+                                            playlistNavigator.skipToPreviousVideo(path, title, pos, dur, inPortrait = inPortrait, loopState = MediaPlaybackService.currentLoopState, inYouTubePortrait = inYouTubePortrait)
                                         },
                                         onNextFolderVideo = { pos, dur, inPortrait, inYouTubePortrait, activePath, activeTitle ->
-                                            val path = activePath ?: (if (MediaPlaybackService.isServiceRunning) MediaPlaybackService.currentVideoPath ?: target.videoPath else target.videoPath)
-                                            val title = if (activeTitle.isNotBlank()) activeTitle else (if (MediaPlaybackService.isServiceRunning && MediaPlaybackService.currentVideoPath != null) MediaPlaybackService.currentVideoTitle else target.videoTitle)
-                                            if (path != null) {
-                                                playlistNavigator.skipToNextFolderVideo(path, title, pos, dur, inPortrait = inPortrait, loopState = MediaPlaybackService.currentLoopState, inYouTubePortrait = inYouTubePortrait)
-                                            }
+                                            val (path, title) = resolvePathAndTitle(activePath, activeTitle)
+                                            playlistNavigator.skipToNextFolderVideo(path, title, pos, dur, inPortrait = inPortrait, loopState = MediaPlaybackService.currentLoopState, inYouTubePortrait = inYouTubePortrait)
                                         },
                                         onPreviousFolderVideo = { pos, dur, inPortrait, inYouTubePortrait, activePath, activeTitle ->
-                                            val path = activePath ?: (if (MediaPlaybackService.isServiceRunning) MediaPlaybackService.currentVideoPath ?: target.videoPath else target.videoPath)
-                                            val title = if (activeTitle.isNotBlank()) activeTitle else (if (MediaPlaybackService.isServiceRunning && MediaPlaybackService.currentVideoPath != null) MediaPlaybackService.currentVideoTitle else target.videoTitle)
-                                            if (path != null) {
-                                                playlistNavigator.skipToPreviousFolderVideo(path, title, pos, dur, inPortrait = inPortrait, loopState = MediaPlaybackService.currentLoopState, inYouTubePortrait = inYouTubePortrait)
-                                            }
+                                            val (path, title) = resolvePathAndTitle(activePath, activeTitle)
+                                            playlistNavigator.skipToPreviousFolderVideo(path, title, pos, dur, inPortrait = inPortrait, loopState = MediaPlaybackService.currentLoopState, inYouTubePortrait = inYouTubePortrait)
                                         },
                                         onOpenSettings = { posMs, openStudio, sid, subPath, curPath, curTitle, inPortrait, inState2 ->
                                             previousScreenBeforeSettings = Screen.Browser
@@ -1517,11 +1526,11 @@ fun MainAppHost(
                 videoTitle = incomingCastRequest?.videoTitle ?: "",
                 onAccept = {
                     val req = incomingCastRequest ?: return@IncomingCastBanner
-                    castReceiverManager.acceptCast(req)
+                    castReceiverManager?.acceptCast(req)
                 },
                 onDecline = {
                     val req = incomingCastRequest ?: return@IncomingCastBanner
-                    castReceiverManager.declineCast(req)
+                    castReceiverManager?.declineCast(req)
                 }
             )
 

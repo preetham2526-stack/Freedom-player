@@ -180,9 +180,6 @@ internal fun StudioPreviewContainer(
                 val effectiveCutoutMarginDp = if (geometry.cutoutMarginDp > 0f) geometry.cutoutMarginDp + 4f else 8f
                 val effectiveEndMarginDp = if (hasSideNav) {
                     geometry.navBarMarginDp + 8f
-                } else if (geometry.cutoutMarginDp > 0f) {
-                    // Symmetrical Framing (Apple / MX Player standard): Mirror cutout on flat side when no side navbar exists
-                    effectiveCutoutMarginDp
                 } else {
                     8f
                 }

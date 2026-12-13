@@ -63,8 +63,6 @@ internal fun StudioSpacerBottomSheet(
     val effectiveCutoutMarginDp = if (geometry.cutoutMarginDp > 0f) geometry.cutoutMarginDp + 4f else 8f
     val effectiveEndMarginDp = if (hasSideNav) {
         geometry.navBarMarginDp + 8f
-    } else if (geometry.cutoutMarginDp > 0f) {
-        effectiveCutoutMarginDp
     } else {
         8f
     }

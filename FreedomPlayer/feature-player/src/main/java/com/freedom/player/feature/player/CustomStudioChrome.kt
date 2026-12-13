@@ -101,7 +101,6 @@ fun CustomStudioChrome(
     val startMargin = when {
         clearance.hasNavOnStart -> with(density) { clearance.startPx.toDp() } + 8.dp
         clearance.hasCutoutOnStart -> with(density) { clearance.startPx.toDp() } + 4.dp
-        clearance.hasCutoutOnEnd && !clearance.hasNavOnStart -> with(density) { clearance.endPx.toDp() } + 4.dp
         else -> 8.dp
     }
 
@@ -109,7 +108,6 @@ fun CustomStudioChrome(
         isSqueezed -> 8.dp
         clearance.hasNavOnEnd -> with(density) { clearance.endPx.toDp() } + 8.dp
         clearance.hasCutoutOnEnd -> with(density) { clearance.endPx.toDp() } + 4.dp
-        clearance.hasCutoutOnStart && !clearance.hasNavOnEnd -> with(density) { clearance.startPx.toDp() } + 4.dp
         else -> 8.dp
     }
 

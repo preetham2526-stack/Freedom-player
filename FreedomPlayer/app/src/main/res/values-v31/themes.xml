@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ (API 31+) System SplashScreen handoff: match #0D1117 surface and hand off immediately to StartupSplashScreen -->
+    <style name="Theme.FreedomPlayer.Splash" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowSplashScreenBackground">#0D1117</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_gold</item>
+        <item name="android:windowSplashScreenAnimationDuration">0</item>
+    </style>
+</resources>

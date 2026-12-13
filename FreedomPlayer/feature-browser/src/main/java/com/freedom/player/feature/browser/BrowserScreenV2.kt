@@ -1111,7 +1111,7 @@ fun BrowserScreenV2(
                     appSettings = updated
                     onSettingsUpdated?.invoke(updated)
                 },
-                onPlayVideo = { title, streamUri, sizeBytes ->
+                onPlayVideo = { title, streamUri, _ ->
                     onPlayVideo(title, streamUri, 0L, 0L, false)
                 }
             )
@@ -1125,7 +1125,7 @@ fun BrowserScreenV2(
                 onPlayLocalVideo = { title, path, mediaId, dateModifiedMs, isPortrait ->
                     onPlayVideo(title, path, mediaId, dateModifiedMs, isPortrait)
                 },
-                onPlayNetworkVideo = { title, streamUri, sizeBytes ->
+                onPlayNetworkVideo = { title, streamUri, _ ->
                     onPlayVideo(title, streamUri, 0L, 0L, false)
                 },
                 modifier = Modifier.fillMaxSize()
