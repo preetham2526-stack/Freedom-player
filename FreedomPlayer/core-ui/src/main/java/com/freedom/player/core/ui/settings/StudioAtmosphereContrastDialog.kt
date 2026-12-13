@@ -89,12 +89,12 @@ fun StudioAtmosphereContrastDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = maxSheetHeight)
-                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .background(StudioDesignTokens.Surface1)
                     .border(
                         StudioDesignTokens.HairlineStroke,
                         StudioDesignTokens.BorderHairline,
-                        RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+                        RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
                     )
                     .clickable(enabled = false) {}
                     .padding(horizontal = 18.dp, vertical = 14.dp)
@@ -236,7 +236,7 @@ fun StudioAtmosphereContrastDialog(
                     ) {
                         BasicText(
                             "Save Atmosphere",
-                            style = TextStyle(color = Color.Black, fontSize = 12.5.sp, fontWeight = FontWeight.Bold),
+                            style = TextStyle(color = StudioDesignTokens.OnAccentPrimary, fontSize = 12.5.sp, fontWeight = FontWeight.Bold),
                             maxLines = 1
                         )
                     }

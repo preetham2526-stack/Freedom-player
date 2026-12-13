@@ -3,7 +3,6 @@ package com.freedom.player.core.network.fcast
 import android.util.Base64
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import java.net.InetAddress
 
 @Serializable
 data class FCastQrNetworkConfig(
@@ -97,6 +96,8 @@ object FCastQrParser {
         if (parts.size == 4) {
             return parts.all { part -> part.toIntOrNull() in 0..255 }
         }
-        return runCatching { InetAddress.getByName(ip); true }.getOrDefault(false)
+        // Pure syntactic IPv6 literal check — never call InetAddress.getByName() as it triggers DNS lookups
+        val clean = ip.removePrefix("[").removeSuffix("]")
+        return clean.contains(":") && clean.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' || it == ':' || it == '.' }
     }
 }

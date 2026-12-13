@@ -180,7 +180,7 @@ internal fun StudioActionTokenBottomSheet(
                     .fillMaxWidth()
                     .heightIn(max = maxSheetHeight)
                     .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                    .background(Color(0xFF14171A))
+                    .background(StudioDesignTokens.Surface2)
                     .border(
                         StudioDesignTokens.HairlineStroke,
                         StudioDesignTokens.BorderHairline,
@@ -253,7 +253,7 @@ internal fun StudioActionTokenBottomSheet(
                             BasicText(
                                 "$displayName Action",
                                 style = TextStyle(
-                                    color = Color.White,
+                                    color = StudioDesignTokens.InkPrimary,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold
                                 ),
@@ -281,7 +281,7 @@ internal fun StudioActionTokenBottomSheet(
                             modifier = Modifier
                                 .size(34.dp)
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.08f))
+                                .background(StudioDesignTokens.Surface3)
                                 .clickable {
                                     val resetToken = currentToken.copy(
                                         size = StudioTokenSize.M,
@@ -320,7 +320,7 @@ internal fun StudioActionTokenBottomSheet(
                             BasicText(
                                 "↺",
                                 style = TextStyle(
-                                    color = Color(0xFFCBD5E1),
+                                    color = StudioDesignTokens.InkSecondary,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -332,7 +332,7 @@ internal fun StudioActionTokenBottomSheet(
                             modifier = Modifier
                                 .size(34.dp)
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.08f))
+                                .background(StudioDesignTokens.Surface3)
                                 .clickable {
                                     onUpdate(initialToken.copy(isSimulatingActive = false))
                                     onDismiss()
@@ -342,7 +342,7 @@ internal fun StudioActionTokenBottomSheet(
                             BasicText(
                                 "✕",
                                 style = TextStyle(
-                                    color = Color.White,
+                                    color = StudioDesignTokens.InkPrimary,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -379,7 +379,7 @@ internal fun StudioActionTokenBottomSheet(
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(CircleShape)
-                                .background(if (isSelected) Color(0xFF3584E4) else Color.Transparent)
+                                .background(if (isSelected) StudioDesignTokens.AccentPrimary else Color.Transparent)
                                 .clickable {
                                     activeTab = tabId
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -390,7 +390,7 @@ internal fun StudioActionTokenBottomSheet(
                             BasicText(
                                 label,
                                 style = TextStyle(
-                                    color = if (isSelected) Color.White else StudioDesignTokens.InkSecondary,
+                                    color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkSecondary,
                                     fontSize = 11.5.sp,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                 )
@@ -443,9 +443,9 @@ internal fun StudioActionTokenBottomSheet(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(16.dp))
                                     .background(StudioDesignTokens.Surface2)
-                                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                                     .padding(10.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
@@ -460,9 +460,9 @@ internal fun StudioActionTokenBottomSheet(
                                     )
                                     Box(
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(4.dp))
+                                            .clip(CircleShape)
                                             .background(StudioDesignTokens.AccentPrimary.copy(alpha = 0.15f))
-                                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                                            .padding(horizontal = 8.dp, vertical = 2.dp)
                                     ) {
                                         BasicText(
                                             if (targetScope == "primary") "Editing: $primaryLabel" else "Editing: $companionLabel",
@@ -479,9 +479,9 @@ internal fun StudioActionTokenBottomSheet(
                                         Box(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .clip(RoundedCornerShape(8.dp))
+                                                .clip(CircleShape)
                                                 .background(if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Surface3)
-                                                .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, RoundedCornerShape(8.dp))
+                                                .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, CircleShape)
                                                 .clickable {
                                                     targetScope = scope
                                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -492,7 +492,7 @@ internal fun StudioActionTokenBottomSheet(
                                             BasicText(
                                                 label,
                                                 style = TextStyle(
-                                                    color = if (isSelected) Color.Black else StudioDesignTokens.InkPrimary,
+                                                    color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkPrimary,
                                                     fontSize = 11.sp,
                                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                                 )
@@ -712,10 +712,10 @@ internal fun StudioActionTokenBottomSheet(
                                     val badgeColor = if (isLockedPreset) Color(0xFFF59E0B) else StudioDesignTokens.AccentPrimary
                                     Box(
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(6.dp))
+                                            .clip(CircleShape)
                                             .background(badgeColor.copy(alpha = 0.18f))
-                                            .border(1.dp, badgeColor.copy(alpha = 0.40f), RoundedCornerShape(6.dp))
-                                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                                            .border(1.dp, badgeColor.copy(alpha = 0.40f), CircleShape)
+                                            .padding(horizontal = 8.dp, vertical = 2.dp)
                                     ) {
                                         BasicText(
                                             text = if (isLockedPreset) "🔒 $badgeLabel" else badgeLabel,
@@ -809,7 +809,7 @@ internal fun StudioActionTokenBottomSheet(
                                         BasicText(
                                             label,
                                             style = TextStyle(
-                                                color = if (isSelected) Color.Black else StudioDesignTokens.InkSecondary,
+                                                color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkSecondary,
                                                 fontSize = 11.sp,
                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                             )
@@ -846,9 +846,9 @@ internal fun StudioActionTokenBottomSheet(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(Color.White.copy(alpha = 0.05f))
-                                        .border(1.dp, StudioDesignTokens.AccentPrimary.copy(alpha = 0.40f), RoundedCornerShape(8.dp))
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(StudioDesignTokens.Surface3)
+                                        .border(1.dp, StudioDesignTokens.AccentPrimary.copy(alpha = 0.40f), RoundedCornerShape(12.dp))
                                         .clickable {
                                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                             showCustomPillDesigner = true
@@ -862,7 +862,7 @@ internal fun StudioActionTokenBottomSheet(
                                     ) {
                                         BasicText(
                                             text = "Active: $friendlyRecipeName",
-                                            style = TextStyle(color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                                            style = TextStyle(color = StudioDesignTokens.InkPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
                                         )
                                         BasicText(
                                             text = "Edit Pill ›",
@@ -878,9 +878,9 @@ internal fun StudioActionTokenBottomSheet(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(16.dp))
                                     .background(StudioDesignTokens.Surface2)
-                                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                                     .padding(12.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
@@ -1032,9 +1032,9 @@ internal fun StudioActionTokenBottomSheet(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(16.dp))
                                     .background(StudioDesignTokens.Surface2)
-                                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                                     .padding(12.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
@@ -1069,7 +1069,7 @@ internal fun StudioActionTokenBottomSheet(
                                             BasicText(
                                                 label,
                                                 style = TextStyle(
-                                                    color = if (isSelected) Color.Black else StudioDesignTokens.InkPrimary,
+                                                    color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkPrimary,
                                                     fontSize = 10.5.sp,
                                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                                 ),
@@ -1117,8 +1117,8 @@ internal fun StudioActionTokenBottomSheet(
                                         modifier = Modifier
                                             .size(36.dp)
                                             .clip(CircleShape)
-                                            .background(Color.White.copy(alpha = 0.08f))
-                                            .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape),
+                                            .background(StudioDesignTokens.Surface3)
+                                            .border(1.dp, StudioDesignTokens.Hairline, CircleShape),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         val rowIconRes = if (iconTargetToken.canonicalId == "play_pause") {
@@ -1138,7 +1138,7 @@ internal fun StudioActionTokenBottomSheet(
                                         BasicText(
                                             if (editingQuickArrow) "Arrow Icon Style & Family" else "Icon Style & Family",
                                             style = TextStyle(
-                                                color = Color.White,
+                                                color = StudioDesignTokens.InkPrimary,
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.Bold
                                             ),
@@ -1221,9 +1221,9 @@ internal fun StudioActionTokenBottomSheet(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(16.dp))
                                     .background(StudioDesignTokens.Surface2)
-                                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                                     .padding(12.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
@@ -1243,9 +1243,9 @@ internal fun StudioActionTokenBottomSheet(
                                         Box(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .clip(RoundedCornerShape(8.dp))
+                                                .clip(CircleShape)
                                                 .background(if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Surface3)
-                                                .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, RoundedCornerShape(8.dp))
+                                                .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, CircleShape)
                                                 .clickable {
                                                     applyTokenChange(currentToken.copy(inactiveIconVariant = variant))
                                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -1256,7 +1256,7 @@ internal fun StudioActionTokenBottomSheet(
                                             BasicText(
                                                 label,
                                                 style = TextStyle(
-                                                    color = if (isSelected) Color.Black else StudioDesignTokens.InkSecondary,
+                                                    color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkSecondary,
                                                     fontSize = 11.5.sp,
                                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                                 )
@@ -1280,9 +1280,9 @@ internal fun StudioActionTokenBottomSheet(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(16.dp))
                                     .background(StudioDesignTokens.Surface2)
-                                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                                     .padding(12.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
@@ -1415,7 +1415,7 @@ internal fun StudioActionTokenBottomSheet(
                         BasicText(
                             text = "Cancel",
                             style = TextStyle(
-                                color = Color(0xFF94A3B8),
+                                color = StudioDesignTokens.InkSecondary,
                                 fontSize = 13.5.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -1427,7 +1427,7 @@ internal fun StudioActionTokenBottomSheet(
                         modifier = Modifier
                             .height(40.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF3584E4))
+                            .background(StudioDesignTokens.AccentPrimary)
                             .clickable {
                                 onUpdate(currentToken.copy(isSimulatingActive = false))
                                 onDismiss()
@@ -1438,7 +1438,7 @@ internal fun StudioActionTokenBottomSheet(
                         BasicText(
                             text = "Apply Changes",
                             style = TextStyle(
-                                color = Color.White,
+                                color = StudioDesignTokens.OnAccentPrimary,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold
                             )

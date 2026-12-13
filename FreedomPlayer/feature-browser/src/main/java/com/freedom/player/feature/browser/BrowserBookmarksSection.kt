@@ -51,6 +51,7 @@ import com.freedom.player.core.data.Bookmark
 import com.freedom.player.core.data.MediaLibraryStore
 import com.freedom.player.core.ui.FreedomPalette
 import com.freedom.player.core.ui.LocalFreedomColors
+import com.freedom.player.core.ui.contrastTextOn
 import com.freedom.player.core.ui.R as CoreUiR
 import com.freedom.player.core.ui.components.touchTarget
 import kotlinx.coroutines.Dispatchers
@@ -773,10 +774,10 @@ private fun RenameBookmarkNoteDialog(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
+                .clip(RoundedCornerShape(28.dp))
                 .background(colors.surfaceContainerHigh)
-                .border(1.dp, colors.outlineVariant, RoundedCornerShape(24.dp))
-                .padding(20.dp)
+                .border(1.dp, colors.outlineVariant, RoundedCornerShape(28.dp))
+                .padding(22.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BasicText(
@@ -859,7 +860,7 @@ private fun RenameBookmarkNoteDialog(
                 ) {
                     BasicText(
                         text = "Save",
-                        style = TextStyle(color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        style = TextStyle(color = contrastTextOn(colors.accent), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     )
                 }
             }
@@ -880,10 +881,10 @@ private fun ConfirmClearBookmarksDialog(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
+                .clip(RoundedCornerShape(28.dp))
                 .background(colors.surfaceContainerHigh)
-                .border(1.dp, colors.outlineVariant, RoundedCornerShape(24.dp))
-                .padding(20.dp)
+                .border(1.dp, colors.outlineVariant, RoundedCornerShape(28.dp))
+                .padding(22.dp)
         ) {
             BasicText(
                 text = "Clear all bookmarks?",

@@ -249,7 +249,7 @@ internal fun StudioTokenOptionsModal(
                                     BasicText(
                                         label,
                                         style = TextStyle(
-                                            color = if (isSelected) Color.Black else StudioDesignTokens.InkSecondary,
+                                            color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkSecondary,
                                             fontSize = 12.sp,
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                         )
@@ -622,7 +622,7 @@ internal fun StudioTokenOptionsModal(
                                         BasicText(
                                             label,
                                             style = TextStyle(
-                                                color = if (isSelected) Color.Black else StudioDesignTokens.InkPrimary,
+                                                color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkPrimary,
                                                 fontSize = 11.sp,
                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                                             )
@@ -658,7 +658,7 @@ internal fun StudioTokenOptionsModal(
                                     BasicText(
                                         label,
                                         style = TextStyle(
-                                            color = if (isSelected) Color.Black else StudioDesignTokens.InkPrimary,
+                                            color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkPrimary,
                                             fontSize = 11.sp,
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                                         )
@@ -779,12 +779,13 @@ internal fun StudioTokenOptionsModal(
                         }
                     }
 
-                    val parsedColor = remember(effectiveColorHex) {
+                    val fallbackAccent = StudioDesignTokens.AccentPrimary
+                    val parsedColor = remember(effectiveColorHex, fallbackAccent) {
                         try {
                             if (!effectiveColorHex.isNullOrBlank()) Color(android.graphics.Color.parseColor(effectiveColorHex))
-                            else StudioDesignTokens.AccentPrimary
+                            else fallbackAccent
                         } catch (e: IllegalArgumentException) {
-                            StudioDesignTokens.AccentPrimary
+                            fallbackAccent
                         }
                     }
 
@@ -1101,9 +1102,9 @@ internal fun StudioTokenOptionsModal(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(StudioDesignTokens.Surface2)
-                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                             .padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -1140,7 +1141,7 @@ internal fun StudioTokenOptionsModal(
                                         BasicText(
                                             label,
                                             style = TextStyle(
-                                                color = if (isSelected) Color.Black else StudioDesignTokens.InkPrimary,
+                                                color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkPrimary,
                                                 fontSize = 11.sp,
                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                             )
@@ -1270,7 +1271,7 @@ internal fun StudioTokenOptionsModal(
                                     BasicText(
                                         label,
                                         style = TextStyle(
-                                            color = if (isSelected) Color.Black else StudioDesignTokens.InkSecondary,
+                                            color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkSecondary,
                                             fontSize = 11.sp,
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                         )
@@ -1307,9 +1308,9 @@ internal fun StudioTokenOptionsModal(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(Color.White.copy(alpha = 0.05f))
-                                    .border(1.dp, StudioDesignTokens.AccentPrimary.copy(alpha = 0.40f), RoundedCornerShape(8.dp))
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(StudioDesignTokens.Surface3)
+                                    .border(1.dp, StudioDesignTokens.AccentPrimary.copy(alpha = 0.40f), RoundedCornerShape(12.dp))
                                     .clickable {
                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         showCustomPillDesigner = true
@@ -1323,7 +1324,7 @@ internal fun StudioTokenOptionsModal(
                                 ) {
                                     BasicText(
                                         text = "Active: $friendlyRecipeName",
-                                        style = TextStyle(color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                                        style = TextStyle(color = StudioDesignTokens.InkPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
                                     )
                                     BasicText(
                                         text = "Edit Pill ›",
@@ -1364,7 +1365,7 @@ internal fun StudioTokenOptionsModal(
                             ) {
                                 BasicText(
                                     "Fixed Width",
-                                    style = TextStyle(color = if (!isElastic) Color.Black else StudioDesignTokens.InkPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    style = TextStyle(color = if (!isElastic) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 )
                             }
                             Box(
@@ -1382,7 +1383,7 @@ internal fun StudioTokenOptionsModal(
                             ) {
                                 BasicText(
                                     "Elastic (Auto Expand)",
-                                    style = TextStyle(color = if (isElastic) Color.Black else StudioDesignTokens.InkPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    style = TextStyle(color = if (isElastic) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 )
                             }
                         }
@@ -1676,7 +1677,7 @@ internal fun StudioTokenOptionsModal(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(CircleShape)
                         .background(StudioDesignTokens.AccentPrimary)
                         .clickable { onDismiss() }
                         .padding(vertical = 12.dp),
@@ -1684,7 +1685,7 @@ internal fun StudioTokenOptionsModal(
                 ) {
                     BasicText(
                         "Done",
-                        style = TextStyle(color = Color.Black, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
+                        style = TextStyle(color = StudioDesignTokens.OnAccentPrimary, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
                     )
                 }
             }

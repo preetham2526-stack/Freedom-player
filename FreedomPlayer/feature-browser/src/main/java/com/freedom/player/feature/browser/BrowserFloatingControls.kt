@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.freedom.player.core.ui.FreedomColors
 import com.freedom.player.core.ui.FreedomPalette
+import com.freedom.player.core.ui.contrastTextOn
 import com.freedom.player.core.ui.components.CastIcon
 import com.freedom.player.core.ui.components.MinimizeIcon
 import com.freedom.player.core.ui.components.PauseIcon
@@ -117,7 +118,7 @@ internal fun BoxScope.BrowserResumeFab(
                 },
             contentAlignment = Alignment.Center
         ) {
-            PlayIcon(color = Color.White, size = 22.dp)
+            PlayIcon(color = contrastTextOn(colors.accent), size = 22.dp)
         }
     }
 }
@@ -238,7 +239,7 @@ internal fun BoxScope.BrowserCopyMoveOverlay(
                             .fillMaxWidth()
                             .height(6.dp)
                             .clip(RoundedCornerShape(3.dp))
-                            .background(Color.White.copy(alpha = 0.12f))
+                            .background(colors.surfaceContainerHigh)
                     ) {
                         Box(
                             modifier = Modifier
@@ -302,7 +303,7 @@ internal fun BoxScope.BrowserCastMiniBar(
                 Column(modifier = Modifier.weight(1f)) {
                     BasicText(
                         text = videoTitle,
-                        style = TextStyle(color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
+                        style = TextStyle(color = colors.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -320,7 +321,7 @@ internal fun BoxScope.BrowserCastMiniBar(
                         .touchTarget()
                         .size(36.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.12f))
+                        .background(colors.surfaceContainer)
                         .clickable {
                             scope.launch {
                                 if (isPlaying) castController.pause() else castController.resume()
@@ -329,9 +330,9 @@ internal fun BoxScope.BrowserCastMiniBar(
                     contentAlignment = Alignment.Center
                 ) {
                     if (isPlaying) {
-                        PauseIcon(color = Color.White, size = 18.dp)
+                        PauseIcon(color = colors.text, size = 18.dp)
                     } else {
-                        PlayIcon(color = Color.White, size = 18.dp)
+                        PlayIcon(color = colors.text, size = 18.dp)
                     }
                 }
             }

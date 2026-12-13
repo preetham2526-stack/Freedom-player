@@ -69,9 +69,9 @@ fun StudioActiveStateControlsCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(StudioDesignTokens.Surface2)
-            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -100,9 +100,9 @@ fun StudioActiveStateControlsCard(
                     )
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(CircleShape)
                             .background(if (token.isSimulatingActive) StudioDesignTokens.AccentAmber.copy(alpha = 0.22f) else StudioDesignTokens.Surface3)
-                            .border(1.dp, if (token.isSimulatingActive) StudioDesignTokens.AccentAmber else StudioDesignTokens.Hairline, RoundedCornerShape(6.dp))
+                            .border(1.dp, if (token.isSimulatingActive) StudioDesignTokens.AccentAmber else StudioDesignTokens.Hairline, CircleShape)
                             .clickable {
                                 onUpdateToken(token.copy(isSimulatingActive = !token.isSimulatingActive))
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -146,9 +146,9 @@ fun StudioActiveStateControlsCard(
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(6.dp))
+                                .clip(CircleShape)
                                 .background(if (isSelected) StudioDesignTokens.AccentPrimary.copy(alpha = 0.20f) else StudioDesignTokens.Surface3)
-                                .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, RoundedCornerShape(6.dp))
+                                .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, CircleShape)
                                 .clickable {
                                     onUpdateToken(token.copy(pillGlowOverride = overrideKey))
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)

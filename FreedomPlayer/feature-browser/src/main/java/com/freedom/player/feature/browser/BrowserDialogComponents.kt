@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.freedom.player.core.ui.LocalFreedomColors
+import com.freedom.player.core.ui.contrastTextOn
 import com.freedom.player.core.ui.components.FolderIcon
 import android.content.Context
 import java.text.SimpleDateFormat
@@ -143,7 +144,7 @@ internal fun ModalActionButtonsV2(
         ) {
             BasicText(
                 text = confirmText,
-                style = TextStyle(color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                style = TextStyle(color = contrastTextOn(finalConfirmColor), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             )
         }
     }
@@ -227,7 +228,7 @@ internal fun CheckboxRowV2(
                 BasicText(
                     text = "✓",
                     style = TextStyle(
-                        color = Color.White,
+                        color = contrastTextOn(colors.accent),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )

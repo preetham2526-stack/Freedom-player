@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.*
@@ -72,9 +73,9 @@ internal fun StudioDropdownIslandsPicker(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(StudioDesignTokens.Surface2)
-            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -105,9 +106,9 @@ internal fun StudioDropdownIslandsPicker(
                 if (currentIslandTokens.isNotEmpty()) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(CircleShape)
                             .background(StudioDesignTokens.Surface3)
-                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(6.dp))
+                            .border(1.dp, StudioDesignTokens.Hairline, CircleShape)
                             .clickable {
                                 when (activeDropdownIsland) {
                                     "left" -> onUpdate(token.withDropdownIslands(emptyList(), centerTokens, rightTokens))
@@ -128,9 +129,9 @@ internal fun StudioDropdownIslandsPicker(
 
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(CircleShape)
                         .background(StudioDesignTokens.Surface4)
-                        .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(6.dp))
+                        .border(1.dp, StudioDesignTokens.Hairline, CircleShape)
                         .clickable {
                             onUpdate(
                                 token.withDropdownIslands(
@@ -156,7 +157,7 @@ internal fun StudioDropdownIslandsPicker(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(CircleShape)
                 .background(StudioDesignTokens.Surface3)
                 .padding(3.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -170,12 +171,12 @@ internal fun StudioDropdownIslandsPicker(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(CircleShape)
                         .background(if (isSelected) StudioDesignTokens.Surface1 else Color.Transparent)
                         .border(
                             if (isSelected) 1.dp else 0.dp,
                             if (isSelected) StudioDesignTokens.AccentPrimary.copy(alpha = 0.5f) else Color.Transparent,
-                            RoundedCornerShape(6.dp)
+                            CircleShape
                         )
                         .clickable {
                             activeDropdownIsland = islandId
@@ -562,9 +563,9 @@ internal fun StudioDropdownOffsetSection(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(StudioDesignTokens.Surface2)
-            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {

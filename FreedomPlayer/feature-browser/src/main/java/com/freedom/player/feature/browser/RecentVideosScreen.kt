@@ -508,9 +508,10 @@ fun RecentVideosScreen(
                 Box(
                     modifier = Modifier
                         .align(Alignment.End)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(CircleShape)
+                        .background(colors.accent.copy(alpha = 0.14f))
                         .clickable { propertiesItem = null }
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .padding(horizontal = 18.dp, vertical = 9.dp)
                 ) {
                     BasicText(
                         text = "CLOSE",

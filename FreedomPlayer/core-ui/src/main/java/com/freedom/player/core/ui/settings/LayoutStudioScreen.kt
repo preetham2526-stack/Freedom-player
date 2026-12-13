@@ -10,6 +10,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
@@ -31,6 +32,7 @@ import androidx.activity.compose.BackHandler
 import com.freedom.player.core.data.*
 import com.freedom.player.core.ui.FreedomPalette
 import com.freedom.player.core.ui.LocalFreedomColors
+import com.freedom.player.core.ui.contrastTextOn
 import com.freedom.player.core.ui.components.CustomPillDesignerDialog
 import com.freedom.player.core.ui.components.StudioPillSizing
 import com.freedom.player.core.ui.components.toUiPillSpec
@@ -411,6 +413,7 @@ fun LayoutStudioScreen(
                         activeZoneId = activeZoneId,
                         config = workingConfig,
                         onOpenDropdown = { showSectionDropdown = true },
+                        onAddSection = { showNewSectionDialog = true },
                         onNudgeUp = {
                             commitConfig(workingConfig.withSectionNudgePercent(activeZoneId, -nudgeStepPercent))
                         },
@@ -807,9 +810,9 @@ fun LayoutStudioScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(44.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(Color.White.copy(alpha = 0.08f))
-                                .border(0.75.dp, colors.outlineVariant.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(colors.text.copy(alpha = 0.06f))
+                                .border(1.dp, colors.outlineVariant, RoundedCornerShape(14.dp))
                                 .padding(horizontal = 12.dp),
                             contentAlignment = Alignment.CenterStart
                         ) {
@@ -838,20 +841,21 @@ fun LayoutStudioScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(48.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(Color.White.copy(alpha = 0.08f))
+                                    .clip(RoundedCornerShape(50))
+                                    .background(colors.text.copy(alpha = 0.08f))
                                     .clickable { showSavePresetDialog = false },
                                 contentAlignment = Alignment.Center
                             ) {
-                                BasicText("Cancel", style = TextStyle(color = colors.text, fontSize = 13.sp))
+                                BasicText("Cancel", maxLines = 1, style = TextStyle(color = colors.text, fontSize = 13.sp))
                             }
                             val canSave = presetNameInput.isNotBlank()
+                            val onAccentColor = com.freedom.player.core.ui.contrastTextOn(colors.accent)
                             Box(
                                 modifier = Modifier
                                     .weight(1.2f)
                                     .height(48.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(if (canSave) colors.accent else Color.White.copy(alpha = 0.10f))
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (canSave) colors.accent else colors.text.copy(alpha = 0.08f))
                                     .clickable(enabled = canSave) {
                                         val trimmedName = presetNameInput.trim()
                                         val enforced = workingConfig.withEnforcedIndestructibles()
@@ -884,8 +888,9 @@ fun LayoutStudioScreen(
                             ) {
                                 BasicText(
                                     "Save Preset",
+                                    maxLines = 1,
                                     style = TextStyle(
-                                        color = if (canSave) Color.Black else Color.Gray,
+                                        color = if (canSave) onAccentColor else colors.onSurfaceVariant,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -932,7 +937,7 @@ fun LayoutStudioScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(44.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(CircleShape)
                                 .background(colors.accent)
                                 .clickable {
                                     showUnsavedExitDialog = false
@@ -941,7 +946,7 @@ fun LayoutStudioScreen(
                         ) {
                             BasicText(
                                 text = "SAVE & EXIT",
-                                style = TextStyle(color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                style = TextStyle(color = contrastTextOn(colors.accent), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             )
                         }
 
@@ -954,8 +959,8 @@ fun LayoutStudioScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(44.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(Color.White.copy(alpha = 0.08f))
+                                    .clip(CircleShape)
+                                    .background(FreedomPalette.DangerRed.copy(alpha = 0.14f))
                                     .clickable {
                                         showUnsavedExitDialog = false
                                         onClose()
@@ -972,8 +977,8 @@ fun LayoutStudioScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(44.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(Color.White.copy(alpha = 0.05f))
+                                    .clip(CircleShape)
+                                    .background(colors.surfaceContainer)
                                     .clickable {
                                         showUnsavedExitDialog = false
                                     }
@@ -1028,7 +1033,7 @@ fun LayoutStudioScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(44.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(CircleShape)
                                 .background(colors.accent)
                                 .clickable {
                                     showUnsavedSwitchDialog = false
@@ -1061,7 +1066,7 @@ fun LayoutStudioScreen(
                         ) {
                             BasicText(
                                 text = "SAVE & SWITCH",
-                                style = TextStyle(color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                style = TextStyle(color = contrastTextOn(colors.accent), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             )
                         }
 
@@ -1074,8 +1079,8 @@ fun LayoutStudioScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(44.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(Color.White.copy(alpha = 0.08f))
+                                    .clip(CircleShape)
+                                    .background(FreedomPalette.DangerRed.copy(alpha = 0.14f))
                                     .clickable {
                                         showUnsavedSwitchDialog = false
                                         pendingTemplateToSwitch?.let { pending ->
@@ -1097,8 +1102,8 @@ fun LayoutStudioScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(44.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(Color.White.copy(alpha = 0.05f))
+                                    .clip(CircleShape)
+                                    .background(colors.surfaceContainer)
                                     .clickable {
                                         showUnsavedSwitchDialog = false
                                         pendingTemplateToSwitch = null
@@ -1151,23 +1156,23 @@ private fun StudioEmptyCanvasCard(
                 modifier = Modifier
                     .weight(1f)
                     .height(44.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(CircleShape)
                     .background(StudioDesignTokens.AccentPrimary)
                     .clickable { onAddSection() },
                 contentAlignment = Alignment.Center
             ) {
                 BasicText(
                     text = "+ Add Section",
-                    style = TextStyle(color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    style = TextStyle(color = StudioDesignTokens.OnAccentPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 )
             }
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .height(44.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(CircleShape)
                     .background(StudioDesignTokens.Surface2)
-                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                    .border(1.dp, StudioDesignTokens.Hairline, CircleShape)
                     .clickable { onOpenTemplates() },
                 contentAlignment = Alignment.Center
             ) {

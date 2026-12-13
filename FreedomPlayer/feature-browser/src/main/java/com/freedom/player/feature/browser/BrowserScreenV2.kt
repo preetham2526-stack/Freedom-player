@@ -107,6 +107,11 @@ fun BrowserScreenV2(
     val repo = remember { MediaStoreRepository(context) }
     val libraryStore = remember { MediaLibraryStore(context) }
     var appSettings by remember { mutableStateOf(initialSettings ?: libraryStore.getInitialAppSettings()) }
+    LaunchedEffect(initialSettings) {
+        if (initialSettings != null) {
+            appSettings = initialSettings
+        }
+    }
     val thumbEngine = remember { ThumbnailEngine(context) }.apply {
         framePositionPercent = appSettings.thumbnailFramePosition
     }
@@ -376,8 +381,8 @@ fun BrowserScreenV2(
     // Hamburger menu drawer overlay and associated dialogs
     var showHamburgerMenu by remember { mutableStateOf(false) }
 
-    // App settings and privacy
-    var privacyModeEnabled by remember { mutableStateOf(false) }
+    // App settings and privacy (Single Source of Truth: NetworkPrivacyGate)
+    val privacyModeEnabled by com.freedom.player.core.network.NetworkPrivacyGate.isPrivacyMode.collectAsState()
     var favoriteFolderIds by remember { mutableStateOf(setOf<String>()) }
     var favoriteFilePaths by remember { mutableStateOf(setOf<String>()) }
 
@@ -637,7 +642,6 @@ fun BrowserScreenV2(
                 favoriteFilePaths = favFiles
                 appSettings = settings
                 thumbEngine.framePositionPercent = settings.thumbnailFramePosition
-                privacyModeEnabled = settings.privacyMode
                 com.freedom.player.core.network.NetworkPrivacyGate.setPrivacyMode(settings.privacyMode)
                 folderSortModeName = fMode
                 folderSortAscending = fAsc
@@ -1091,9 +1095,9 @@ fun BrowserScreenV2(
                 isMiniPlayerVisible = isMiniPlayerVisible,
                 modifier = Modifier.fillMaxSize(),
                 onUnlockPrivacy = {
-                    privacyModeEnabled = false
                     val updated = appSettings.copy(privacyMode = false)
                     appSettings = updated
+                    libraryStore.primeCachedAppSettings(updated)
                     com.freedom.player.core.network.NetworkPrivacyGate.setPrivacyMode(false)
                     onSettingsUpdated?.invoke(updated)
                     scope.launch(Dispatchers.IO) {
@@ -1279,9 +1283,9 @@ if (pagerState.currentPage == 0) {
             onDismiss = { showHamburgerMenu = false },
             privacyModeEnabled = privacyModeEnabled,
             onTogglePrivacy = { newMode ->
-                privacyModeEnabled = newMode
                 val updated = appSettings.copy(privacyMode = newMode)
                 appSettings = updated
+                libraryStore.primeCachedAppSettings(updated)
                 com.freedom.player.core.network.NetworkPrivacyGate.setPrivacyMode(newMode)
                 onSettingsUpdated?.invoke(updated)
                 scope.launch(Dispatchers.IO) {

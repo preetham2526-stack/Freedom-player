@@ -45,6 +45,8 @@ import java.util.Locale
 internal fun StudioSpacerBottomSheet(
     token: StudioToken,
     section: StudioSection? = null,
+    tokens: List<StudioToken> = emptyList(),
+    config: StudioLayoutConfig? = null,
     autoAnchorDp: Float = 0f,
     onUpdate: (StudioToken) -> Unit,
     onDismiss: () -> Unit
@@ -55,8 +57,24 @@ internal fun StudioSpacerBottomSheet(
     val dimLabel = if (isVertical) "Height (H)" else "Width (W)"
 
     val configuration = LocalConfiguration.current
-    val physicalLandscapeWidth = maxOf(configuration.screenWidthDp, configuration.screenHeightDp).toFloat().coerceAtLeast(800f)
-    val totalDimension = if (isVertical) minOf(configuration.screenWidthDp, configuration.screenHeightDp).toFloat().coerceAtLeast(360f) else physicalLandscapeWidth
+    val geometry = rememberStudioDeviceGeometry()
+    val isMasterGlass = config?.headerButtonStyle == "glass"
+    val hasSideNav = (config?.showNavBarInPlayer ?: false) && geometry.navBarMarginDp > 0f
+    val effectiveCutoutMarginDp = if (geometry.cutoutMarginDp > 0f) geometry.cutoutMarginDp + 4f else 8f
+    val effectiveEndMarginDp = if (hasSideNav) {
+        geometry.navBarMarginDp + 8f
+    } else if (geometry.cutoutMarginDp > 0f) {
+        effectiveCutoutMarginDp
+    } else {
+        8f
+    }
+    val physicalLandscapeWidth = when {
+        isVertical -> geometry.physicalHeightDp.coerceAtLeast(240f)
+        section?.boundsMode == StudioBoundsMode.EDGE_TO_EDGE -> geometry.physicalWidthDp.coerceAtLeast(320f)
+        else -> (geometry.physicalWidthDp - effectiveCutoutMarginDp - effectiveEndMarginDp).coerceAtLeast(160f)
+    }
+    val totalDimension = physicalLandscapeWidth
+    val itemSpacing = section?.itemSpacingDp ?: 8f
     val maxSheetHeight = (configuration.screenHeightDp.dp * 0.90f)
 
     val initialToken = remember {
@@ -118,7 +136,7 @@ internal fun StudioSpacerBottomSheet(
 
     // Helper: commit update to both internal state and live caller preview with automatic percentage backing
     fun applyTokenChange(updated: StudioToken) {
-        val physicalX = if (updated.isAnchorAuto && autoAnchorDp > 0f) {
+        val rawPhysicalX = if (updated.isAnchorAuto && autoAnchorDp > 0f) {
             autoAnchorDp
         } else if (updated.barrierMode == StudioBarrierMode.DP_RIGHT || updated.barrierMode == StudioBarrierMode.DP_BOTTOM) {
             (totalDimension - updated.barrierValue).coerceAtLeast(0f)
@@ -127,17 +145,70 @@ internal fun StudioSpacerBottomSheet(
         } else {
             updated.barrierValue.coerceIn(0f, totalDimension)
         }
+
+        val previewTokensWithAnchor = if (tokens.isNotEmpty()) {
+            val prePosPct = (rawPhysicalX / totalDimension * 100f).coerceIn(0f, 100f)
+            val preTok = updated.copy(barrierPercent = prePosPct)
+            tokens.map { if (it.id == updated.id) preTok else it }
+        } else emptyList()
+
+        val initialBounds = if (previewTokensWithAnchor.isNotEmpty()) {
+            computeSpacerEditBoundsDp(
+                targetSpacerId = updated.id,
+                sectionTokens = previewTokensWithAnchor,
+                totalSpanDp = totalDimension,
+                itemSpacingDp = itemSpacing,
+                isVertical = isVertical,
+                isMasterGlass = isMasterGlass
+            )
+        } else {
+            SpacerEditBounds(0f, totalDimension, 2f, totalDimension.coerceAtLeast(2f))
+        }
+
+        val physicalX = if (updated.isAnchorAuto) {
+            rawPhysicalX.coerceIn(0f, totalDimension)
+        } else {
+            rawPhysicalX.coerceIn(initialBounds.minAnchorDp, initialBounds.maxAnchorDp)
+        }
+        val effectiveBarrierValue = if (updated.isAnchorAuto) {
+            updated.barrierValue
+        } else when (updated.barrierMode) {
+            StudioBarrierMode.DP_RIGHT, StudioBarrierMode.DP_BOTTOM -> (totalDimension - physicalX).coerceAtLeast(0f)
+            StudioBarrierMode.PERCENT -> (physicalX / totalDimension * 100f).coerceIn(0f, 100f)
+            else -> physicalX
+        }
         val posPct = (physicalX / totalDimension * 100f).coerceIn(0f, 100f)
 
-        val physicalW = if (updated.spacerWidthMode == "percent" || updated.spacerWidthMode == StudioBarrierMode.PERCENT) {
+        val rawPhysicalW = if (updated.spacerWidthMode == "percent" || updated.spacerWidthMode == StudioBarrierMode.PERCENT) {
             (totalDimension * (updated.spacerDp / 100f)).coerceIn(2f, totalDimension)
         } else {
             updated.spacerDp.coerceIn(2f, 1000f)
         }
+
+        val finalBounds = if (tokens.isNotEmpty()) {
+            val anchoredTok = updated.copy(barrierValue = effectiveBarrierValue, barrierPercent = posPct)
+            computeSpacerEditBoundsDp(
+                targetSpacerId = updated.id,
+                sectionTokens = tokens.map { if (it.id == updated.id) anchoredTok else it },
+                totalSpanDp = totalDimension,
+                itemSpacingDp = itemSpacing,
+                isVertical = isVertical,
+                isMasterGlass = isMasterGlass
+            )
+        } else initialBounds
+
+        val physicalW = rawPhysicalW.coerceIn(finalBounds.minWidthDp, finalBounds.maxWidthDp)
+        val effectiveSpacerDp = if (updated.spacerWidthMode == "percent" || updated.spacerWidthMode == StudioBarrierMode.PERCENT) {
+            (physicalW / totalDimension * 100f).coerceIn(0.1f, 100f)
+        } else {
+            physicalW
+        }
         val widthPct = (physicalW / totalDimension * 100f).coerceIn(0f, 100f)
 
         val tokenWithPercent = updated.copy(
+            barrierValue = effectiveBarrierValue,
             barrierPercent = posPct,
+            spacerDp = effectiveSpacerDp,
             spacerPercent = widthPct
         )
         currentToken = tokenWithPercent
@@ -165,12 +236,12 @@ internal fun StudioSpacerBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = maxSheetHeight)
-                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .background(StudioDesignTokens.Surface1)
                     .border(
                         StudioDesignTokens.HairlineStroke,
                         StudioDesignTokens.BorderHairline,
-                        RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+                        RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
                     )
                     .clickable(enabled = false) {}
                     .padding(horizontal = 18.dp, vertical = 14.dp)
@@ -1188,9 +1259,9 @@ internal fun StudioSpacerBottomSheet(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(CircleShape)
                             .background(StudioDesignTokens.Surface3)
-                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                            .border(1.dp, StudioDesignTokens.Hairline, CircleShape)
                             .clickable {
                                 onUpdate(initialToken)
                                 onDismiss()
@@ -1205,7 +1276,7 @@ internal fun StudioSpacerBottomSheet(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(CircleShape)
                             .background(StudioDesignTokens.AccentPrimary)
                             .clickable {
                                 onUpdate(currentToken)
@@ -1214,7 +1285,7 @@ internal fun StudioSpacerBottomSheet(
                             .padding(vertical = 11.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        BasicText("✓ Save", style = TextStyle(color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold))
+                        BasicText("✓ Save", style = TextStyle(color = StudioDesignTokens.OnAccentPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold))
                     }
                 }
             }

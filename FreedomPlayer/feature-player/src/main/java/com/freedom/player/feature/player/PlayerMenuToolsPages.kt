@@ -173,7 +173,7 @@ internal fun CastMenuPage(
     val scope = rememberCoroutineScope()
     var showManualAddDialog by remember { mutableStateOf(false) }
 
-    val isPrivacyActive = !com.freedom.player.core.network.NetworkPrivacyGate.isAllowed()
+    val isPrivacyActive by com.freedom.player.core.network.NetworkPrivacyGate.isPrivacyMode.collectAsState()
     if (isPrivacyActive) {
         Column(
             modifier = Modifier

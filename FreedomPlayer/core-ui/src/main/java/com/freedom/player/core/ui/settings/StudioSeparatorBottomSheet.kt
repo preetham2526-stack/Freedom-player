@@ -80,12 +80,12 @@ internal fun StudioSeparatorBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = maxSheetHeight)
-                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .background(StudioDesignTokens.Surface1)
                     .border(
                         StudioDesignTokens.HairlineStroke,
                         StudioDesignTokens.BorderHairline,
-                        RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+                        RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
                     )
                     .clickable(enabled = false) {}
                     .padding(horizontal = 18.dp, vertical = 14.dp)
@@ -606,9 +606,9 @@ internal fun StudioSeparatorBottomSheet(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(CircleShape)
                             .background(StudioDesignTokens.Surface3)
-                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                            .border(1.dp, StudioDesignTokens.Hairline, CircleShape)
                             .clickable {
                                 onUpdate(initialToken)
                                 onDismiss()
@@ -623,7 +623,7 @@ internal fun StudioSeparatorBottomSheet(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(CircleShape)
                             .background(StudioDesignTokens.AccentPrimary)
                             .clickable {
                                 onUpdate(currentToken)
@@ -632,7 +632,7 @@ internal fun StudioSeparatorBottomSheet(
                             .padding(vertical = 11.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        BasicText("✓ Save", style = TextStyle(color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold))
+                        BasicText("✓ Save", style = TextStyle(color = StudioDesignTokens.OnAccentPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold))
                     }
                 }
             }

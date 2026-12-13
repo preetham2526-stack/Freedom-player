@@ -109,7 +109,7 @@ internal fun StudioActionDisc(
         Box(
             modifier = Modifier
                 .then(nudgeMod)
-                .size(specs.buttonSize.coerceAtLeast(discDp.dp)),
+                .requiredSize(specs.buttonSize.coerceAtLeast(discDp.dp)),
             contentAlignment = Alignment.Center
         ) {
             FreedomPill(
@@ -148,7 +148,7 @@ internal fun StudioActionDisc(
         Box(
             modifier = Modifier
                 .then(nudgeMod)
-                .size(specs.buttonSize)
+                .requiredSize(specs.buttonSize)
                 .clip(CircleShape)
                 .then(clickModifier),
             contentAlignment = Alignment.Center
@@ -156,7 +156,7 @@ internal fun StudioActionDisc(
             if (visuals.isInvertActive) {
                 Box(
                     modifier = Modifier
-                        .size(specs.buttonSize)
+                        .requiredSize(specs.buttonSize)
                         .clip(CircleShape)
                         .background(visuals.indicatorColor.copy(alpha = contentAlpha))
                         .border(if (visuals.isHaloRingActive) 1.5.dp else 0.75.dp, visuals.indicatorColor.copy(alpha = contentAlpha), CircleShape),
@@ -171,7 +171,7 @@ internal fun StudioActionDisc(
 
                 Box(
                     modifier = Modifier
-                        .size(specs.buttonSize)
+                        .requiredSize(specs.buttonSize)
                         .clip(CircleShape)
                         .then(haloModifier),
                     contentAlignment = Alignment.Center
@@ -365,7 +365,7 @@ internal fun RenderStudioActionButton(
             }
         }
         "cast" -> {
-            val isPrivacyActive = !com.freedom.player.core.network.NetworkPrivacyGate.isAllowed()
+            val isPrivacyActive by com.freedom.player.core.network.NetworkPrivacyGate.isPrivacyMode.collectAsState()
             val contentAlpha = if (isPrivacyActive) 0.38f else 1f
             val isCastActive = (state.isCasting || token.isSimulatingActive) && !isPrivacyActive
 

@@ -193,6 +193,7 @@ fun SettingsScreen(
     LaunchedEffect(Unit) {
         val loaded = store.getAppSettings()
         appSettings = loaded
+        com.freedom.player.core.network.NetworkPrivacyGate.setPrivacyMode(loaded.privacyMode)
         onSettingsUpdated?.invoke(loaded)
 
         val (fMode, fAsc) = store.getFolderSortSync()
@@ -224,6 +225,8 @@ fun SettingsScreen(
 
     fun updateSettings(newSettings: AppSettings) {
         appSettings = newSettings
+        store.primeCachedAppSettings(newSettings)
+        com.freedom.player.core.network.NetworkPrivacyGate.setPrivacyMode(newSettings.privacyMode)
         onSettingsUpdated?.invoke(newSettings)
         scope.launch {
             store.setAppSettings(newSettings)

@@ -98,12 +98,12 @@ internal fun StudioIslandBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = maxSheetHeight)
-                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .background(StudioDesignTokens.Surface1)
                     .border(
                         StudioDesignTokens.HairlineStroke,
                         StudioDesignTokens.BorderHairline,
-                        RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+                        RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
                     )
                     .clickable(enabled = false) {}
                     .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -581,9 +581,9 @@ internal fun StudioIslandBottomSheet(
                                             val isSelected = (selectedTool.tapActionId ?: "default") == opt.id
                                             Box(
                                                 modifier = Modifier
-                                                    .clip(RoundedCornerShape(6.dp))
+                                                    .clip(CircleShape)
                                                     .background(if (isSelected) StudioDesignTokens.AccentPrimary.copy(alpha = 0.20f) else StudioDesignTokens.Surface4)
-                                                    .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, RoundedCornerShape(6.dp))
+                                                    .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, CircleShape)
                                                     .clickable {
                                                         val mutable = innerTokens.toMutableList()
                                                         mutable[selectedIdx] = selectedTool.copy(tapActionId = opt.id)
@@ -615,9 +615,9 @@ internal fun StudioIslandBottomSheet(
                                             val isSelected = (selectedTool.longPressActionId ?: "default") == opt.id
                                             Box(
                                                 modifier = Modifier
-                                                    .clip(RoundedCornerShape(6.dp))
+                                                    .clip(CircleShape)
                                                     .background(if (isSelected) StudioDesignTokens.AccentPrimary.copy(alpha = 0.20f) else StudioDesignTokens.Surface4)
-                                                    .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, RoundedCornerShape(6.dp))
+                                                    .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, CircleShape)
                                                     .clickable {
                                                         val mutable = innerTokens.toMutableList()
                                                         mutable[selectedIdx] = selectedTool.copy(longPressActionId = opt.id)
@@ -667,7 +667,7 @@ internal fun StudioIslandBottomSheet(
                                 BasicText(
                                     label,
                                     style = TextStyle(
-                                        color = if (isSelected) Color.Black else StudioDesignTokens.InkSecondary,
+                                        color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkSecondary,
                                         fontSize = 12.sp,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                     )
@@ -839,9 +839,9 @@ internal fun StudioIslandBottomSheet(
                                             val isSelected = currentToken.islandFrostedGlass == frostVal
                                             Box(
                                                 modifier = Modifier
-                                                    .clip(RoundedCornerShape(6.dp))
+                                                    .clip(CircleShape)
                                                     .background(if (isSelected) StudioDesignTokens.AccentPrimary.copy(alpha = 0.20f) else StudioDesignTokens.Surface4)
-                                                    .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, RoundedCornerShape(6.dp))
+                                                    .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, CircleShape)
                                                     .clickable {
                                                         applyTokenChange(currentToken.copy(islandFrostedGlass = frostVal))
                                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -860,9 +860,9 @@ internal fun StudioIslandBottomSheet(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(16.dp))
                                     .background(StudioDesignTokens.Surface2)
-                                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                                     .padding(12.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
@@ -881,9 +881,9 @@ internal fun StudioIslandBottomSheet(
                                         Box(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .clip(RoundedCornerShape(8.dp))
+                                                .clip(CircleShape)
                                                 .background(if (isSelected) StudioDesignTokens.AccentPrimary.copy(alpha = 0.20f) else StudioDesignTokens.Surface3)
-                                                .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, RoundedCornerShape(8.dp))
+                                                .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, CircleShape)
                                                 .clickable {
                                                     applyTokenChange(currentToken.copy(islandCornerRadiusDp = presetRadius))
                                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -1208,7 +1208,7 @@ internal fun StudioIslandBottomSheet(
                     Box(
                         modifier = Modifier
                             .weight(1.5f)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(CircleShape)
                             .background(StudioDesignTokens.AccentPrimary)
                             .clickable {
                                 onUpdate(currentToken)
@@ -1220,7 +1220,7 @@ internal fun StudioIslandBottomSheet(
                     ) {
                         BasicText(
                             "✓ Save & Apply",
-                            style = TextStyle(color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            style = TextStyle(color = StudioDesignTokens.OnAccentPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         )
                     }
                 }

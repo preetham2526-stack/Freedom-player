@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.freedom.player.core.data.MediaLibraryStore
 import com.freedom.player.core.ui.LocalFreedomColors
+import com.freedom.player.core.ui.contrastTextOn
 import com.freedom.player.core.ui.components.FolderIcon
 import android.content.ClipboardManager
 import android.content.Context
@@ -190,12 +191,12 @@ internal fun ThemePickerDialogV2(
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(CircleShape)
                     .background(colors.accent)
                     .clickable { onDismiss() }
-                    .padding(horizontal = 18.dp, vertical = 8.dp)
+                    .padding(horizontal = 22.dp, vertical = 10.dp)
             ) {
-                BasicText(text = "Done", style = TextStyle(color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold))
+                BasicText(text = "Done", style = TextStyle(color = contrastTextOn(colors.accent), fontSize = 14.sp, fontWeight = FontWeight.Bold))
             }
         }
     }
@@ -311,8 +312,8 @@ internal fun NetworkStreamDialogV2(
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(Color.White.copy(alpha = 0.08f))
+                    .clip(CircleShape)
+                    .background(colors.surfaceContainer)
                     .clickable {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                         val clip = clipboard?.primaryClip?.getItemAt(0)?.text?.toString()
@@ -322,7 +323,7 @@ internal fun NetworkStreamDialogV2(
                             Toast.makeText(context, "Clipboard is empty", Toast.LENGTH_SHORT).show()
                         }
                     }
-                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                    .padding(horizontal = 12.dp, vertical = 7.dp)
             ) {
                 BasicText(
                     text = "Paste from clipboard",
@@ -384,10 +385,10 @@ internal fun HelpDialogV2(onDismiss: () -> Unit) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(CircleShape)
                     .background(colors.playerAccent.copy(alpha = 0.18f))
                     .clickable { onDismiss() }
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .padding(horizontal = 20.dp, vertical = 10.dp)
             ) {
                 BasicText(text = "Got it", style = TextStyle(color = colors.playerAccent, fontSize = 14.sp, fontWeight = FontWeight.Bold))
             }
@@ -435,9 +436,9 @@ internal fun FCastDialogV2(onDismiss: () -> Unit) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color.White.copy(alpha = 0.06f))
-                .padding(12.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(colors.surfaceContainer)
+                .padding(14.dp)
         ) {
             Column {
                 BasicText(
@@ -462,10 +463,10 @@ internal fun FCastDialogV2(onDismiss: () -> Unit) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(CircleShape)
                     .background(colors.playerAccent.copy(alpha = 0.18f))
                     .clickable { onDismiss() }
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .padding(horizontal = 20.dp, vertical = 10.dp)
             ) {
                 BasicText(text = "Got it", style = TextStyle(color = colors.playerAccent, fontSize = 14.sp, fontWeight = FontWeight.Bold))
             }
@@ -522,13 +523,14 @@ internal fun AllFilesPermissionDialog(
         ) {
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(CircleShape)
+                    .background(colors.surfaceContainer)
                     .clickable { onDismiss() }
-                    .padding(horizontal = 14.dp, vertical = 9.dp)
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
             ) {
                 BasicText(
                     text = "Not Now",
-                    style = TextStyle(color = colors.textSecondary, fontSize = 14.sp)
+                    style = TextStyle(color = colors.textSecondary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                 )
             }
 
@@ -536,15 +538,15 @@ internal fun AllFilesPermissionDialog(
 
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(CircleShape)
                     .background(colors.playerAccent)
                     .clickable { onGrant() }
-                    .padding(horizontal = 18.dp, vertical = 9.dp)
+                    .padding(horizontal = 20.dp, vertical = 10.dp)
             ) {
                 BasicText(
                     text = "Grant Permission",
                     style = TextStyle(
-                        color = Color.Black,
+                        color = contrastTextOn(colors.playerAccent),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )

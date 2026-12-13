@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -50,7 +52,7 @@ fun SettingsLabSection(
     ) { }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-                                    val isPrivacyOn = appSettings.privacyMode
+                                    val isPrivacyOn by com.freedom.player.core.network.NetworkPrivacyGate.isPrivacyMode.collectAsState()
 
                                     // Wireless Casting & FCast Hub Group Card
                                     M3SettingsGroupCard(title = "Wireless Casting (FCast Hub)") {
@@ -196,7 +198,7 @@ fun SettingsLabSection(
                                             description = "Totally cuts off all internet & local network access. Silences casting, online subtitles, stream playback, and LAN discovery. Zero outbound/inbound requests.",
                                             trailingContent = {
                                                 MorpheSwitch(
-                                                    checked = appSettings.privacyMode,
+                                                    checked = isPrivacyOn,
                                                     onCheckedChange = { onUpdateSettings(appSettings.copy(privacyMode = it)) }
                                                 )
                                             }

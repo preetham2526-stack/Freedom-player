@@ -11,6 +11,10 @@ A modern, customizable Android video player built with Jetpack Compose and `libm
 
 Download the latest signed APK from [**GitHub Releases**](https://github.com/preetham2526-stack/Freedom-player/releases) (universal APK supporting `arm64-v8a`, `armeabi-v7a`, `x86`, and `x86_64`).
 
+## Web Layout Studio
+
+Design and export custom player layouts right in your browser using the [**Web Layout Studio**](https://preetham2526-stack.github.io/Freedom-player/) (built from [`layout-studio-web/`](layout-studio-web/)), then import your `.json` or `FPLAYER-LAYOUT:v1:...` code into the Android app!
+
 ## Inspiration & My Honest View About This Project
 
 This is the very first project of mine which has been successfully done.

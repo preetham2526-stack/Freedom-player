@@ -80,9 +80,9 @@ fun StudioAnimationBottomSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth(0.90f)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(28.dp))
                     .background(StudioDesignTokens.Surface1)
-                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(20.dp))
+                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(28.dp))
                     .clickable(enabled = false) {}
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -178,9 +178,9 @@ fun StudioAnimationBottomSheet(
                                         )
                                         Box(
                                             modifier = Modifier
-                                                .clip(RoundedCornerShape(4.dp))
-                                                .background(if (isSelected) StudioDesignTokens.AccentPrimary.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.08f))
-                                                .padding(horizontal = 5.dp, vertical = 2.dp)
+                                                .clip(CircleShape)
+                                                .background(if (isSelected) StudioDesignTokens.AccentPrimary.copy(alpha = 0.20f) else StudioDesignTokens.Surface3)
+                                                .padding(horizontal = 7.dp, vertical = 2.dp)
                                         ) {
                                             BasicText(
                                                 text = opt.badge,
@@ -222,7 +222,7 @@ fun StudioAnimationBottomSheet(
                                             modifier = Modifier
                                                 .size(8.dp)
                                                 .clip(CircleShape)
-                                                .background(Color.Black)
+                                                .background(StudioDesignTokens.OnAccentPrimary)
                                         )
                                     }
                                 }
@@ -236,7 +236,7 @@ fun StudioAnimationBottomSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(44.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(CircleShape)
                         .background(StudioDesignTokens.AccentPrimary)
                         .clickable { onDismiss() },
                     contentAlignment = Alignment.Center
@@ -244,7 +244,7 @@ fun StudioAnimationBottomSheet(
                     BasicText(
                         text = "Done",
                         style = TextStyle(
-                            color = Color.Black,
+                            color = StudioDesignTokens.OnAccentPrimary,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )

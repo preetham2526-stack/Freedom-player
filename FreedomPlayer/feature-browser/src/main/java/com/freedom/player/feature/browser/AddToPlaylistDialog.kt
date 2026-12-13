@@ -11,15 +11,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,6 +33,7 @@ import com.freedom.player.core.data.MediaLibraryStore
 import com.freedom.player.core.data.model.CustomPlaylist
 import com.freedom.player.core.data.model.PlaylistItem
 import com.freedom.player.core.ui.LocalFreedomColors
+import com.freedom.player.core.ui.contrastTextOn
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -68,10 +74,10 @@ fun AddToPlaylistDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(28.dp))
                 .background(colors.surfaceContainerHigh)
-                .border(1.dp, colors.outlineVariant, RoundedCornerShape(20.dp))
-                .padding(20.dp)
+                .border(1.dp, colors.outlineVariant, RoundedCornerShape(28.dp))
+                .padding(22.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 BasicText(
@@ -96,6 +102,26 @@ fun AddToPlaylistDialog(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 if (isCreatingNew) {
+                    val focusRequester = remember { FocusRequester() }
+                    LaunchedEffect(isCreatingNew) {
+                        focusRequester.requestFocus()
+                    }
+                    val createAndAdd: () -> Unit = {
+                        val trimmed = newPlaylistName.trim()
+                        if (trimmed.isNotBlank()) {
+                            scope.launch {
+                                val newPl = CustomPlaylist(
+                                    id = UUID.randomUUID().toString(),
+                                    name = trimmed,
+                                    items = playlistItems
+                                )
+                                libraryStore.saveUserPlaylist(newPl)
+                                onSuccess(trimmed)
+                                onDismiss()
+                            }
+                        }
+                    }
+
                     BasicTextField(
                         value = newPlaylistName,
                         onValueChange = { newPlaylistName = it },
@@ -106,15 +132,21 @@ fun AddToPlaylistDialog(
                             fontWeight = FontWeight.Medium
                         ),
                         cursorBrush = SolidColor(colors.accent),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { createAndAdd() }),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(focusRequester),
                         decorationBox = { innerTextField ->
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(44.dp)
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .height(46.dp)
+                                    .clip(RoundedCornerShape(14.dp))
                                     .background(colors.background)
-                                    .border(1.dp, colors.outlineVariant, RoundedCornerShape(12.dp))
-                                    .padding(horizontal = 12.dp),
+                                    .border(1.dp, colors.outlineVariant, RoundedCornerShape(14.dp))
+                                    .clickable { focusRequester.requestFocus() }
+                                    .padding(horizontal = 14.dp),
                                 contentAlignment = Alignment.CenterStart
                             ) {
                                 if (newPlaylistName.isEmpty()) {
@@ -139,13 +171,14 @@ fun AddToPlaylistDialog(
                     ) {
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(CircleShape)
+                                .background(colors.surfaceContainer)
                                 .clickable { isCreatingNew = false }
-                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                                .padding(horizontal = 16.dp, vertical = 10.dp)
                         ) {
                             BasicText(
                                 text = "Cancel",
-                                style = TextStyle(color = colors.textSecondary, fontSize = 14.sp)
+                                style = TextStyle(color = colors.textSecondary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                             )
                         }
 
@@ -154,27 +187,15 @@ fun AddToPlaylistDialog(
                         val canCreate = newPlaylistName.trim().isNotBlank()
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(CircleShape)
                                 .background(if (canCreate) colors.accent else colors.accent.copy(alpha = 0.35f))
-                                .clickable(enabled = canCreate) {
-                                    val trimmed = newPlaylistName.trim()
-                                    scope.launch {
-                                        val newPl = CustomPlaylist(
-                                            id = UUID.randomUUID().toString(),
-                                            name = trimmed,
-                                            items = playlistItems
-                                        )
-                                        libraryStore.saveUserPlaylist(newPl)
-                                        onSuccess(trimmed)
-                                        onDismiss()
-                                    }
-                                }
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                                .clickable(enabled = canCreate, onClick = createAndAdd)
+                                .padding(horizontal = 20.dp, vertical = 10.dp)
                         ) {
                             BasicText(
                                 text = "Create",
                                 style = TextStyle(
-                                    color = Color.Black,
+                                    color = contrastTextOn(colors.accent),
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold
                                 )

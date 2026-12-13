@@ -72,9 +72,9 @@ internal fun StudioActiveSectionCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(StudioDesignTokens.Surface1)
-            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
+            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(20.dp))
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -141,22 +141,24 @@ internal fun StudioActiveSectionCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // Sticky [+ Add] Action Button (32dp circular pill)
+                // Clear [+ Add Item] M3E pill button so users know how to add buttons/tokens
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
-                        .touchTarget()
-                        .clip(CircleShape)
+                        .height(34.dp)
+                        .touchTarget(minHeight = 48.dp)
+                        .clip(RoundedCornerShape(50))
                         .background(if (isSectionFull) StudioDesignTokens.Surface3 else StudioDesignTokens.AccentPrimary)
-                        .border(1.dp, if (isSectionFull) StudioDesignTokens.Hairline else Color.Transparent, CircleShape)
-                        .clickable(enabled = !isSectionFull) { onOpenAddCatalog() },
+                        .border(1.dp, if (isSectionFull) StudioDesignTokens.Hairline else Color.Transparent, RoundedCornerShape(50))
+                        .clickable(enabled = !isSectionFull) { onOpenAddCatalog() }
+                        .padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     BasicText(
-                        "+",
+                        text = if (isSectionFull) "Full" else "+ Add Item",
+                        maxLines = 1,
                         style = TextStyle(
-                            color = if (isSectionFull) StudioDesignTokens.InkMuted else Color.Black,
-                            fontSize = 17.sp,
+                            color = if (isSectionFull) StudioDesignTokens.InkMuted else StudioDesignTokens.OnAccentPrimary,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
                     )
@@ -399,6 +401,7 @@ internal fun StudioActiveSectionCard(
                         section = activeSection,
                         tokens = tokens,
                         token = targetToken,
+                        config = config,
                         onUpdate = { updated -> onUpdate(targetIdx, updated) },
                         onDismiss = { configTargetTokenIndex = null }
                     )
@@ -408,6 +411,8 @@ internal fun StudioActiveSectionCard(
                     StudioSpacerBottomSheet(
                         token = targetToken,
                         section = sec,
+                        tokens = tokens,
+                        config = config,
                         autoAnchorDp = autoAnchor,
                         onUpdate = { updated -> onUpdate(targetIdx, updated) },
                         onDismiss = { configTargetTokenIndex = null }

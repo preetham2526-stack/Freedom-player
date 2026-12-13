@@ -3,6 +3,8 @@ package com.freedom.player.feature.networkstorage.download
 import android.content.Context
 import android.media.MediaScannerConnection
 import android.os.Environment
+import com.freedom.player.core.network.NetworkPrivacyGate
+import com.freedom.player.core.network.PrivacyModeBlockedException
 import com.freedom.player.feature.networkstorage.NetworkStorageManager
 import com.freedom.player.feature.networkstorage.model.RemoteMediaItem
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +33,7 @@ object RemoteMediaDownloader {
         onProgress: (bytesDownloaded: Long, totalBytes: Long) -> Unit
     ): Result<File> = withContext(Dispatchers.IO) {
         runCatching {
+            NetworkPrivacyGate.assertAllowed("Remote Media Download")
             val streamRes = storageManager.resolveStreamUri(item)
             val streamUri = streamRes.getOrThrow()
 
@@ -79,6 +82,10 @@ object RemoteMediaDownloader {
                     var read: Int
                     var lastUpdate = System.currentTimeMillis()
                     while (input.read(buffer).also { read = it } != -1) {
+                        if (!NetworkPrivacyGate.isAllowed()) {
+                            runCatching { tempFile.delete() }
+                            throw PrivacyModeBlockedException("Remote Media Download aborted: 100% Offline Privacy Mode activated")
+                        }
                         output.write(buffer, 0, read)
                         bytesCopied += read
                         val now = System.currentTimeMillis()

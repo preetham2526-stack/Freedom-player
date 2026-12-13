@@ -525,51 +525,20 @@ fun CustomStudioChrome(
 private fun clampStopperOffsets(
     stoppers: List<StudioToken>,
     sectionTokens: List<StudioToken>,
-    totalSpan: Dp,
     totalSpanDp: Float,
     fullSpanDp: Float?,
     itemSpacingDp: Float,
-    isVertical: Boolean
-): List<Dp> {
-    if (stoppers.isEmpty()) return emptyList()
-
-    val stopperIndices = stoppers.map { sectionTokens.indexOf(it) }
-    val rawOffsets = stoppers.map { s ->
-        resolveStopperOffsetDp(s, totalSpanDp, fullSpanDp).dp
-    }
-
-    val compartmentTokensList = mutableListOf<List<StudioToken>>()
-    compartmentTokensList.add(sectionTokens.take(stopperIndices.first()))
-    for (i in 0 until stoppers.size - 1) {
-        compartmentTokensList.add(sectionTokens.subList(stopperIndices[i] + 1, stopperIndices[i + 1]))
-    }
-    compartmentTokensList.add(sectionTokens.drop(stopperIndices.last() + 1))
-
-    val minSpans = compartmentTokensList.map {
-        calculateCompartmentMinSpanDp(it, itemSpacingDp, isVertical).dp
-    }
-
-    // 1. Forward Pass (ensure left-side compartments get minSpans[i])
-    val clampedOffsets = rawOffsets.toMutableList()
-    var runningLeft = 0.dp
-    for (i in clampedOffsets.indices) {
-        runningLeft += minSpans[i]
-        if (clampedOffsets[i] < runningLeft) {
-            clampedOffsets[i] = runningLeft
-        }
-    }
-
-    // 2. Backward Pass (ensure right-side compartments get minSpans[i+1])
-    var runningRight = totalSpan
-    for (i in clampedOffsets.indices.reversed()) {
-        runningRight -= minSpans[i + 1]
-        if (clampedOffsets[i] > runningRight) {
-            clampedOffsets[i] = maxOf(runningRight, 0.dp)
-        }
-    }
-
-    return clampedOffsets
-}
+    isVertical: Boolean,
+    isMasterGlass: Boolean
+): List<Dp> = clampStopperOffsetsDp(
+    stoppers = stoppers,
+    sectionTokens = sectionTokens,
+    totalSpanDp = totalSpanDp,
+    fullSpanDp = fullSpanDp,
+    itemSpacingDp = itemSpacingDp,
+    isVertical = isVertical,
+    isMasterGlass = isMasterGlass
+).map { it.dp }
 
 /**
  * Dedicated Custom Studio Section Renderer.
@@ -659,11 +628,11 @@ private fun BoxScope.RenderCustomStudioSection(
                     val stopperOffsets = clampStopperOffsets(
                         stoppers = stoppers,
                         sectionTokens = section.tokens,
-                        totalSpan = totalHeight,
                         totalSpanDp = totalHeightDp,
                         fullSpanDp = null,
                         itemSpacingDp = section.itemSpacingDp,
-                        isVertical = true
+                        isVertical = true,
+                        isMasterGlass = isGlass
                     )
 
                     // Compartment 0: tokens before first stopper
@@ -743,11 +712,11 @@ private fun BoxScope.RenderCustomStudioSection(
                     val stopperOffsets = clampStopperOffsets(
                         stoppers = stoppers,
                         sectionTokens = section.tokens,
-                        totalSpan = totalWidth,
                         totalSpanDp = totalWidthDp,
                         fullSpanDp = fullWidthDp,
                         itemSpacingDp = section.itemSpacingDp,
-                        isVertical = false
+                        isVertical = false,
+                        isMasterGlass = isGlass
                     )
 
                     // Compartment 0: tokens before first stopper
@@ -855,12 +824,31 @@ private fun BoxScope.RenderStudioCompartment(
 
     if (fixedAnchorSpacerIdx != -1) {
         val spacerToken = nonStopperTokens[fixedAnchorSpacerIdx]
-        val (startDpVal, endDpVal) = resolveSpacerCorridor(spacerToken, totalWidthDp, fullWidthDp)
-        val corridorStart = startDpVal.dp.coerceIn(startX, endX)
-        val corridorEnd = endDpVal.dp.coerceIn(corridorStart, endX)
-
         val leftTokens = nonStopperTokens.take(fixedAnchorSpacerIdx)
         val rightTokens = nonStopperTokens.drop(fixedAnchorSpacerIdx + 1)
+        val minLeftSpan = calculateCompartmentMinSpanDp(
+            tokens = leftTokens,
+            itemSpacingDp = itemSpacingDp,
+            isVertical = false,
+            isMasterGlass = isGlass,
+            totalSpanDp = totalWidthDp
+        )
+        val minRightSpan = calculateCompartmentMinSpanDp(
+            tokens = rightTokens,
+            itemSpacingDp = itemSpacingDp,
+            isVertical = false,
+            isMasterGlass = isGlass,
+            totalSpanDp = totalWidthDp
+        )
+        val (startDpVal, endDpVal) = resolveSpacerCorridor(
+            token = spacerToken,
+            totalWidthDp = totalWidthDp,
+            fullWidthDp = fullWidthDp,
+            minStartDp = startX.value + minLeftSpan,
+            maxEndDp = endX.value - minRightSpan
+        )
+        val corridorStart = startDpVal.dp.coerceIn(startX, endX)
+        val corridorEnd = endDpVal.dp.coerceIn(corridorStart, endX)
 
         // Left sub-compartment: [startX .. corridorStart]
         if (corridorStart > startX && leftTokens.isNotEmpty()) {
@@ -957,7 +945,8 @@ private fun RenderStudioSequentialRow(
         tokens = nonStopperTokens,
         availableWidthDp = availableWidthDp,
         totalWidthDp = totalWidthDp,
-        itemSpacingDp = itemSpacingDp
+        itemSpacingDp = itemSpacingDp,
+        isMasterGlass = isGlass
     )
 
     fun getInterTokenBaseGap(t1: StudioToken, t2: StudioToken): Float {
@@ -1030,12 +1019,30 @@ private fun BoxScope.RenderStudioVerticalCompartment(
 
     if (fixedAnchorSpacerIdx != -1) {
         val spacerToken = nonStopperTokens[fixedAnchorSpacerIdx]
-        val (startDpVal, endDpVal) = resolveSpacerCorridor(spacerToken, totalHeightDp)
-        val corridorStart = startDpVal.dp.coerceIn(startY, endY)
-        val corridorEnd = endDpVal.dp.coerceIn(corridorStart, endY)
-
         val topTokens = nonStopperTokens.take(fixedAnchorSpacerIdx)
         val bottomTokens = nonStopperTokens.drop(fixedAnchorSpacerIdx + 1)
+        val minTopSpan = calculateCompartmentMinSpanDp(
+            tokens = topTokens,
+            itemSpacingDp = itemSpacingDp,
+            isVertical = true,
+            isMasterGlass = isGlass,
+            totalSpanDp = totalHeightDp
+        )
+        val minBottomSpan = calculateCompartmentMinSpanDp(
+            tokens = bottomTokens,
+            itemSpacingDp = itemSpacingDp,
+            isVertical = true,
+            isMasterGlass = isGlass,
+            totalSpanDp = totalHeightDp
+        )
+        val (startDpVal, endDpVal) = resolveSpacerCorridor(
+            token = spacerToken,
+            totalWidthDp = totalHeightDp,
+            minStartDp = startY.value + minTopSpan,
+            maxEndDp = endY.value - minBottomSpan
+        )
+        val corridorStart = startDpVal.dp.coerceIn(startY, endY)
+        val corridorEnd = endDpVal.dp.coerceIn(corridorStart, endY)
 
         // Top sub-compartment: [startY .. corridorStart]
         if (corridorStart > startY && topTokens.isNotEmpty()) {

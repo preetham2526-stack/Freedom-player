@@ -97,12 +97,13 @@ internal fun StudioSeekbarBottomSheet(
         }
     }
 
-    val parsedColor = remember(effectiveColorHex) {
+    val fallbackAccent = StudioDesignTokens.AccentPrimary
+    val parsedColor = remember(effectiveColorHex, fallbackAccent) {
         try {
             if (!effectiveColorHex.isNullOrBlank()) Color(android.graphics.Color.parseColor(effectiveColorHex))
-            else StudioDesignTokens.AccentPrimary
+            else fallbackAccent
         } catch (e: IllegalArgumentException) {
-            StudioDesignTokens.AccentPrimary
+            fallbackAccent
         }
     }
 
@@ -153,7 +154,7 @@ internal fun StudioSeekbarBottomSheet(
                     .fillMaxWidth()
                     .heightIn(max = maxSheetHeight)
                     .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                    .background(Color(0xFF14171A))
+                    .background(StudioDesignTokens.Surface2)
                     .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .clickable(enabled = false) {}
                     .padding(horizontal = 18.dp, vertical = 14.dp)
@@ -200,7 +201,7 @@ internal fun StudioSeekbarBottomSheet(
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 BasicText(
                                     "Seekbar Appearance",
-                                    style = TextStyle(color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                                    style = TextStyle(color = StudioDesignTokens.InkPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -222,7 +223,7 @@ internal fun StudioSeekbarBottomSheet(
                                 modifier = Modifier
                                     .size(34.dp)
                                     .clip(CircleShape)
-                                    .background(Color.White.copy(alpha = 0.08f))
+                                    .background(StudioDesignTokens.Surface3)
                                     .clickable {
                                         onUpdateConfig(
                                             config.copy(
@@ -253,7 +254,7 @@ internal fun StudioSeekbarBottomSheet(
                                 BasicText(
                                     "↺",
                                     style = TextStyle(
-                                        color = Color(0xFFCBD5E1),
+                                        color = StudioDesignTokens.InkSecondary,
                                         fontSize = 15.sp,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -265,7 +266,7 @@ internal fun StudioSeekbarBottomSheet(
                                 modifier = Modifier
                                     .size(34.dp)
                                     .clip(CircleShape)
-                                    .background(Color.White.copy(alpha = 0.08f))
+                                    .background(StudioDesignTokens.Surface3)
                                     .clickable {
                                         revertToInitial()
                                         onDismiss()
@@ -275,7 +276,7 @@ internal fun StudioSeekbarBottomSheet(
                                 BasicText(
                                     "✕",
                                     style = TextStyle(
-                                        color = Color.White,
+                                        color = StudioDesignTokens.InkPrimary,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -429,9 +430,9 @@ internal fun StudioSeekbarBottomSheet(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(StudioDesignTokens.Surface2)
-                                .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                                .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                                 .clickable { showPinDialog = true }
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -560,7 +561,7 @@ internal fun StudioSeekbarBottomSheet(
                                 BasicText(
                                     label,
                                     style = TextStyle(
-                                        color = if (isSelected) Color.Black else StudioDesignTokens.InkSecondary,
+                                        color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkSecondary,
                                         fontSize = 11.sp,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                     )
@@ -700,7 +701,7 @@ internal fun StudioSeekbarBottomSheet(
                         BasicText(
                             text = "Cancel",
                             style = TextStyle(
-                                color = Color(0xFF94A3B8),
+                                color = StudioDesignTokens.InkSecondary,
                                 fontSize = 13.5.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -712,7 +713,7 @@ internal fun StudioSeekbarBottomSheet(
                         modifier = Modifier
                             .height(40.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF3584E4))
+                            .background(StudioDesignTokens.AccentPrimary)
                             .clickable {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 onDismiss()
@@ -723,7 +724,7 @@ internal fun StudioSeekbarBottomSheet(
                         BasicText(
                             text = "Apply Changes",
                             style = TextStyle(
-                                color = Color.White,
+                                color = StudioDesignTokens.OnAccentPrimary,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -913,7 +914,7 @@ internal fun CapsuleHousingTokenCard(
                         BasicText(
                             text = label,
                             style = TextStyle(
-                                color = if (isSelected) Color.White else StudioDesignTokens.InkSecondary,
+                                color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkSecondary,
                                 fontSize = 11.5.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                             ),

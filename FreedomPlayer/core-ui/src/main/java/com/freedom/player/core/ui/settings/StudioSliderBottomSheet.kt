@@ -59,13 +59,14 @@ internal fun StudioSliderBottomSheet(
         onUpdate(updated)
     }
 
-    val parsedColor = remember(currentToken.sliderColorHex) {
+    val fallbackAccent = StudioDesignTokens.AccentPrimary
+    val parsedColor = remember(currentToken.sliderColorHex, fallbackAccent) {
         try {
             val hex = currentToken.sliderColorHex
             if (!hex.isNullOrBlank()) Color(android.graphics.Color.parseColor(hex))
-            else StudioDesignTokens.AccentPrimary
+            else fallbackAccent
         } catch (_: IllegalArgumentException) {
-            StudioDesignTokens.AccentPrimary
+            fallbackAccent
         }
     }
 
@@ -101,7 +102,7 @@ internal fun StudioSliderBottomSheet(
                     .fillMaxWidth()
                     .heightIn(max = maxSheetHeight)
                     .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                    .background(Color(0xFF14171A))
+                    .background(StudioDesignTokens.Surface2)
                     .border(
                         StudioDesignTokens.HairlineStroke,
                         StudioDesignTokens.BorderHairline,
@@ -133,7 +134,7 @@ internal fun StudioSliderBottomSheet(
                     ) {
                         BasicText(
                             "${StudioSliderFunction.displayName(currentToken.sliderFunction)} Slider",
-                            style = TextStyle(color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                            style = TextStyle(color = StudioDesignTokens.InkPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -154,7 +155,7 @@ internal fun StudioSliderBottomSheet(
                             modifier = Modifier
                                 .size(34.dp)
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.08f))
+                                .background(StudioDesignTokens.Surface3)
                                 .clickable {
                                     applyChange(
                                         currentToken.copy(
@@ -182,7 +183,7 @@ internal fun StudioSliderBottomSheet(
                                 },
                             contentAlignment = Alignment.Center
                         ) {
-                            BasicText("↺", style = TextStyle(color = Color(0xFFCBD5E1), fontSize = 15.sp, fontWeight = FontWeight.Bold))
+                            BasicText("↺", style = TextStyle(color = StudioDesignTokens.InkSecondary, fontSize = 15.sp, fontWeight = FontWeight.Bold))
                         }
 
                         // Cancel [ ✕ ]
@@ -190,14 +191,14 @@ internal fun StudioSliderBottomSheet(
                             modifier = Modifier
                                 .size(34.dp)
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.08f))
+                                .background(StudioDesignTokens.Surface3)
                                 .clickable {
                                     onUpdate(initialToken)
                                     onDismiss()
                                 },
                             contentAlignment = Alignment.Center
                         ) {
-                            BasicText("✕", style = TextStyle(color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold))
+                            BasicText("✕", style = TextStyle(color = StudioDesignTokens.InkPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold))
                         }
                     }
                 }
@@ -214,9 +215,9 @@ internal fun StudioSliderBottomSheet(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(StudioDesignTokens.Surface2)
-                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                             .clickable { showFunctionDialog = true }
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -238,9 +239,9 @@ internal fun StudioSliderBottomSheet(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(StudioDesignTokens.Surface2)
-                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -280,9 +281,9 @@ internal fun StudioSliderBottomSheet(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(StudioDesignTokens.Surface2)
-                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -383,9 +384,9 @@ internal fun StudioSliderBottomSheet(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(StudioDesignTokens.Surface2)
-                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -438,9 +439,9 @@ internal fun StudioSliderBottomSheet(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(StudioDesignTokens.Surface2)
-                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                             .clickable { showColorDialog = true }
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -467,9 +468,9 @@ internal fun StudioSliderBottomSheet(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(StudioDesignTokens.Surface2)
-                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                             .clickable { showTrackColorDialog = true }
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -497,9 +498,9 @@ internal fun StudioSliderBottomSheet(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(StudioDesignTokens.Surface2)
-                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -552,9 +553,9 @@ internal fun StudioSliderBottomSheet(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(StudioDesignTokens.Surface2)
-                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
@@ -682,14 +683,14 @@ internal fun StudioSliderBottomSheet(
                         .fillMaxWidth()
                         .height(42.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF3584E4))
+                        .background(StudioDesignTokens.AccentPrimary)
                         .clickable {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             onDismiss()
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    BasicText("Apply Changes", style = TextStyle(color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold))
+                    BasicText("Apply Changes", style = TextStyle(color = StudioDesignTokens.OnAccentPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold))
                 }
             }
         }

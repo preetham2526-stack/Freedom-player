@@ -110,9 +110,9 @@ internal fun StudioTextTokenBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = maxSheetHeight)
-                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .background(StudioDesignTokens.Surface1)
-                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .clickable(enabled = false) {}
                     .padding(horizontal = 18.dp, vertical = 14.dp)
                     .navigationBarsPadding(),
@@ -453,7 +453,7 @@ internal fun StudioTextTokenBottomSheet(
                                     BasicText(
                                         label,
                                         style = TextStyle(
-                                            color = if (isSelected) Color.Black else StudioDesignTokens.InkPrimary,
+                                            color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkPrimary,
                                             fontSize = 11.5.sp,
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                                         )
@@ -499,7 +499,7 @@ internal fun StudioTextTokenBottomSheet(
                                 ) {
                                     BasicText(
                                         "Sans",
-                                        style = TextStyle(color = if (!currentToken.isMonospace) Color.Black else StudioDesignTokens.InkSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        style = TextStyle(color = if (!currentToken.isMonospace) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     )
                                 }
                                 Box(
@@ -511,7 +511,7 @@ internal fun StudioTextTokenBottomSheet(
                                 ) {
                                     BasicText(
                                         "Monospace",
-                                        style = TextStyle(color = if (currentToken.isMonospace) Color.Black else StudioDesignTokens.InkSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        style = TextStyle(color = if (currentToken.isMonospace) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     )
                                 }
                             }
@@ -667,7 +667,7 @@ internal fun StudioTextTokenBottomSheet(
                                     BasicText(
                                         label,
                                         style = TextStyle(
-                                            color = if (isSelected) Color.Black else StudioDesignTokens.InkSecondary,
+                                            color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkSecondary,
                                             fontSize = 11.sp,
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                         )
@@ -680,9 +680,9 @@ internal fun StudioTextTokenBottomSheet(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(Color.White.copy(alpha = 0.05f))
-                                    .border(1.dp, StudioDesignTokens.AccentPrimary.copy(alpha = 0.40f), RoundedCornerShape(8.dp))
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(StudioDesignTokens.Surface3)
+                                    .border(1.dp, StudioDesignTokens.AccentPrimary.copy(alpha = 0.40f), RoundedCornerShape(12.dp))
                                     .clickable {
                                         showCustomPillDesigner = true
                                     }
@@ -695,7 +695,7 @@ internal fun StudioTextTokenBottomSheet(
                                 ) {
                                     BasicText(
                                         text = "Active: ${currentToken.customPillSpec?.recipe ?: "Custom"}",
-                                        style = TextStyle(color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                                        style = TextStyle(color = StudioDesignTokens.InkPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
                                     )
                                     BasicText(
                                         text = "Edit Pill ›",
@@ -711,9 +711,9 @@ internal fun StudioTextTokenBottomSheet(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(StudioDesignTokens.Surface2)
-                                .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                                .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -733,9 +733,9 @@ internal fun StudioTextTokenBottomSheet(
                                     Box(
                                         modifier = Modifier
                                             .weight(1f)
-                                            .clip(RoundedCornerShape(6.dp))
+                                            .clip(CircleShape)
                                             .background(if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Surface3)
-                                            .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, RoundedCornerShape(6.dp))
+                                            .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, CircleShape)
                                             .clickable {
                                                 applyChange(currentToken.copy(maxLines = lines))
                                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -746,7 +746,7 @@ internal fun StudioTextTokenBottomSheet(
                                         BasicText(
                                             label,
                                             style = TextStyle(
-                                                color = if (isSelected) Color.Black else StudioDesignTokens.InkPrimary,
+                                                color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkPrimary,
                                                 fontSize = 11.sp,
                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                             )
@@ -775,9 +775,9 @@ internal fun StudioTextTokenBottomSheet(
                                     Box(
                                         modifier = Modifier
                                             .weight(1f)
-                                            .clip(RoundedCornerShape(6.dp))
+                                            .clip(CircleShape)
                                             .background(if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Surface3)
-                                            .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, RoundedCornerShape(6.dp))
+                                            .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, CircleShape)
                                             .clickable {
                                                 applyChange(currentToken.copy(textOverflowStyle = style))
                                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -788,7 +788,7 @@ internal fun StudioTextTokenBottomSheet(
                                         BasicText(
                                             label,
                                             style = TextStyle(
-                                                color = if (isSelected) Color.Black else StudioDesignTokens.InkPrimary,
+                                                color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkPrimary,
                                                 fontSize = 10.5.sp,
                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                             ),
@@ -804,9 +804,9 @@ internal fun StudioTextTokenBottomSheet(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(StudioDesignTokens.Surface2)
-                                .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                                .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -827,9 +827,9 @@ internal fun StudioTextTokenBottomSheet(
                                     Box(
                                         modifier = Modifier
                                             .weight(1f)
-                                            .clip(RoundedCornerShape(6.dp))
+                                            .clip(CircleShape)
                                             .background(if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Surface3)
-                                            .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, RoundedCornerShape(6.dp))
+                                            .border(1.dp, if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline, CircleShape)
                                             .clickable {
                                                 applyChange(currentToken.copy(alignment = alignTier))
                                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -840,7 +840,7 @@ internal fun StudioTextTokenBottomSheet(
                                         BasicText(
                                             label,
                                             style = TextStyle(
-                                                color = if (isSelected) Color.Black else StudioDesignTokens.InkPrimary,
+                                                color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkPrimary,
                                                 fontSize = 11.5.sp,
                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                             )
@@ -854,9 +854,9 @@ internal fun StudioTextTokenBottomSheet(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(StudioDesignTokens.Surface2)
-                                .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                                .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -1201,9 +1201,9 @@ internal fun StudioTextTokenBottomSheet(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(CircleShape)
                             .background(StudioDesignTokens.Surface2)
-                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                            .border(1.dp, StudioDesignTokens.Hairline, CircleShape)
                             .clickable {
                                 onUpdate(initialToken)
                                 onDismiss()
@@ -1221,7 +1221,7 @@ internal fun StudioTextTokenBottomSheet(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(CircleShape)
                             .background(StudioDesignTokens.AccentPrimary)
                             .clickable {
                                 onUpdate(currentToken)
@@ -1232,7 +1232,7 @@ internal fun StudioTextTokenBottomSheet(
                     ) {
                         BasicText(
                             "✓ Save",
-                            style = TextStyle(color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            style = TextStyle(color = StudioDesignTokens.OnAccentPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         )
                     }
                 }

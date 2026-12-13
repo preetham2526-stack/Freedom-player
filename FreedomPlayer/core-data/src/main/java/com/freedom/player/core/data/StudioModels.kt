@@ -197,27 +197,149 @@ fun resolveStopperOffsetDp(token: StudioToken, totalWidthDp: Float, fullWidthDp:
 fun calculateCompartmentMinSpanDp(
     tokens: List<StudioToken>,
     itemSpacingDp: Float = 8f,
-    isVertical: Boolean = false
+    isVertical: Boolean = false,
+    isMasterGlass: Boolean = true,
+    totalSpanDp: Float = 800f
 ): Float {
     val activeTokens = tokens.filter { it.type != StudioTokenType.STOPPER && it.type != StudioTokenType.RIGID_STOPPER }
     if (activeTokens.isEmpty()) return 0f
 
     var totalSpan = 0f
-    var normalGapsCount = 0
+    var normalGapsTotal = 0f
 
     activeTokens.forEachIndexed { index, token ->
-        totalSpan += estimateTokenSpanDp(token, isVertical)
+        totalSpan += if (!isVertical && token.type == StudioTokenType.SPACER && token.spacerMode != StudioSpacerMode.ELASTIC) {
+            resolveSpacerWidthDp(token, totalSpanDp)
+        } else {
+            estimateTokenSpanDp(token, isVertical, isMasterGlass)
+        }
 
         if (index < activeTokens.size - 1) {
             val next = activeTokens[index + 1]
             if (token.type != StudioTokenType.SPACER && token.type != StudioTokenType.SEPARATOR &&
                 next.type != StudioTokenType.SPACER && next.type != StudioTokenType.SEPARATOR) {
-                normalGapsCount++
+                val maxD = maxOf(token.effectiveIconSizeDp(false), next.effectiveIconSizeDp(false))
+                val growth = (maxD - 22f).coerceAtLeast(0f)
+                normalGapsTotal += (itemSpacingDp + growth * 0.15f).coerceAtLeast(itemSpacingDp)
             }
         }
     }
 
-    return totalSpan + (normalGapsCount * itemSpacingDp)
+    return totalSpan + normalGapsTotal
+}
+
+/**
+ * Cascade-clamps stopper offsets (in dp) against physical minimum compartment spans
+ * to guarantee no compartment is ever crushed below its required minimum size.
+ */
+fun clampStopperOffsetsDp(
+    stoppers: List<StudioToken>,
+    sectionTokens: List<StudioToken>,
+    totalSpanDp: Float,
+    fullSpanDp: Float? = null,
+    itemSpacingDp: Float = 8f,
+    isVertical: Boolean = false,
+    isMasterGlass: Boolean = true
+): List<Float> {
+    if (stoppers.isEmpty()) return emptyList()
+
+    val clampedTotal = totalSpanDp.coerceAtLeast(0f)
+    val stopperIndices = stoppers.map { sectionTokens.indexOf(it) }
+    val rawOffsets = stoppers.map { s ->
+        resolveStopperOffsetDp(s, clampedTotal, fullSpanDp)
+    }
+
+    val compartmentTokensList = mutableListOf<List<StudioToken>>()
+    compartmentTokensList.add(sectionTokens.take(stopperIndices.first()))
+    for (i in 0 until stoppers.size - 1) {
+        compartmentTokensList.add(sectionTokens.subList(stopperIndices[i] + 1, stopperIndices[i + 1]))
+    }
+    compartmentTokensList.add(sectionTokens.drop(stopperIndices.last() + 1))
+
+    val minSpans = compartmentTokensList.map {
+        calculateCompartmentMinSpanDp(
+            tokens = it,
+            itemSpacingDp = itemSpacingDp,
+            isVertical = isVertical,
+            isMasterGlass = isMasterGlass,
+            totalSpanDp = clampedTotal
+        )
+    }
+
+    // 1. Forward Pass (ensure left/top compartments get minSpans[i])
+    val clampedOffsets = rawOffsets.toMutableList()
+    var runningLeft = 0f
+    for (i in clampedOffsets.indices) {
+        runningLeft += minSpans[i]
+        if (clampedOffsets[i] < runningLeft) {
+            clampedOffsets[i] = runningLeft
+        }
+    }
+
+    // 2. Backward Pass (ensure right/bottom compartments get minSpans[i+1])
+    var runningRight = clampedTotal
+    for (i in clampedOffsets.indices.reversed()) {
+        runningRight -= minSpans[i + 1]
+        if (clampedOffsets[i] > runningRight) {
+            clampedOffsets[i] = maxOf(runningRight, 0f)
+        }
+    }
+
+    return clampedOffsets
+}
+
+/**
+ * Computes the exact [minLimitDp, maxLimitDp] range for editing a single stopper in [sectionTokens],
+ * accounting for all compartments and any neighboring stoppers so the stopper locks cleanly.
+ */
+fun computeStopperEditBoundsDp(
+    targetStopperId: String,
+    sectionTokens: List<StudioToken>,
+    totalSpanDp: Float,
+    itemSpacingDp: Float = 8f,
+    isVertical: Boolean = false,
+    isMasterGlass: Boolean = true
+): Pair<Float, Float> {
+    val clampedTotal = totalSpanDp.coerceAtLeast(0f)
+    val stoppers = sectionTokens.filter { it.type == StudioTokenType.STOPPER || it.type == StudioTokenType.RIGID_STOPPER }
+    val targetPos = stoppers.indexOfFirst { it.id == targetStopperId }
+    if (targetPos == -1) return 0f to clampedTotal
+
+    val stopperIndices = stoppers.map { sectionTokens.indexOf(it) }
+    val compartmentTokensList = mutableListOf<List<StudioToken>>()
+    compartmentTokensList.add(sectionTokens.take(stopperIndices.first()))
+    for (i in 0 until stoppers.size - 1) {
+        compartmentTokensList.add(sectionTokens.subList(stopperIndices[i] + 1, stopperIndices[i + 1]))
+    }
+    compartmentTokensList.add(sectionTokens.drop(stopperIndices.last() + 1))
+
+    val minSpans = compartmentTokensList.map {
+        calculateCompartmentMinSpanDp(
+            tokens = it,
+            itemSpacingDp = itemSpacingDp,
+            isVertical = isVertical,
+            isMasterGlass = isMasterGlass,
+            totalSpanDp = clampedTotal
+        )
+    }
+
+    // Minimum coordinate: either sum of all left compartments, or previous stopper's resolved X + gap compartment
+    val cumulativeLeftMin = minSpans.take(targetPos + 1).sum()
+    val prevStopperMin = if (targetPos > 0) {
+        val prevOffset = resolveStopperOffsetDp(stoppers[targetPos - 1], clampedTotal)
+        prevOffset + minSpans[targetPos]
+    } else 0f
+    val minLimitDp = maxOf(cumulativeLeftMin, prevStopperMin).coerceIn(0f, clampedTotal)
+
+    // Maximum coordinate: either totalSpan - sum of all right compartments, or next stopper's resolved X - gap compartment
+    val cumulativeRightMax = (clampedTotal - minSpans.drop(targetPos + 1).sum()).coerceAtLeast(minLimitDp)
+    val nextStopperMax = if (targetPos < stoppers.size - 1) {
+        val nextOffset = resolveStopperOffsetDp(stoppers[targetPos + 1], clampedTotal)
+        (nextOffset - minSpans[targetPos + 1]).coerceAtLeast(minLimitDp)
+    } else clampedTotal
+    val maxLimitDp = minOf(cumulativeRightMax, nextStopperMax).coerceAtLeast(minLimitDp)
+
+    return minLimitDp to maxLimitDp
 }
 
 /**
@@ -225,7 +347,8 @@ fun calculateCompartmentMinSpanDp(
  */
 fun estimateTokenSpanDp(
     token: StudioToken,
-    isVertical: Boolean = false
+    isVertical: Boolean = false,
+    isMasterGlass: Boolean = true
 ): Float = when (token.type) {
     StudioTokenType.SEPARATOR -> if (isVertical) 2f else token.separatorWidthDp
     StudioTokenType.SPACER -> {
@@ -264,7 +387,12 @@ fun estimateTokenSpanDp(
     }
     else -> {
         val base = token.effectiveIconSizeDp(false)
-        if (token.hasPill) base + 14f else base + 10f
+        val effectiveHasPill = when (token.pillContainerMode) {
+            StudioPillContainerMode.FRAMELESS -> false
+            StudioPillContainerMode.CUSTOM -> true
+            else -> if (token.canonicalId == "seek_bar") false else (isMasterGlass && token.hasPill)
+        }
+        if (effectiveHasPill) base + 14f else base + 10f
     }
 }
 
@@ -284,7 +412,8 @@ fun resolveSequentialRowCompression(
     tokens: List<StudioToken>,
     availableWidthDp: Float,
     totalWidthDp: Float,
-    itemSpacingDp: Float = 8f
+    itemSpacingDp: Float = 8f,
+    isMasterGlass: Boolean = true
 ): SequentialRowCompression {
     if (!availableWidthDp.isFinite() || availableWidthDp <= 0f) return SequentialRowCompression()
     val activeTokens = tokens.filter { it.type != StudioTokenType.STOPPER && it.type != StudioTokenType.RIGID_STOPPER }
@@ -300,7 +429,7 @@ fun resolveSequentialRowCompression(
             rawFixedSpacersWidth += resolveSpacerWidthDp(token, totalWidthDp)
             fixedSpacerCount++
         } else {
-            nonFixedItemsWidth += estimateTokenSpanDp(token, isVertical = false)
+            nonFixedItemsWidth += estimateTokenSpanDp(token, isVertical = false, isMasterGlass = isMasterGlass)
         }
 
         if (index < activeTokens.size - 1) {
@@ -1059,8 +1188,16 @@ fun resolveSpacerWidthDp(token: StudioToken, totalWidthDp: Float): Float {
  * @param totalWidthDp The physical display or section width (or height) in dp.
  * @return Pair of (startDp, endDp) representing the empty corridor boundaries in physical dp from left/top.
  */
-fun resolveSpacerCorridor(token: StudioToken, totalWidthDp: Float, fullWidthDp: Float? = null): Pair<Float, Float> {
+fun resolveSpacerCorridor(
+    token: StudioToken,
+    totalWidthDp: Float,
+    fullWidthDp: Float? = null,
+    minStartDp: Float = 0f,
+    maxEndDp: Float = Float.POSITIVE_INFINITY
+): Pair<Float, Float> {
     val clampedW = if (totalWidthDp.isFinite() && totalWidthDp > 0f) totalWidthDp else 0f
+    val boundStart = minStartDp.coerceIn(0f, clampedW)
+    val boundEnd = if (maxEndDp.isFinite()) maxEndDp.coerceIn(boundStart, clampedW) else clampedW
     val anchorX = resolveStopperOffsetDp(token, clampedW, fullWidthDp)
     val widthDp = if (fullWidthDp != null && fullWidthDp.isFinite() && fullWidthDp > clampedW && clampedW > 0f) {
         resolveSpacerWidthDp(token, clampedW) * (clampedW / fullWidthDp)
@@ -1083,9 +1220,117 @@ fun resolveSpacerCorridor(token: StudioToken, totalWidthDp: Float, fullWidthDp: 
             anchorX to (anchorX + widthDp)
         }
     }
-    val safeStart = startDp.coerceIn(0f, clampedW.coerceAtLeast(0f))
-    val safeEnd = endDp.coerceIn(safeStart, clampedW.coerceAtLeast(safeStart))
+    val safeStart = startDp.coerceIn(boundStart, boundEnd)
+    val safeEnd = endDp.coerceIn(safeStart, boundEnd)
     return safeStart to safeEnd
+}
+
+/**
+ * Physical editing bounds (in dp) for a spacer's anchor position and gap width,
+ * ensuring growing a spacer locks at the edge or adjacent tokens instead of crushing other spacers.
+ */
+data class SpacerEditBounds(
+    val minAnchorDp: Float,
+    val maxAnchorDp: Float,
+    val minWidthDp: Float = 2f,
+    val maxWidthDp: Float
+)
+
+/**
+ * Computes [SpacerEditBounds] for [targetSpacerId] inside [sectionTokens] within [totalSpanDp].
+ */
+fun computeSpacerEditBoundsDp(
+    targetSpacerId: String,
+    sectionTokens: List<StudioToken>,
+    totalSpanDp: Float,
+    itemSpacingDp: Float = 8f,
+    isVertical: Boolean = false,
+    isMasterGlass: Boolean = true
+): SpacerEditBounds {
+    val clampedTotal = totalSpanDp.coerceAtLeast(0f)
+    val targetIdx = sectionTokens.indexOfFirst { it.id == targetSpacerId }
+    if (targetIdx == -1) {
+        return SpacerEditBounds(0f, clampedTotal, 2f, clampedTotal.coerceAtLeast(2f))
+    }
+
+    val target = sectionTokens[targetIdx]
+    val stoppers = sectionTokens.filter { it.type == StudioTokenType.STOPPER || it.type == StudioTokenType.RIGID_STOPPER }
+    val stopperOffsets = if (stoppers.isNotEmpty()) {
+        clampStopperOffsetsDp(
+            stoppers = stoppers,
+            sectionTokens = sectionTokens,
+            totalSpanDp = clampedTotal,
+            itemSpacingDp = itemSpacingDp,
+            isVertical = isVertical,
+            isMasterGlass = isMasterGlass
+        )
+    } else emptyList()
+
+    val prevStopperPos = stoppers.indexOfLast { sectionTokens.indexOf(it) < targetIdx }
+    val nextStopperPos = stoppers.indexOfFirst { sectionTokens.indexOf(it) > targetIdx }
+
+    val compStartIdx = if (prevStopperPos != -1) sectionTokens.indexOf(stoppers[prevStopperPos]) + 1 else 0
+    val compEndIdx = if (nextStopperPos != -1) sectionTokens.indexOf(stoppers[nextStopperPos]) else sectionTokens.size
+
+    val compStartDp = if (prevStopperPos != -1) stopperOffsets[prevStopperPos] else 0f
+    val compEndDp = if (nextStopperPos != -1) stopperOffsets[nextStopperPos] else clampedTotal
+
+    val leftTokens = sectionTokens.subList(compStartIdx, targetIdx)
+        .filter { it.type != StudioTokenType.STOPPER && it.type != StudioTokenType.RIGID_STOPPER }
+    val rightTokens = sectionTokens.subList(targetIdx + 1, compEndIdx)
+        .filter { it.type != StudioTokenType.STOPPER && it.type != StudioTokenType.RIGID_STOPPER }
+
+    val minLeftSpan = calculateCompartmentMinSpanDp(
+        tokens = leftTokens,
+        itemSpacingDp = itemSpacingDp,
+        isVertical = isVertical,
+        isMasterGlass = isMasterGlass,
+        totalSpanDp = clampedTotal
+    )
+    val minRightSpan = calculateCompartmentMinSpanDp(
+        tokens = rightTokens,
+        itemSpacingDp = itemSpacingDp,
+        isVertical = isVertical,
+        isMasterGlass = isMasterGlass,
+        totalSpanDp = clampedTotal
+    )
+
+    val safeMinStart = (compStartDp + minLeftSpan).coerceIn(compStartDp, compEndDp)
+    val safeMaxEnd = (compEndDp - minRightSpan).coerceIn(safeMinStart, compEndDp)
+
+    val minWidthDp = 2f
+    if (target.isAnchorAuto) {
+        val maxSequentialW = (safeMaxEnd - safeMinStart).coerceAtLeast(minWidthDp)
+        return SpacerEditBounds(
+            minAnchorDp = safeMinStart,
+            maxAnchorDp = safeMaxEnd,
+            minWidthDp = minWidthDp,
+            maxWidthDp = maxSequentialW
+        )
+    }
+
+    val currentAnchor = resolveStopperOffsetDp(target, clampedTotal).coerceIn(safeMinStart, safeMaxEnd)
+    val maxWidthDp = when (target.spacerExpandDirection) {
+        StudioSpacerExpand.EXPAND_LEFT, StudioSpacerExpand.EXPAND_UP -> {
+            (currentAnchor - safeMinStart).coerceAtLeast(minWidthDp)
+        }
+        StudioSpacerExpand.EXPAND_CENTER -> {
+            val halfLeft = (currentAnchor - safeMinStart).coerceAtLeast(minWidthDp / 2f)
+            val halfRight = (safeMaxEnd - currentAnchor).coerceAtLeast(minWidthDp / 2f)
+            (minOf(halfLeft, halfRight) * 2f).coerceAtLeast(minWidthDp)
+        }
+        else -> {
+            // EXPAND_RIGHT / EXPAND_DOWN
+            (safeMaxEnd - currentAnchor).coerceAtLeast(minWidthDp)
+        }
+    }
+
+    return SpacerEditBounds(
+        minAnchorDp = safeMinStart,
+        maxAnchorDp = safeMaxEnd,
+        minWidthDp = minWidthDp,
+        maxWidthDp = maxWidthDp
+    )
 }
 
 /**

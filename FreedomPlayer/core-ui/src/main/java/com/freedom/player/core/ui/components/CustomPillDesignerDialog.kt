@@ -109,9 +109,9 @@ fun CustomPillDesignerDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fillMaxHeight(if (isCompactHeight) 0.96f else 0.92f)
-                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-                    .background(Color(0xFF14171A))
-                    .border(StudioDesignTokens.HairlineStroke, StudioDesignTokens.BorderHairline, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                    .background(StudioDesignTokens.Surface2)
+                    .border(StudioDesignTokens.HairlineStroke, StudioDesignTokens.BorderHairline, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .pointerInput(Unit) {
                         awaitPointerEventScope {
                             while (true) {

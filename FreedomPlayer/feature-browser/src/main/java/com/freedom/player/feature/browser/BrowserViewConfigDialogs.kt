@@ -68,14 +68,14 @@ internal fun SortDialogV2(
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.1f)))
+        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.outlineVariant.copy(alpha = 0.45f)))
         Spacer(modifier = Modifier.height(10.dp))
 
         RadioRowV2("Ascending", selectedAsc) { selectedAsc = true }
         RadioRowV2("Descending", !selectedAsc) { selectedAsc = false }
 
         Spacer(modifier = Modifier.height(10.dp))
-        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.1f)))
+        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.outlineVariant.copy(alpha = 0.45f)))
         Spacer(modifier = Modifier.height(10.dp))
 
         BasicText(
@@ -129,7 +129,7 @@ internal fun ViewTypeDialogV2(
         RadioRowV2("List", selectedIsList) { selectedIsList = true }
 
         Spacer(modifier = Modifier.height(10.dp))
-        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.1f)))
+        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.outlineVariant.copy(alpha = 0.45f)))
         Spacer(modifier = Modifier.height(10.dp))
 
         CheckboxRowV2(
@@ -194,7 +194,7 @@ internal fun GroupByDialogV2(
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.1f)))
+        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.outlineVariant.copy(alpha = 0.45f)))
         Spacer(modifier = Modifier.height(10.dp))
 
         BasicText(
@@ -208,7 +208,7 @@ internal fun GroupByDialogV2(
         RadioRowV2("Descending", !selectedAsc) { selectedAsc = false }
 
         Spacer(modifier = Modifier.height(10.dp))
-        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.1f)))
+        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.outlineVariant.copy(alpha = 0.45f)))
         Spacer(modifier = Modifier.height(10.dp))
 
         CheckboxRowV2(
@@ -257,7 +257,7 @@ internal fun ColumnCountDialogV2(
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.1f)))
+        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.outlineVariant.copy(alpha = 0.45f)))
         Spacer(modifier = Modifier.height(10.dp))
 
         CheckboxRowV2(

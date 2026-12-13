@@ -28,9 +28,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.freedom.player.core.data.StudioBarrierMode
+import com.freedom.player.core.data.StudioBoundsMode
+import com.freedom.player.core.data.StudioLayoutConfig
 import com.freedom.player.core.data.StudioToken
 import com.freedom.player.core.data.StudioSection
-import com.freedom.player.core.data.calculateCompartmentMinSpanDp
+import com.freedom.player.core.data.computeStopperEditBoundsDp
 import com.freedom.player.core.data.resolveStopperOffsetDp
 import java.util.Locale
 
@@ -50,12 +52,29 @@ internal fun StudioStopperBottomSheet(
     token: StudioToken,
     section: StudioSection? = null,
     tokens: List<StudioToken> = emptyList(),
+    config: StudioLayoutConfig? = null,
     onUpdate: (StudioToken) -> Unit,
     onDismiss: () -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
     val configuration = LocalConfiguration.current
-    val physicalLandscapeWidth = maxOf(configuration.screenWidthDp, configuration.screenHeightDp).toFloat().coerceAtLeast(800f)
+    val geometry = rememberStudioDeviceGeometry()
+    val isVertical = section?.orientation == "vertical"
+    val isMasterGlass = config?.headerButtonStyle == "glass"
+    val hasSideNav = (config?.showNavBarInPlayer ?: false) && geometry.navBarMarginDp > 0f
+    val effectiveCutoutMarginDp = if (geometry.cutoutMarginDp > 0f) geometry.cutoutMarginDp + 4f else 8f
+    val effectiveEndMarginDp = if (hasSideNav) {
+        geometry.navBarMarginDp + 8f
+    } else if (geometry.cutoutMarginDp > 0f) {
+        effectiveCutoutMarginDp
+    } else {
+        8f
+    }
+    val physicalLandscapeWidth = when {
+        isVertical -> geometry.physicalHeightDp.coerceAtLeast(240f)
+        section?.boundsMode == StudioBoundsMode.EDGE_TO_EDGE -> geometry.physicalWidthDp.coerceAtLeast(320f)
+        else -> (geometry.physicalWidthDp - effectiveCutoutMarginDp - effectiveEndMarginDp).coerceAtLeast(160f)
+    }
     val maxSheetHeight = (configuration.screenHeightDp.dp * 0.90f)
 
     val initialToken = remember {
@@ -76,21 +95,16 @@ internal fun StudioStopperBottomSheet(
     var isLocked by remember { mutableStateOf(token.isLocked) }
     var showOverflowMenu by remember { mutableStateOf(false) }
 
-    val leftTokens = remember(tokens, token) {
-        val idx = tokens.indexOfFirst { it.id == token.id }
-        if (idx > 0) tokens.take(idx) else emptyList()
-    }
-    val rightTokens = remember(tokens, token) {
-        val idx = tokens.indexOfFirst { it.id == token.id }
-        if (idx != -1 && idx < tokens.size - 1) tokens.drop(idx + 1) else emptyList()
-    }
     val itemSpacing = section?.itemSpacingDp ?: 8f
-    val isVertical = section?.orientation == "vertical"
-    val minLimitDp = remember(leftTokens, itemSpacing, isVertical) {
-        calculateCompartmentMinSpanDp(leftTokens, itemSpacing, isVertical)
-    }
-    val maxLimitDp = remember(rightTokens, itemSpacing, isVertical, physicalLandscapeWidth) {
-        (physicalLandscapeWidth - calculateCompartmentMinSpanDp(rightTokens, itemSpacing, isVertical)).coerceAtLeast(minLimitDp)
+    val (minLimitDp, maxLimitDp) = remember(tokens, token.id, itemSpacing, isVertical, isMasterGlass, physicalLandscapeWidth) {
+        computeStopperEditBoundsDp(
+            targetStopperId = token.id,
+            sectionTokens = tokens,
+            totalSpanDp = physicalLandscapeWidth,
+            itemSpacingDp = itemSpacing,
+            isVertical = isVertical,
+            isMasterGlass = isMasterGlass
+        )
     }
 
     // Helper: calculate live physical X offset from left in dp
@@ -143,12 +157,12 @@ internal fun StudioStopperBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = maxSheetHeight)
-                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .background(StudioDesignTokens.Surface1)
                     .border(
                         StudioDesignTokens.HairlineStroke,
                         StudioDesignTokens.BorderHairline,
-                        RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+                        RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
                     )
                     .clickable(enabled = false) {}
                     .padding(horizontal = 18.dp, vertical = 14.dp)
@@ -736,9 +750,9 @@ internal fun StudioStopperBottomSheet(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(CircleShape)
                             .background(StudioDesignTokens.Surface3)
-                            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+                            .border(1.dp, StudioDesignTokens.Hairline, CircleShape)
                             .clickable {
                                 onUpdate(initialToken)
                                 onDismiss()
@@ -760,7 +774,7 @@ internal fun StudioStopperBottomSheet(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(CircleShape)
                             .background(StudioDesignTokens.AccentPrimary)
                             .clickable {
                                 onUpdate(currentToken)
@@ -772,7 +786,7 @@ internal fun StudioStopperBottomSheet(
                         BasicText(
                             "✓ Save",
                             style = TextStyle(
-                                color = Color.Black,
+                                color = StudioDesignTokens.OnAccentPrimary,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold
                             )

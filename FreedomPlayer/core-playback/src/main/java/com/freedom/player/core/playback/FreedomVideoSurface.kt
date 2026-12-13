@@ -3,6 +3,7 @@ package com.freedom.player.core.playback
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -31,6 +32,21 @@ fun FreedomVideoSurface(
     getResumePositionMs: () -> Long = { 0L }
 ) {
     val currentDeferInitialLoad by rememberUpdatedState(deferInitialLoad)
+    LaunchedEffect(isPrivacyMode) {
+        if (FreedomVideoSurfaceState.isSurfaceAttached) {
+            runCatching {
+                if (isPrivacyMode) {
+                    MPVLib.setOptionString("network", "no")
+                    MPVLib.setOptionString("demuxer-lavf-o", "protocol_whitelist=file,content,fd,archive")
+                } else {
+                    MPVLib.setOptionString("network", "yes")
+                    MPVLib.setOptionString("demuxer-lavf-o", "")
+                    MPVLib.setOptionString("tls-verify", "no")
+                    MPVLib.setOptionString("user-agent", "FreedomPlayer")
+                }
+            }
+        }
+    }
     AndroidView(
         modifier = modifier,
         factory = { context ->

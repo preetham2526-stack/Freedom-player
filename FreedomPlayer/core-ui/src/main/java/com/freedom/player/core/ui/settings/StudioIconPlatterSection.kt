@@ -287,7 +287,7 @@ fun StudioIconPlatterSection(
                 Box(
                     modifier = Modifier
                         .widthIn(min = 72.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .background(
                             if (isSelected) StudioDesignTokens.AccentPrimary.copy(alpha = 0.16f)
                             else StudioDesignTokens.Surface3
@@ -295,7 +295,7 @@ fun StudioIconPlatterSection(
                         .border(
                             if (isSelected) 1.5.dp else 0.75.dp,
                             if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline,
-                            RoundedCornerShape(8.dp)
+                            RoundedCornerShape(14.dp)
                         )
                         .clickable {
                             val newVariant = if (opt.id == "default") null else opt.id
@@ -338,7 +338,7 @@ fun StudioIconPlatterSection(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(
                     if (isExpanded) StudioDesignTokens.AccentPrimary.copy(alpha = 0.12f)
                     else StudioDesignTokens.Surface3
@@ -346,7 +346,7 @@ fun StudioIconPlatterSection(
                 .border(
                     1.dp,
                     if (isExpanded) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline,
-                    RoundedCornerShape(8.dp)
+                    RoundedCornerShape(14.dp)
                 )
                 .clickable {
                     isExpanded = !isExpanded
@@ -422,9 +422,9 @@ fun StudioIconPlatterSection(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(CircleShape)
                         .background(StudioDesignTokens.Surface3)
-                        .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(8.dp))
+                        .border(1.dp, StudioDesignTokens.Hairline, CircleShape)
                         .padding(horizontal = 10.dp, vertical = 8.dp)
                 ) {
                     Row(
@@ -481,7 +481,7 @@ fun StudioIconPlatterSection(
                         val isSelected = selectedPack == packKey
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
+                                .clip(CircleShape)
                                 .background(
                                     if (isSelected) StudioDesignTokens.AccentPrimary.copy(alpha = 0.20f)
                                     else StudioDesignTokens.Surface3
@@ -489,7 +489,7 @@ fun StudioIconPlatterSection(
                                 .border(
                                     0.75.dp,
                                     if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline,
-                                    RoundedCornerShape(6.dp)
+                                    CircleShape
                                 )
                                 .clickable {
                                     selectedPack = packKey
@@ -515,7 +515,7 @@ fun StudioIconPlatterSection(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(CircleShape)
                             .background(StudioDesignTokens.Surface3)
                             .padding(4.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -525,7 +525,7 @@ fun StudioIconPlatterSection(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(6.dp))
+                                    .clip(CircleShape)
                                     .background(if (isSelected) StudioDesignTokens.AccentPrimary else Color.Transparent)
                                     .clickable {
                                         phosphorWeight = wKey
@@ -562,7 +562,7 @@ fun StudioIconPlatterSection(
                         val isSelected = selectedCategory == catKey
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
+                                .clip(CircleShape)
                                 .background(
                                     if (isSelected) StudioDesignTokens.AccentPrimary.copy(alpha = 0.20f)
                                     else StudioDesignTokens.Surface3
@@ -570,7 +570,7 @@ fun StudioIconPlatterSection(
                                 .border(
                                     0.75.dp,
                                     if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline,
-                                    RoundedCornerShape(6.dp)
+                                    CircleShape
                                 )
                                 .clickable {
                                     selectedCategory = catKey
@@ -616,9 +616,9 @@ fun StudioIconPlatterSection(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 280.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .background(StudioDesignTokens.Surface1)
-                        .border(0.75.dp, StudioDesignTokens.Hairline, RoundedCornerShape(8.dp))
+                        .border(0.75.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
                         .padding(8.dp)
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -648,7 +648,7 @@ fun StudioIconPlatterSection(
                                     Box(
                                         modifier = Modifier
                                             .weight(1f)
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(RoundedCornerShape(12.dp))
                                             .background(
                                                 if (isSelected) StudioDesignTokens.AccentPrimary.copy(alpha = 0.20f)
                                                 else StudioDesignTokens.Surface3
@@ -656,7 +656,7 @@ fun StudioIconPlatterSection(
                                             .border(
                                                 if (isSelected) 1.5.dp else 0.75.dp,
                                                 if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline,
-                                                RoundedCornerShape(8.dp)
+                                                RoundedCornerShape(12.dp)
                                             )
                                             .clickable {
                                                 onTokenChange(

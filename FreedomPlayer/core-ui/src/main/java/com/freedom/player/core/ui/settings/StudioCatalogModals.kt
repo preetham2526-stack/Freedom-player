@@ -91,9 +91,9 @@ internal fun StudioCatalogBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = maxSheetHeight)
-                .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                 .background(StudioDesignTokens.Surface1)
-                .border(StudioDesignTokens.HairlineStroke, StudioDesignTokens.BorderHairline, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                .border(StudioDesignTokens.HairlineStroke, StudioDesignTokens.BorderHairline, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                 .clickable(enabled = false) {}
                 .padding(18.dp)
                 .navigationBarsPadding(),
@@ -365,7 +365,7 @@ internal fun StudioCatalogBottomSheet(
                     .padding(vertical = 11.dp),
                 contentAlignment = Alignment.Center
             ) {
-                BasicText("Done", style = TextStyle(color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold))
+                BasicText("Done", maxLines = 1, style = TextStyle(color = StudioDesignTokens.OnAccentPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold))
             }
         }
     }
@@ -406,9 +406,9 @@ internal fun StudioPresetsAndTemplatesModal(
             Column(
                 modifier = Modifier
                     .fillMaxWidth(0.90f)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(StudioDesignTokens.Surface1)
-                    .border(StudioDesignTokens.HairlineStroke, StudioDesignTokens.BorderHairline, RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(StudioDesignTokens.Surface2)
+                    .border(StudioDesignTokens.HairlineStroke, StudioDesignTokens.BorderHairline, RoundedCornerShape(28.dp))
                     .clickable(enabled = false) {}
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -474,7 +474,7 @@ internal fun StudioPresetsAndTemplatesModal(
                                 BasicText(
                                     label,
                                     style = TextStyle(
-                                        color = if (isSelected) Color.Black else StudioDesignTokens.TextPrimary,
+                                        color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.TextPrimary,
                                         fontSize = 11.5.sp,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                     ),
@@ -585,13 +585,13 @@ internal fun StudioPresetsAndTemplatesModal(
                                                     modifier = Modifier
                                                         .size(24.dp)
                                                         .clip(CircleShape)
-                                                        .background(Color.White.copy(alpha = 0.08f))
+                                                        .background(StudioDesignTokens.Surface3)
                                                         .clickable { onDeleteSavedPreset(preset) },
                                                     contentAlignment = Alignment.Center
                                                 ) {
                                                     BasicText(
                                                         "✕",
-                                                        style = TextStyle(color = Color.White.copy(alpha = 0.60f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                                        style = TextStyle(color = StudioDesignTokens.InkMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                                     )
                                                 }
                                             }
@@ -794,7 +794,7 @@ internal fun StudioPillThemeModal(
                                         .background(swatchColor)
                                         .border(
                                             if (isSwatchSelected) 2.dp else 1.dp,
-                                            if (isSwatchSelected) StudioDesignTokens.AccentPrimary else Color.White.copy(alpha = 0.25f),
+                                            if (isSwatchSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.HairlineStrong,
                                             CircleShape
                                         )
                                         .clickable {
@@ -859,7 +859,7 @@ internal fun StudioPillThemeModal(
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
-                                BasicText("-", style = TextStyle(color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold))
+                                BasicText("-", style = TextStyle(color = StudioDesignTokens.InkPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold))
                             }
 
                             // Visual Opacity Track
@@ -890,7 +890,7 @@ internal fun StudioPillThemeModal(
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
-                                BasicText("+", style = TextStyle(color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold))
+                                BasicText("+", style = TextStyle(color = StudioDesignTokens.InkPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold))
                             }
                         }
                     }
@@ -982,7 +982,7 @@ internal fun StudioPillThemeModal(
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        BasicText("Apply Theme", style = TextStyle(color = Color.Black, fontSize = 13.5.sp, fontWeight = FontWeight.Bold))
+                        BasicText("Apply Theme", maxLines = 1, style = TextStyle(color = StudioDesignTokens.OnAccentPrimary, fontSize = 13.5.sp, fontWeight = FontWeight.Bold))
                     }
                 }
             }

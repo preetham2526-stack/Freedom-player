@@ -44,9 +44,9 @@ fun StudioSuperButtonGlyphSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(StudioDesignTokens.Surface2)
-            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -80,12 +80,12 @@ fun StudioSuperButtonGlyphSection(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(12.dp))
                         .background(if (isSelected) StudioDesignTokens.AccentPrimary.copy(alpha = 0.16f) else StudioDesignTokens.Surface3)
                         .border(
                             if (isSelected) 1.5.dp else 0.75.dp,
                             if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline,
-                            RoundedCornerShape(8.dp)
+                            RoundedCornerShape(12.dp)
                         )
                         .clickable {
                             onTokenChange(currentToken.copy(iconVariant = if (glyphId == "default") null else glyphId))
@@ -294,9 +294,9 @@ private fun SuperButtonActionDropdown(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(StudioDesignTokens.Surface2)
-            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
+            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -308,9 +308,9 @@ private fun SuperButtonActionDropdown(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .background(StudioDesignTokens.Surface3)
-                .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(8.dp))
+                .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(12.dp))
                 .clickable {
                     isExpanded = !isExpanded
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)

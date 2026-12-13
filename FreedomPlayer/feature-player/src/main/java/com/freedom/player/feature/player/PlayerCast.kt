@@ -95,7 +95,7 @@ fun CastButton(
         label = "pulseAlpha"
     )
 
-    val isPrivacyActive = !com.freedom.player.core.network.NetworkPrivacyGate.isAllowed()
+    val isPrivacyActive by com.freedom.player.core.network.NetworkPrivacyGate.isPrivacyMode.collectAsState()
 
     Box(
         modifier = Modifier

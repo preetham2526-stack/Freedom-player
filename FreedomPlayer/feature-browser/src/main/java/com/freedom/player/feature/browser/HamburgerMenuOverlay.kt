@@ -201,7 +201,7 @@ fun HamburgerMenuOverlay(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(1.dp)
-                        .background(Color.White.copy(alpha = 0.08f))
+                        .background(colors.outlineVariant.copy(alpha = 0.45f))
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))

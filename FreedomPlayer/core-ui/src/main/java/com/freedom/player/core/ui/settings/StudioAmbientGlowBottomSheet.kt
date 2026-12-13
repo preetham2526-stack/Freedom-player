@@ -88,12 +88,12 @@ fun StudioAmbientGlowBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = maxSheetHeight)
-                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .background(StudioDesignTokens.Surface1)
                     .border(
                         StudioDesignTokens.HairlineStroke,
                         StudioDesignTokens.BorderHairline,
-                        RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+                        RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
                     )
                     .clickable(enabled = false) {}
                     .padding(horizontal = 18.dp, vertical = 14.dp)
@@ -247,7 +247,7 @@ fun StudioAmbientGlowBottomSheet(
                                 modifier = Modifier
                                     .size(22.dp)
                                     .clip(CircleShape)
-                                    .background(if (enabled) Color.Black else StudioDesignTokens.InkMuted)
+                                    .background(if (enabled) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkMuted)
                             )
                         }
                     }
@@ -532,7 +532,7 @@ fun StudioAmbientGlowBottomSheet(
                             .padding(vertical = 12.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        BasicText("✓  Save & Apply", style = TextStyle(color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold))
+                        BasicText("✓  Save & Apply", style = TextStyle(color = StudioDesignTokens.OnAccentPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold))
                     }
                 }
             }

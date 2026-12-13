@@ -702,6 +702,11 @@ class MediaLibraryStore(private val context: Context) {
         merged
     }
 
+    fun primeCachedAppSettings(settings: AppSettings) {
+        cachedAppSettings = settings
+        _appSettingsEvents.tryEmit(settings)
+    }
+
     suspend fun setAppSettings(settings: AppSettings) {
         cachedAppSettings = settings
         _appSettingsEvents.tryEmit(settings)

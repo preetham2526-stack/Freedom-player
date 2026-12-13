@@ -113,9 +113,9 @@ fun CustomIconDesignerDialog(
     val isManualOverride = currentToken.iconScalePercent != null
     val currentScalePct = (currentToken.iconScalePercent ?: 100f).toInt()
 
-    val solidBg = Color(0xFF14171A)
-    val solidSurface = Color(0xFF1E2328)
-    val solidSurfaceSubtle = Color(0xFF282E35)
+    val solidBg = StudioDesignTokens.Surface2
+    val solidSurface = StudioDesignTokens.Surface1
+    val solidSurfaceSubtle = StudioDesignTokens.Surface3
 
     Dialog(
         onDismissRequest = onDismiss,

@@ -116,12 +116,12 @@ internal fun StudioMasterIconStyleModal(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = maxSheetHeight)
-                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-                    .background(Color(0xFF14171A))
+                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                    .background(StudioDesignTokens.Surface2)
                     .border(
                         StudioDesignTokens.HairlineStroke,
                         StudioDesignTokens.BorderHairline,
-                        RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+                        RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
                     )
                     .clickable(enabled = false) {}
                     .navigationBarsPadding()
@@ -135,7 +135,7 @@ internal fun StudioMasterIconStyleModal(
                         .padding(top = 2.dp, bottom = 2.dp)
                         .size(width = 36.dp, height = 4.dp)
                         .clip(RoundedCornerShape(2.dp))
-                        .background(Color.White.copy(alpha = 0.20f))
+                        .background(StudioDesignTokens.InkSubtle)
                 )
 
                 // Header
@@ -207,9 +207,9 @@ internal fun StudioMasterIconStyleModal(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(cardBg)
-                                .border(if (isSelected) 1.5.dp else 1.dp, borderColor, RoundedCornerShape(12.dp))
+                                .border(if (isSelected) 1.5.dp else 1.dp, borderColor, RoundedCornerShape(16.dp))
                                 .clickable {
                                     onSelectStyle(card.suiteId)
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -290,7 +290,7 @@ internal fun StudioMasterIconStyleModal(
                                                 BasicText(
                                                     "✓",
                                                     style = TextStyle(
-                                                        color = Color.Black,
+                                                        color = StudioDesignTokens.OnAccentPrimary,
                                                         fontSize = 11.sp,
                                                         fontWeight = FontWeight.Bold
                                                     )
@@ -320,9 +320,9 @@ internal fun StudioMasterIconStyleModal(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(CircleShape)
                             .background(StudioDesignTokens.Surface2)
-                            .border(1.dp, StudioDesignTokens.AccentAmber.copy(alpha = 0.45f), RoundedCornerShape(10.dp))
+                            .border(1.dp, StudioDesignTokens.AccentAmber.copy(alpha = 0.45f), CircleShape)
                             .clickable {
                                 onResetCustomOverrides()
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -348,14 +348,14 @@ internal fun StudioMasterIconStyleModal(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(44.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(CircleShape)
                         .background(StudioDesignTokens.AccentPrimary)
                         .clickable { onDismiss() },
                     contentAlignment = Alignment.Center
                 ) {
                     BasicText(
                         "Done",
-                        style = TextStyle(color = Color.Black, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
+                        style = TextStyle(color = StudioDesignTokens.OnAccentPrimary, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
                     )
                 }
             }

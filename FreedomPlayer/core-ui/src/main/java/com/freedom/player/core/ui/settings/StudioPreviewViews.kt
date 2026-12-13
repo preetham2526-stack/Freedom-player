@@ -76,9 +76,9 @@ internal fun StudioPreviewContainer(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(Color(0xFF14171A))
-            .border(StudioDesignTokens.HairlineStroke, StudioDesignTokens.BorderHairline, RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(20.dp))
+            .background(StudioDesignTokens.Surface1)
+            .border(StudioDesignTokens.HairlineStroke, StudioDesignTokens.BorderHairline, RoundedCornerShape(20.dp))
             .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -663,7 +663,16 @@ internal fun StudioPreviewContainer(
                         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                             val totalW = maxWidth
                             val virtualWidth = totalW.value / scaleFactor
-                            val barrierX = (resolveStopperOffsetDp(rigidStopper, virtualWidth) * scaleFactor).dp.coerceIn(0.dp, totalW)
+                            val barrierX = (clampStopperOffsetsDp(
+                                stoppers = listOf(rigidStopper),
+                                sectionTokens = aboveTokens,
+                                totalSpanDp = virtualWidth,
+                                itemSpacingDp = aboveSection?.itemSpacingDp ?: 8f,
+                                isVertical = false,
+                                isMasterGlass = isGlass
+                            ).firstOrNull() ?: resolveStopperOffsetDp(rigidStopper, virtualWidth)).let {
+                                (it * scaleFactor).dp.coerceIn(0.dp, totalW)
+                            }
 
                             // Left Compartment
                             Box(
@@ -1042,9 +1051,14 @@ private fun BoxScope.RenderPreviewCustomSection(
                     )
                 } else if (stoppers.isNotEmpty()) {
                     val stopperIndices = stoppers.map { section.tokens.indexOf(it) }
-                    val stopperOffsets = stoppers.map { s ->
-                        (resolveStopperOffsetDp(s, virtualH) * scaleFactor).dp.coerceIn(0.dp, totalH)
-                    }
+                    val stopperOffsets = clampStopperOffsetsDp(
+                        stoppers = stoppers,
+                        sectionTokens = section.tokens,
+                        totalSpanDp = virtualH,
+                        itemSpacingDp = section.itemSpacingDp,
+                        isVertical = true,
+                        isMasterGlass = isGlass
+                    ).map { (it * scaleFactor).dp.coerceIn(0.dp, totalH) }
 
                     val firstIdx = stopperIndices.first()
                     val topTokens = section.tokens.take(firstIdx)
@@ -1134,9 +1148,14 @@ private fun BoxScope.RenderPreviewCustomSection(
                 val totalW = maxWidth
                 val virtualW = totalW.value / scaleFactor
                 val stopperIndices = stoppers.map { section.tokens.indexOf(it) }
-                val stopperOffsets = stoppers.map { s ->
-                    (resolveStopperOffsetDp(s, virtualW) * scaleFactor).dp.coerceIn(0.dp, totalW)
-                }
+                val stopperOffsets = clampStopperOffsetsDp(
+                    stoppers = stoppers,
+                    sectionTokens = section.tokens,
+                    totalSpanDp = virtualW,
+                    itemSpacingDp = section.itemSpacingDp,
+                    isVertical = false,
+                    isMasterGlass = isGlass
+                ).map { (it * scaleFactor).dp.coerceIn(0.dp, totalW) }
 
                 val firstIdx = stopperIndices.first()
                 val leftTokens = section.tokens.take(firstIdx)
@@ -1600,13 +1619,14 @@ internal fun PreviewTokenItem(
                     val isFlex = token.sliderLengthMode == "flex" && !isVert && modifier != Modifier
                     val sliderLen = (token.sliderLengthDp.coerceIn(2f, 1000f) * scaleFactor).coerceAtLeast(4f).dp
                     val sliderThick = (token.sliderThicknessDp.coerceIn(2f, 8f) * scaleFactor).coerceAtLeast(1.5f).dp
-                    val accentColor = remember(token.sliderColorHex) {
+                    val fallbackAccent = StudioDesignTokens.AccentPrimary
+                    val accentColor = remember(token.sliderColorHex, fallbackAccent) {
                         try {
                             val hex = token.sliderColorHex
                             if (!hex.isNullOrBlank()) Color(android.graphics.Color.parseColor(hex))
-                            else StudioDesignTokens.AccentPrimary
+                            else fallbackAccent
                         } catch (_: IllegalArgumentException) {
-                            StudioDesignTokens.AccentPrimary
+                            fallbackAccent
                         }
                     }
                     val trackBgColor = remember(token.sliderTrackColorHex) {
@@ -1751,13 +1771,14 @@ internal fun PreviewTokenItem(
                 }
                 "custom_stepper" -> {
                     val isVert = token.stepperOrientation == "vertical"
-                    val accentColor = remember(token.stepperColorHex) {
+                    val fallbackAccent = StudioDesignTokens.AccentPrimary
+                    val accentColor = remember(token.stepperColorHex, fallbackAccent) {
                         try {
                             val hex = token.stepperColorHex
                             if (!hex.isNullOrBlank()) Color(android.graphics.Color.parseColor(hex))
-                            else StudioDesignTokens.AccentPrimary
+                            else fallbackAccent
                         } catch (_: IllegalArgumentException) {
-                            StudioDesignTokens.AccentPrimary
+                            fallbackAccent
                         }
                     }
                     val hasPill = StudioPillSizing.isTokenPillVisible(token, isGlass)
@@ -2062,9 +2083,10 @@ internal fun PreviewTokenItem(
             )
 
             val stopperFlushOffset = if (isFlushWithStopper && !buttonHasPill) {
-                val containerLeftPad = (boxSize.value - iconSize.value) / 2f
+                val containerLeftPad = ((boxSize.value - iconSize.value) / 2f).coerceAtLeast(0f)
                 val vectorIndent = if (token.canonicalId == "play_pause") (iconSize.value * (8f / 24f)) else 0f
-                -(containerLeftPad + vectorIndent).dp
+                val clampedShift = (containerLeftPad + vectorIndent).coerceAtMost(containerLeftPad)
+                (-clampedShift).dp
             } else 0.dp
 
             val combinedOffset = if (token.horizontalOffsetDp != 0f) {
@@ -2523,7 +2545,7 @@ internal fun PreviewTokenItem(
                     Box(
                         modifier = Modifier
                             .then(nudgeMod)
-                            .size(boxSize.coerceAtLeast(discDp.dp)),
+                            .requiredSize(boxSize.coerceAtLeast(discDp.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         FreedomPill(
@@ -2538,7 +2560,7 @@ internal fun PreviewTokenItem(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(innerPreviewSizeDp.dp)
+                                    .requiredSize(innerPreviewSizeDp.dp)
                                     .then(framelessBgModifier)
                                     .then(framelessHaloModifier),
                                 contentAlignment = Alignment.Center
@@ -2636,9 +2658,9 @@ internal fun PreviewTokenItem(
                         }
                     } else if (previewDrawable != null) {
                         val iconModifier = if (token.canonicalId == "dropdown_chevron" && isSimActive) {
-                            Modifier.size(iconSize).rotate(180f)
+                            Modifier.requiredSize(iconSize).rotate(180f)
                         } else {
-                            Modifier.size(iconSize)
+                            Modifier.requiredSize(iconSize)
                         }
                         val hasIconShadow = !buttonHasPill && !visuals.isInvertActive && LocalPlayerIconShadow.current
                         FloatingSilhouetteIcon(
@@ -2706,12 +2728,30 @@ private fun BoxScope.RenderPreviewCompartmentTokens(
     if (fixedAnchorSpacerIdx != -1) {
         val spacerToken = nonStopperTokens[fixedAnchorSpacerIdx]
         val virtualW = if (totalW.value.isFinite() && totalW.value > 0f) totalW.value / scaleFactor else 800f
-        val (startDpVal, endDpVal) = resolveSpacerCorridor(spacerToken, virtualW)
-        val corridorStartX = (startDpVal * scaleFactor).dp.coerceIn(startX, safeEndX)
-        val corridorEndX = (endDpVal * scaleFactor).dp.coerceIn(corridorStartX, safeEndX)
-
         val leftTokens = nonStopperTokens.take(fixedAnchorSpacerIdx)
         val rightTokens = nonStopperTokens.drop(fixedAnchorSpacerIdx + 1)
+        val minLeftSpan = calculateCompartmentMinSpanDp(
+            tokens = leftTokens,
+            itemSpacingDp = itemSpacingDp,
+            isVertical = false,
+            isMasterGlass = isGlass,
+            totalSpanDp = virtualW
+        )
+        val minRightSpan = calculateCompartmentMinSpanDp(
+            tokens = rightTokens,
+            itemSpacingDp = itemSpacingDp,
+            isVertical = false,
+            isMasterGlass = isGlass,
+            totalSpanDp = virtualW
+        )
+        val (startDpVal, endDpVal) = resolveSpacerCorridor(
+            token = spacerToken,
+            totalWidthDp = virtualW,
+            minStartDp = (startX.value / scaleFactor) + minLeftSpan,
+            maxEndDp = (safeEndX.value / scaleFactor) - minRightSpan
+        )
+        val corridorStartX = (startDpVal * scaleFactor).dp.coerceIn(startX, safeEndX)
+        val corridorEndX = (endDpVal * scaleFactor).dp.coerceIn(corridorStartX, safeEndX)
 
         // Left sub-compartment
         if (corridorStartX > startX && leftTokens.isNotEmpty()) {
@@ -2804,7 +2844,8 @@ private fun RenderPreviewSequentialRow(
         tokens = nonStopperTokens,
         availableWidthDp = virtualAvailableWidthDp,
         totalWidthDp = virtualTotalWidthDp,
-        itemSpacingDp = itemSpacingDp
+        itemSpacingDp = itemSpacingDp,
+        isMasterGlass = isGlass
     )
 
     fun getPreviewInterTokenBaseGap(t1: StudioToken, t2: StudioToken): Float {
@@ -2882,12 +2923,30 @@ private fun BoxScope.RenderPreviewVerticalCompartmentTokens(
     if (fixedAnchorSpacerIdx != -1) {
         val spacerToken = nonStopperTokens[fixedAnchorSpacerIdx]
         val virtualH = if (totalH.value.isFinite() && totalH.value > 0f) totalH.value / scaleFactor else 800f
-        val (startDpVal, endDpVal) = resolveSpacerCorridor(spacerToken, virtualH)
-        val corridorStartY = (startDpVal * scaleFactor).dp.coerceIn(startY, safeEndY)
-        val corridorEndY = (endDpVal * scaleFactor).dp.coerceIn(corridorStartY, safeEndY)
-
         val topTokens = nonStopperTokens.take(fixedAnchorSpacerIdx)
         val bottomTokens = nonStopperTokens.drop(fixedAnchorSpacerIdx + 1)
+        val minTopSpan = calculateCompartmentMinSpanDp(
+            tokens = topTokens,
+            itemSpacingDp = itemSpacingDp,
+            isVertical = true,
+            isMasterGlass = isGlass,
+            totalSpanDp = virtualH
+        )
+        val minBottomSpan = calculateCompartmentMinSpanDp(
+            tokens = bottomTokens,
+            itemSpacingDp = itemSpacingDp,
+            isVertical = true,
+            isMasterGlass = isGlass,
+            totalSpanDp = virtualH
+        )
+        val (startDpVal, endDpVal) = resolveSpacerCorridor(
+            token = spacerToken,
+            totalWidthDp = virtualH,
+            minStartDp = (startY.value / scaleFactor) + minTopSpan,
+            maxEndDp = (safeEndY.value / scaleFactor) - minBottomSpan
+        )
+        val corridorStartY = (startDpVal * scaleFactor).dp.coerceIn(startY, safeEndY)
+        val corridorEndY = (endDpVal * scaleFactor).dp.coerceIn(corridorStartY, safeEndY)
 
         // Top sub-compartment
         if (corridorStartY > startY && topTokens.isNotEmpty()) {

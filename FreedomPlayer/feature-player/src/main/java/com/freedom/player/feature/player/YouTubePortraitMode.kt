@@ -898,7 +898,7 @@ fun YouTubePortraitPlayer(
                 videoPath = state.videoPath ?: "",
                 hwdecProfile = "mediacodec",
                 mpvLogLevel = "warn",
-                isPrivacyMode = false,
+                isPrivacyMode = com.freedom.player.core.network.NetworkPrivacyGate.isPrivacyMode.collectAsState().value,
                 getResumePositionMs = { state.positionMs }
             )
 

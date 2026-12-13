@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.freedom.player.core.ui.LocalFreedomColors
+import com.freedom.player.core.ui.contrastTextOn
 import com.freedom.player.core.ui.components.BackIcon
 import com.freedom.player.core.ui.components.FolderIcon
 import android.os.Environment
@@ -232,7 +233,7 @@ internal fun FolderPickerBottomSheetV2(
                         .touchTarget()
                         .size(32.dp)
                         .clip(CircleShape)
-                        .background(if (canGoUp) Color.White.copy(alpha = 0.08f) else Color.Transparent)
+                        .background(if (canGoUp) colors.surfaceContainer else Color.Transparent)
                         .clickable(enabled = canGoUp) {
                             currentDir.parentFile?.let { currentDir = it }
                         },
@@ -261,13 +262,13 @@ internal fun FolderPickerBottomSheetV2(
                 // Add New Folder Action Button
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(CircleShape)
                         .background(colors.playerAccent.copy(alpha = 0.16f))
                         .clickable {
                             newFolderName = ""
                             showCreateFolderDialog = true
                         }
-                        .padding(horizontal = 9.dp, vertical = 5.dp),
+                        .padding(horizontal = 11.dp, vertical = 6.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     BasicText(
@@ -281,13 +282,13 @@ internal fun FolderPickerBottomSheetV2(
                     Spacer(modifier = Modifier.width(6.dp))
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(Color.White.copy(alpha = 0.08f))
+                            .clip(CircleShape)
+                            .background(colors.surfaceContainer)
                             .clickable {
                                 renameFolderName = currentDir.name
                                 showRenameCurrentFolderDialog = true
                             }
-                            .padding(horizontal = 9.dp, vertical = 5.dp),
+                            .padding(horizontal = 11.dp, vertical = 6.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         BasicText(
@@ -358,7 +359,7 @@ internal fun FolderPickerBottomSheetV2(
             }
 
             // Divider before pinned bottom bar
-            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.08f)))
+            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.outlineVariant.copy(alpha = 0.45f)))
 
             // Pinned Bottom Actions: Cancel and "Copy / Move Here"
             Row(
@@ -370,18 +371,19 @@ internal fun FolderPickerBottomSheetV2(
             ) {
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(CircleShape)
+                        .background(colors.surfaceContainer)
                         .clickable { onDismiss() }
                         .padding(horizontal = 16.dp, vertical = 10.dp)
                 ) {
-                    BasicText(text = "Cancel", style = TextStyle(color = colors.textSecondary, fontSize = 14.sp))
+                    BasicText(text = "Cancel", style = TextStyle(color = colors.textSecondary, fontSize = 14.sp, fontWeight = FontWeight.Medium))
                 }
 
                 Spacer(modifier = Modifier.width(10.dp))
 
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(CircleShape)
                         .background(colors.playerAccent)
                         .clickable {
                             onSelectDestination(currentDir, currentVolume?.volumeName)
@@ -390,7 +392,7 @@ internal fun FolderPickerBottomSheetV2(
                 ) {
                     BasicText(
                         text = confirmButtonText,
-                        style = TextStyle(color = Color.Black, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        style = TextStyle(color = contrastTextOn(colors.playerAccent), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     )
                 }
             }

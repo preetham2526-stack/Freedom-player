@@ -47,6 +47,7 @@ import com.freedom.player.feature.networkstorage.NetworkStorageManager
 import com.freedom.player.feature.networkstorage.model.RemoteMediaItem
 import com.freedom.player.core.ui.FreedomPalette
 import com.freedom.player.core.ui.LocalFreedomColors
+import com.freedom.player.core.ui.contrastTextOn
 import com.freedom.player.core.ui.R as CoreUiR
 import com.freedom.player.core.ui.components.DeleteIcon
 import com.freedom.player.core.ui.components.StarIcon
@@ -216,7 +217,7 @@ internal fun BrowserPlaylistsPage(
                         BasicText(
                             text = "Play All",
                             style = TextStyle(
-                                color = Color.Black,
+                                color = contrastTextOn(colors.accent),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -507,7 +508,7 @@ internal fun BrowserPlaylistsPage(
                         BasicText(
                             text = "Play All",
                             style = TextStyle(
-                                color = Color.Black,
+                                color = contrastTextOn(colors.accent),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -920,7 +921,7 @@ internal fun BrowserPlaylistsPage(
                             BasicText(
                                 text = "Create",
                                 style = TextStyle(
-                                    color = Color.Black,
+                                    color = contrastTextOn(colors.accent),
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -1038,7 +1039,7 @@ private fun PlaylistsBookmarksSegmentedBar(
                 label = "subtab_bg_$id"
             )
             val textColor by animateColorAsState(
-                targetValue = if (isSelected) Color.Black else colors.textSecondary,
+                targetValue = if (isSelected) contrastTextOn(colors.accent) else colors.textSecondary,
                 animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                 label = "subtab_fg_$id"
             )

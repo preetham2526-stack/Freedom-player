@@ -47,6 +47,7 @@ import com.freedom.player.core.network.fcast.FCastReceiverManager
 import com.freedom.player.core.ui.components.IncomingCastBanner
 import com.freedom.player.core.playback.MpvInitializer
 import com.freedom.player.core.ui.FreedomTheme
+import com.freedom.player.core.ui.contrastTextOn
 import com.freedom.player.core.ui.components.StartupSplashScreen
 import com.freedom.player.core.ui.getFreedomColors
 import com.freedom.player.core.ui.settings.SettingsScreen
@@ -487,8 +488,9 @@ fun MainAppHost(
             }
         }
         val networkStorageManager = remember { NetworkStorageManager.getInstance(context.applicationContext) }
-        LaunchedEffect(appSettings.privacyMode) {
-            if (appSettings.privacyMode) {
+        val livePrivacyMode by com.freedom.player.core.network.NetworkPrivacyGate.isPrivacyMode.collectAsState()
+        LaunchedEffect(appSettings.privacyMode, livePrivacyMode) {
+            if (appSettings.privacyMode || livePrivacyMode) {
                 castController.stopCasting()
                 networkStorageManager.stopActiveLoopbackServers()
                 val activePath = activePlayerParams?.videoPath ?: (currentScreen as? Screen.Player)?.videoPath
@@ -1420,10 +1422,10 @@ fun MainAppHost(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(0.92f)
-                            .clip(RoundedCornerShape(20.dp))
+                            .clip(RoundedCornerShape(28.dp))
                             .background(currentColors.surfaceContainerHigh)
-                            .border(1.dp, currentColors.outlineVariant, RoundedCornerShape(20.dp))
-                            .padding(20.dp)
+                            .border(1.dp, currentColors.outlineVariant, RoundedCornerShape(28.dp))
+                            .padding(22.dp)
                     ) {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
@@ -1466,8 +1468,8 @@ fun MainAppHost(
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(Color.White.copy(alpha = 0.08f))
+                                        .clip(CircleShape)
+                                        .background(currentColors.surfaceContainer)
                                         .clickable { pendingRemoteIntent = null }
                                         .padding(vertical = 12.dp),
                                     contentAlignment = Alignment.Center
@@ -1480,7 +1482,7 @@ fun MainAppHost(
                                 Box(
                                     modifier = Modifier
                                         .weight(1.3f)
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .clip(CircleShape)
                                         .background(currentColors.accent)
                                         .clickable {
                                             val target = pending
@@ -1499,7 +1501,7 @@ fun MainAppHost(
                                 ) {
                                     BasicText(
                                         text = "Disable & Play",
-                                        style = TextStyle(color = Color.White, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
+                                        style = TextStyle(color = contrastTextOn(currentColors.accent), fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
                                     )
                                 }
                             }

@@ -889,8 +889,9 @@ internal fun BrowserDialogHost(
 
         // FCast Dialog
         if (showFCast) {
+            val livePrivacyMode by com.freedom.player.core.network.NetworkPrivacyGate.isPrivacyMode.collectAsState()
             FCastReceiverDialog(
-                privacyMode = appSettings.privacyMode,
+                privacyMode = livePrivacyMode,
                 receiverEnabled = appSettings.fcastReceiverEnabled,
                 backgroundListenEnabled = appSettings.fcastReceiverBackground,
                 deviceName = appSettings.fcastDeviceName,

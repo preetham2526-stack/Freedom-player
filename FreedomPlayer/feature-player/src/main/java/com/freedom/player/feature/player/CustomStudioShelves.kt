@@ -360,7 +360,13 @@ internal fun StudioAboveProgressShelf(
                 .padding(start = startClearance, end = endClearance)
         ) {
             val totalW = maxWidth
-            val barrierX = resolveStopperOffsetDp(rigidStopper, totalW.value).dp
+            val barrierX = (clampStopperOffsetsDp(
+                stoppers = listOf(rigidStopper),
+                sectionTokens = tokens,
+                totalSpanDp = totalW.value,
+                isVertical = false,
+                isMasterGlass = isGlass
+            ).firstOrNull() ?: resolveStopperOffsetDp(rigidStopper, totalW.value)).dp
 
             Box(
                 modifier = Modifier
@@ -425,7 +431,26 @@ internal fun StudioAboveProgressShelf(
                     .padding(start = startClearance, end = endClearance)
             ) {
                 val totalW = maxWidth
-                val (startDpVal, endDpVal) = resolveSpacerCorridor(spacerToken, totalW.value)
+                val minLeftSpan = calculateCompartmentMinSpanDp(
+                    tokens = leftTokens,
+                    itemSpacingDp = 6f,
+                    isVertical = false,
+                    isMasterGlass = isGlass,
+                    totalSpanDp = totalW.value
+                )
+                val minRightSpan = calculateCompartmentMinSpanDp(
+                    tokens = rightTokens,
+                    itemSpacingDp = 6f,
+                    isVertical = false,
+                    isMasterGlass = isGlass,
+                    totalSpanDp = totalW.value
+                )
+                val (startDpVal, endDpVal) = resolveSpacerCorridor(
+                    token = spacerToken,
+                    totalWidthDp = totalW.value,
+                    minStartDp = minLeftSpan,
+                    maxEndDp = totalW.value - minRightSpan
+                )
                 val startX = startDpVal.dp
                 val endX = endDpVal.dp
 

@@ -203,12 +203,13 @@ internal fun VideoCardV2(
                     contentAlignment = Alignment.Center
                 ) {
                     if (isSelected) {
+                        val checkTint = contrastTextOn(colors.accent)
                         Canvas(modifier = Modifier.size(10.dp)) {
                             val w = size.width
                             val h = size.height
                             val stroke = 2f.dp.toPx()
-                            drawLine(Color.White, Offset(w * 0.15f, h * 0.5f), Offset(w * 0.45f, h * 0.8f), strokeWidth = stroke, cap = StrokeCap.Round)
-                            drawLine(Color.White, Offset(w * 0.45f, h * 0.8f), Offset(w * 0.85f, h * 0.2f), strokeWidth = stroke, cap = StrokeCap.Round)
+                            drawLine(checkTint, Offset(w * 0.15f, h * 0.5f), Offset(w * 0.45f, h * 0.8f), strokeWidth = stroke, cap = StrokeCap.Round)
+                            drawLine(checkTint, Offset(w * 0.45f, h * 0.8f), Offset(w * 0.85f, h * 0.2f), strokeWidth = stroke, cap = StrokeCap.Round)
                         }
                     }
                 }
@@ -421,12 +422,13 @@ internal fun VideoListRowV2(
                     contentAlignment = Alignment.Center
                 ) {
                     if (isSelected) {
+                        val checkTint = contrastTextOn(colors.accent)
                         Canvas(modifier = Modifier.size(9.dp)) {
                             val w = size.width
                             val h = size.height
                             val stroke = 2f.dp.toPx()
-                            drawLine(Color.White, Offset(w * 0.15f, h * 0.5f), Offset(w * 0.45f, h * 0.8f), strokeWidth = stroke, cap = StrokeCap.Round)
-                            drawLine(Color.White, Offset(w * 0.45f, h * 0.8f), Offset(w * 0.85f, h * 0.2f), strokeWidth = stroke, cap = StrokeCap.Round)
+                            drawLine(checkTint, Offset(w * 0.15f, h * 0.5f), Offset(w * 0.45f, h * 0.8f), strokeWidth = stroke, cap = StrokeCap.Round)
+                            drawLine(checkTint, Offset(w * 0.45f, h * 0.8f), Offset(w * 0.85f, h * 0.2f), strokeWidth = stroke, cap = StrokeCap.Round)
                         }
                     }
                 }

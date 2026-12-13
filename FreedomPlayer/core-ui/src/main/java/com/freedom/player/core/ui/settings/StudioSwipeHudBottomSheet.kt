@@ -70,9 +70,9 @@ fun StudioSwipeHudBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth(0.90f)
                     .heightIn(max = 560.dp)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(28.dp))
                     .background(StudioDesignTokens.Surface1)
-                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(20.dp))
+                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(28.dp))
                     .clickable(enabled = false) {}
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -131,12 +131,12 @@ fun StudioSwipeHudBottomSheet(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(CircleShape)
                                     .background(if (isSelected) StudioDesignTokens.AccentPrimary.copy(alpha = 0.16f) else StudioDesignTokens.Surface2)
                                     .border(
                                         1.dp,
                                         if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline,
-                                        RoundedCornerShape(10.dp)
+                                        CircleShape
                                     )
                                     .clickable {
                                         onSelectContainerMode(modeId)
@@ -177,12 +177,12 @@ fun StudioSwipeHudBottomSheet(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(if (isSelected) StudioDesignTokens.AccentPrimary.copy(alpha = 0.14f) else StudioDesignTokens.Surface2)
                                 .border(
                                     1.dp,
                                     if (isSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline,
-                                    RoundedCornerShape(12.dp)
+                                    RoundedCornerShape(16.dp)
                                 )
                                 .clickable {
                                     onSelectStyle(id)

@@ -1,10 +1,18 @@
 package com.freedom.player.feature.player
 
+import com.freedom.player.core.data.StudioBarrierMode
 import com.freedom.player.core.data.StudioPillContainerMode
+import com.freedom.player.core.data.StudioSpacerExpand
 import com.freedom.player.core.data.StudioSpacerMode
 import com.freedom.player.core.data.StudioToken
 import com.freedom.player.core.data.StudioTokenType
+import com.freedom.player.core.data.calculateCompartmentMinSpanDp
+import com.freedom.player.core.data.clampStopperOffsetsDp
+import com.freedom.player.core.data.computeSpacerEditBoundsDp
+import com.freedom.player.core.data.computeStopperEditBoundsDp
+import com.freedom.player.core.data.estimateTokenSpanDp
 import com.freedom.player.core.data.resolveSequentialRowCompression
+import com.freedom.player.core.data.resolveSpacerCorridor
 import com.freedom.player.core.data.resolveSpacerWidthDp
 import com.freedom.player.core.ui.components.StudioPillSizing
 import org.junit.Assert.assertEquals
@@ -140,5 +148,110 @@ class StudioSequentialCompressionTest {
         assertFalse(StudioPillSizing.isTokenPillVisible(inheritTime, isMasterGlass = false))
         assertTrue(StudioPillSizing.isTokenPillVisible(customIsland, isMasterGlass = false))
         assertTrue(StudioPillSizing.isTokenPillVisible(inheritAction, isMasterGlass = true))
+    }
+
+    @Test
+    fun `estimateTokenSpanDp respects frameless master style and container mode`() {
+        val action = StudioToken(id = "back", type = StudioTokenType.ACTION, label = "Back", size = "M")
+        val forcedFrameless = action.copy(pillContainerMode = StudioPillContainerMode.FRAMELESS)
+        val forcedCustom = action.copy(pillContainerMode = StudioPillContainerMode.CUSTOM)
+
+        assertEquals(36f, estimateTokenSpanDp(action, isVertical = false, isMasterGlass = true), 0.01f)
+        assertEquals(32f, estimateTokenSpanDp(action, isVertical = false, isMasterGlass = false), 0.01f)
+        assertEquals(32f, estimateTokenSpanDp(forcedFrameless, isVertical = false, isMasterGlass = true), 0.01f)
+        assertEquals(36f, estimateTokenSpanDp(forcedCustom, isVertical = false, isMasterGlass = false), 0.01f)
+    }
+
+    @Test
+    fun `clampStopperOffsetsDp and computeStopperEditBoundsDp lock stoppers without crushing icons`() {
+        val left1 = actionToken("back", size = "M")
+        val left2 = actionToken("lock", size = "M")
+        val stopper1 = StudioToken(
+            id = "s1",
+            type = StudioTokenType.STOPPER,
+            label = "Stopper 1",
+            barrierMode = StudioBarrierMode.DP_LEFT,
+            barrierValue = 10f // Try to push all the way to left edge
+        )
+        val mid1 = actionToken("play_pause", size = "M")
+        val stopper2 = StudioToken(
+            id = "s2",
+            type = StudioTokenType.STOPPER,
+            label = "Stopper 2",
+            barrierMode = StudioBarrierMode.DP_LEFT,
+            barrierValue = 715f // Try to push past right edge on 720dp safe canvas
+        )
+        val right1 = actionToken("subtitles", size = "M")
+        val tokens = listOf(left1, left2, stopper1, mid1, stopper2, right1)
+        val safeSpan = 720f
+
+        val minLeft = calculateCompartmentMinSpanDp(listOf(left1, left2), itemSpacingDp = 8f, isMasterGlass = false)
+        val minMid = calculateCompartmentMinSpanDp(listOf(mid1), itemSpacingDp = 8f, isMasterGlass = false)
+        val minRight = calculateCompartmentMinSpanDp(listOf(right1), itemSpacingDp = 8f, isMasterGlass = false)
+
+        val clamped = clampStopperOffsetsDp(
+            stoppers = listOf(stopper1, stopper2),
+            sectionTokens = tokens,
+            totalSpanDp = safeSpan,
+            itemSpacingDp = 8f,
+            isMasterGlass = false
+        )
+
+        assertEquals(minLeft, clamped[0], 0.01f)
+        assertEquals(safeSpan - minRight, clamped[1], 0.01f)
+        assertTrue(clamped[1] - clamped[0] >= minMid)
+
+        val (s1Min, s1Max) = computeStopperEditBoundsDp(
+            targetStopperId = "s1",
+            sectionTokens = tokens,
+            totalSpanDp = safeSpan,
+            itemSpacingDp = 8f,
+            isMasterGlass = false
+        )
+        assertEquals(minLeft, s1Min, 0.01f)
+        assertTrue(s1Max <= 715f - minMid + 0.01f)
+    }
+
+    @Test
+    fun `pinned spacer locks growth in its expand direction without crushing other spacers`() {
+        val leftIcon = actionToken("back", size = "M")
+        val behindSpacer = fixedSpacer("behind", dp = 40f, percent = 5f)
+        val pinnedSpacer = StudioToken(
+            id = "pinned",
+            type = StudioTokenType.SPACER,
+            label = "Pinned Spacer",
+            spacerMode = StudioSpacerMode.FIXED,
+            spacerDp = 500f,
+            spacerExpandDirection = StudioSpacerExpand.EXPAND_LEFT,
+            isAnchorAuto = false,
+            barrierMode = StudioBarrierMode.DP_LEFT,
+            barrierValue = 400f
+        )
+        val rightIcon = actionToken("subtitles", size = "M")
+        val tokens = listOf(leftIcon, behindSpacer, pinnedSpacer, rightIcon)
+        val safeSpan = 720f
+
+        val minLeft = calculateCompartmentMinSpanDp(listOf(leftIcon, behindSpacer), itemSpacingDp = 8f, isMasterGlass = false, totalSpanDp = safeSpan)
+        val minRight = calculateCompartmentMinSpanDp(listOf(rightIcon), itemSpacingDp = 8f, isMasterGlass = false, totalSpanDp = safeSpan)
+
+        val bounds = computeSpacerEditBoundsDp(
+            targetSpacerId = "pinned",
+            sectionTokens = tokens,
+            totalSpanDp = safeSpan,
+            itemSpacingDp = 8f,
+            isMasterGlass = false
+        )
+
+        // Anchor at 400dp expanding left: max width is 400 - minLeft (preserving behindSpacer 40dp + leftIcon 32dp)
+        assertEquals(400f - minLeft, bounds.maxWidthDp, 0.01f)
+
+        val (corridorStart, corridorEnd) = resolveSpacerCorridor(
+            token = pinnedSpacer,
+            totalWidthDp = safeSpan,
+            minStartDp = minLeft,
+            maxEndDp = safeSpan - minRight
+        )
+        assertEquals(minLeft, corridorStart, 0.01f)
+        assertEquals(400f, corridorEnd, 0.01f)
     }
 }

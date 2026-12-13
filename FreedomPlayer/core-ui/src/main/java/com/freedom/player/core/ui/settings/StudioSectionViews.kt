@@ -41,6 +41,7 @@ internal fun StudioUnifiedSectionBar(
     activeZoneId: String,
     config: StudioLayoutConfig,
     onOpenDropdown: () -> Unit,
+    onAddSection: () -> Unit = {},
     onNudgeUp: () -> Unit,
     onNudgeDown: () -> Unit,
     onResetPosition: () -> Unit
@@ -48,13 +49,14 @@ internal fun StudioUnifiedSectionBar(
     val haptic = LocalHapticFeedback.current
     val tokenCount = config.getTokensForZone(activeZoneId).size
 
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(StudioDesignTokens.Surface2)
-            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(16.dp))
-            .padding(horizontal = 14.dp, vertical = 9.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(StudioDesignTokens.Surface1)
+            .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(20.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -65,20 +67,18 @@ internal fun StudioUnifiedSectionBar(
             Row(
                 modifier = Modifier
                     .weight(1f, fill = false)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(50))
+                    .background(StudioDesignTokens.Surface3)
+                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(50))
                     .clickable { onOpenDropdown() }
-                    .padding(vertical = 4.dp),
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                BasicText(
-                    "Section:",
-                    style = TextStyle(color = StudioDesignTokens.InkMuted, fontSize = 13.sp)
-                )
                 val sectionTitle = config.sections.find { it.id == activeZoneId }?.title ?: StudioZoneId.displayName(activeZoneId)
                 BasicText(
                     sectionTitle,
-                    style = TextStyle(color = StudioDesignTokens.InkPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold),
+                    style = TextStyle(color = StudioDesignTokens.InkPrimary, fontSize = 13.5.sp, fontWeight = FontWeight.Bold),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
@@ -87,74 +87,117 @@ internal fun StudioUnifiedSectionBar(
                     modifier = Modifier
                         .clip(CircleShape)
                         .background(StudioDesignTokens.AccentPrimary.copy(alpha = 0.16f))
-                        .border(0.75.dp, StudioDesignTokens.AccentPrimary.copy(alpha = 0.40f), CircleShape)
                         .padding(horizontal = 7.dp, vertical = 2.dp)
                 ) {
                     BasicText(
                         "$tokenCount",
+                        maxLines = 1,
                         style = TextStyle(color = StudioDesignTokens.AccentPrimary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     )
                 }
                 BasicText(
-                    "▼",
-                    style = TextStyle(color = StudioDesignTokens.InkMuted, fontSize = 11.sp)
+                    "▾",
+                    maxLines = 1,
+                    style = TextStyle(color = StudioDesignTokens.InkMuted, fontSize = 12.sp)
                 )
             }
 
-            // Right side: [ ▲ ] [ ▼ ] [ ↺ ]
+            Spacer(modifier = Modifier.width(8.dp))
+
+            // Prominent [+ New Section] M3E pill so anyone can discover section creation
+            Box(
+                modifier = Modifier
+                    .height(34.dp)
+                    .touchTarget(minHeight = 48.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(StudioDesignTokens.AccentPrimary.copy(alpha = 0.16f))
+                    .border(1.dp, StudioDesignTokens.AccentPrimary.copy(alpha = 0.40f), RoundedCornerShape(50))
+                    .clickable { onAddSection() }
+                    .padding(horizontal = 12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                BasicText(
+                    text = "+ Section",
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = TextStyle(
+                        color = StudioDesignTokens.AccentPrimary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+            }
+        }
+
+        // Second row: Clear Vertical Position Nudge Bar
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            BasicText(
+                text = "Section Vertical Position",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
+                style = TextStyle(color = StudioDesignTokens.InkMuted, fontSize = 11.5.sp, fontWeight = FontWeight.Medium)
+            )
+
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                // Nudge Up (-2dp)
+                // Nudge Up
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
-                        .touchTarget()
-                        .clip(RoundedCornerShape(8.dp))
+                        .height(30.dp)
+                        .touchTarget(minHeight = 48.dp)
+                        .clip(RoundedCornerShape(50))
                         .background(StudioDesignTokens.Surface3)
-                        .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(8.dp))
+                        .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(50))
                         .clickable {
                             onNudgeUp()
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        },
+                        }
+                        .padding(horizontal = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    BasicText("▲", style = TextStyle(color = StudioDesignTokens.InkPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold))
+                    BasicText("▲ Up", maxLines = 1, style = TextStyle(color = StudioDesignTokens.InkPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
                 }
 
-                // Nudge Down (+2dp)
+                // Nudge Down
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
-                        .touchTarget()
-                        .clip(RoundedCornerShape(8.dp))
+                        .height(30.dp)
+                        .touchTarget(minHeight = 48.dp)
+                        .clip(RoundedCornerShape(50))
                         .background(StudioDesignTokens.Surface3)
-                        .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(8.dp))
+                        .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(50))
                         .clickable {
                             onNudgeDown()
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        },
+                        }
+                        .padding(horizontal = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    BasicText("▼", style = TextStyle(color = StudioDesignTokens.InkPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold))
+                    BasicText("▼ Down", maxLines = 1, style = TextStyle(color = StudioDesignTokens.InkPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
                 }
 
-                // Reset baseline (↺)
+                // Reset baseline
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
+                        .size(30.dp)
                         .touchTarget()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(CircleShape)
                         .background(StudioDesignTokens.Surface3)
-                        .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(8.dp))
+                        .border(1.dp, StudioDesignTokens.Hairline, CircleShape)
                         .clickable {
                             onResetPosition()
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    BasicText("↺", style = TextStyle(color = StudioDesignTokens.AccentPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold))
+                    BasicText("↺", maxLines = 1, style = TextStyle(color = StudioDesignTokens.AccentPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold))
                 }
             }
         }
@@ -189,9 +232,9 @@ internal fun StudioSectionSelectorDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .background(Color(0xFF14171A))
-                    .border(StudioDesignTokens.HairlineStroke, StudioDesignTokens.BorderHairline, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                    .border(StudioDesignTokens.HairlineStroke, StudioDesignTokens.BorderHairline, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .clickable(enabled = false) {}
                     .navigationBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 10.dp),
@@ -397,11 +440,12 @@ internal fun StudioNewSectionModal(
             Column(
                 modifier = Modifier
                     .fillMaxWidth(0.90f)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(StudioDesignTokens.Surface1)
-                    .border(StudioDesignTokens.HairlineStroke, StudioDesignTokens.BorderHairline, RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(StudioDesignTokens.Surface2)
+                    .border(StudioDesignTokens.HairlineStroke, StudioDesignTokens.BorderHairline, RoundedCornerShape(28.dp))
                     .clickable(enabled = false) {}
-                    .padding(20.dp),
+                    .verticalScroll(rememberScrollState())
+                    .padding(22.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Row(
@@ -652,7 +696,7 @@ internal fun StudioNewSectionModal(
                                 .clickable { yPercent = (yPercent - 0.05f).coerceIn(0f, 1f) },
                             contentAlignment = Alignment.Center
                         ) {
-                            BasicText("▲", style = TextStyle(color = Color.White, fontSize = 10.sp))
+                            BasicText("▲", style = TextStyle(color = StudioDesignTokens.InkPrimary, fontSize = 10.sp))
                         }
                         Box(
                             modifier = Modifier
@@ -677,7 +721,7 @@ internal fun StudioNewSectionModal(
                                 .clickable { yPercent = (yPercent + 0.05f).coerceIn(0f, 1f) },
                             contentAlignment = Alignment.Center
                         ) {
-                            BasicText("▼", style = TextStyle(color = Color.White, fontSize = 10.sp))
+                            BasicText("▼", style = TextStyle(color = StudioDesignTokens.InkPrimary, fontSize = 10.sp))
                         }
                     }
                 }
@@ -692,19 +736,19 @@ internal fun StudioNewSectionModal(
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(50))
                             .background(StudioDesignTokens.Surface3)
                             .clickable { onDismiss() },
                         contentAlignment = Alignment.Center
                     ) {
-                        BasicText("Cancel", style = TextStyle(color = StudioDesignTokens.TextSecondary, fontSize = 13.sp))
+                        BasicText("Cancel", maxLines = 1, style = TextStyle(color = StudioDesignTokens.TextSecondary, fontSize = 13.sp))
                     }
 
                     Box(
                         modifier = Modifier
                             .weight(1.3f)
                             .height(48.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(50))
                             .background(StudioDesignTokens.AccentPrimary)
                             .clickable {
                                 onAddSection(effectiveTitle, orientation, yPercent, boundsMode, itemSpacingDp, if (orientation == "vertical") xPercent else 0.50f)
@@ -714,8 +758,9 @@ internal fun StudioNewSectionModal(
                     ) {
                         BasicText(
                             "Create Section",
+                            maxLines = 1,
                             style = TextStyle(
-                                color = Color.Black,
+                                color = StudioDesignTokens.OnAccentPrimary,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold
                             )

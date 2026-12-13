@@ -64,9 +64,9 @@ fun StudioExperienceSettingsModal(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fillMaxHeight(0.90f)
-                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-                    .background(Color(0xFF14171A))
-                    .border(StudioDesignTokens.HairlineStroke, StudioDesignTokens.BorderHairline, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                    .background(StudioDesignTokens.Surface2)
+                    .border(StudioDesignTokens.HairlineStroke, StudioDesignTokens.BorderHairline, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .clickable(enabled = false) {} // Catch click bubbling
                     .navigationBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 10.dp)
@@ -78,7 +78,7 @@ fun StudioExperienceSettingsModal(
                         .padding(top = 2.dp, bottom = 6.dp)
                         .size(width = 36.dp, height = 4.dp)
                         .clip(RoundedCornerShape(2.dp))
-                        .background(Color.White.copy(alpha = 0.20f))
+                        .background(StudioDesignTokens.InkSubtle)
                 )
                 // Header Bar
                 Row(
@@ -292,8 +292,8 @@ fun StudioExperienceSettingsModal(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(Color.White.copy(alpha = 0.05f))
-                                    .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(10.dp))
+                                    .background(StudioDesignTokens.Surface3)
+                                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(10.dp))
                                     .clickable { showSeekbarPinDialog = true }
                                     .padding(horizontal = 12.dp, vertical = 10.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -305,7 +305,7 @@ fun StudioExperienceSettingsModal(
                                 ) {
                                     BasicText(
                                         text = "Draggable Pin (Landscape)",
-                                        style = TextStyle(color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                                        style = TextStyle(color = StudioDesignTokens.InkPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -686,7 +686,7 @@ fun StudioExperienceSettingsModal(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(44.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(CircleShape)
                         .background(StudioDesignTokens.AccentPrimary)
                         .clickable { onDismiss() },
                     contentAlignment = Alignment.Center
@@ -694,7 +694,7 @@ fun StudioExperienceSettingsModal(
                     BasicText(
                         text = "Done",
                         style = TextStyle(
-                            color = Color.Black,
+                            color = StudioDesignTokens.OnAccentPrimary,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -836,10 +836,10 @@ private fun <T> ExperienceSegmentedRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(CircleShape)
                 .background(StudioDesignTokens.Surface2)
-                .border(0.75.dp, StudioDesignTokens.Hairline, RoundedCornerShape(8.dp))
-                .padding(2.5.dp),
+                .border(0.75.dp, StudioDesignTokens.Hairline, CircleShape)
+                .padding(3.dp),
             horizontalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             options.forEach { (name, value) ->
@@ -848,7 +848,7 @@ private fun <T> ExperienceSegmentedRow(
                     modifier = Modifier
                         .weight(1f)
                         .height(30.dp)
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(CircleShape)
                         .background(if (isSelected) StudioDesignTokens.AccentPrimary else Color.Transparent)
                         .clickable { onSelect(value) },
                     contentAlignment = Alignment.Center
@@ -856,7 +856,7 @@ private fun <T> ExperienceSegmentedRow(
                     BasicText(
                         text = name,
                         style = TextStyle(
-                            color = if (isSelected) Color.Black else StudioDesignTokens.InkMuted,
+                            color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.InkMuted,
                             fontSize = 11.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                         ),
@@ -904,10 +904,10 @@ private fun ExperienceThicknessSliderRow(
             )
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(CircleShape)
                     .background(StudioDesignTokens.AccentPrimary.copy(alpha = 0.16f))
-                    .border(1.dp, StudioDesignTokens.AccentPrimary.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
-                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                    .border(1.dp, StudioDesignTokens.AccentPrimary.copy(alpha = 0.35f), CircleShape)
+                    .padding(horizontal = 8.dp, vertical = 2.dp)
             ) {
                 BasicText(
                     text = "${(value * 10f).roundToInt() / 10f} dp",
@@ -931,9 +931,9 @@ private fun ExperienceThicknessSliderRow(
             Box(
                 modifier = Modifier
                     .size(28.dp)
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(CircleShape)
                     .background(StudioDesignTokens.Surface2)
-                    .border(0.75.dp, StudioDesignTokens.Hairline, RoundedCornerShape(6.dp))
+                    .border(0.75.dp, StudioDesignTokens.Hairline, CircleShape)
                     .clickable {
                         val next = ((value - 0.5f) * 10f).roundToInt() / 10f
                         onValueChange(next.coerceIn(range.start, range.endInclusive))
@@ -977,7 +977,7 @@ private fun ExperienceThicknessSliderRow(
                         .fillMaxWidth()
                         .height(5.dp)
                         .clip(RoundedCornerShape(2.5.dp))
-                        .background(Color.White.copy(alpha = 0.12f))
+                        .background(StudioDesignTokens.Surface4)
                 )
                 Box(
                     modifier = Modifier
@@ -1000,9 +1000,9 @@ private fun ExperienceThicknessSliderRow(
             Box(
                 modifier = Modifier
                     .size(28.dp)
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(CircleShape)
                     .background(StudioDesignTokens.Surface2)
-                    .border(0.75.dp, StudioDesignTokens.Hairline, RoundedCornerShape(6.dp))
+                    .border(0.75.dp, StudioDesignTokens.Hairline, CircleShape)
                     .clickable {
                         val next = ((value + 0.5f) * 10f).roundToInt() / 10f
                         onValueChange(next.coerceIn(range.start, range.endInclusive))

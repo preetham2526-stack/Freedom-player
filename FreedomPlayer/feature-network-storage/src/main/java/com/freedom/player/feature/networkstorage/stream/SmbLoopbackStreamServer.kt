@@ -85,6 +85,10 @@ class SmbLoopbackStreamServer {
     private fun handleClient(client: Socket) {
         client.use { sock ->
             runCatching {
+                if (!NetworkPrivacyGate.isAllowed()) {
+                    sock.getOutputStream().write("HTTP/1.1 403 Forbidden\r\n\r\n".toByteArray())
+                    return
+                }
                 val input = sock.getInputStream().bufferedReader(Charsets.ISO_8859_1)
                 val requestLine = input.readLine() ?: return
                 var rangeHeader: String? = null
@@ -183,6 +187,7 @@ class SmbLoopbackStreamServer {
                     var currentOffset = startOffset
 
                     while (bytesRemaining > 0) {
+                        if (!NetworkPrivacyGate.isAllowed()) break
                         val toRead = bytesRemaining.coerceAtMost(buffer.size.toLong()).toInt()
                         val bytesRead = smbFile.read(buffer, currentOffset, 0, toRead)
                         if (bytesRead <= 0) break

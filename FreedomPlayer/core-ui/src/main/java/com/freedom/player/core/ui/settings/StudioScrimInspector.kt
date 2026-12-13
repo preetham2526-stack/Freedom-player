@@ -66,9 +66,9 @@ internal fun StudioScrimInspectorSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight(0.70f)
-                .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                 .background(StudioDesignTokens.Surface1)
-                .border(StudioDesignTokens.HairlineStroke, StudioDesignTokens.BorderHairline, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                .border(StudioDesignTokens.HairlineStroke, StudioDesignTokens.BorderHairline, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                 .clickable(enabled = false) {}
                 .padding(horizontal = 18.dp, vertical = 14.dp)
                 .navigationBarsPadding()
@@ -656,7 +656,7 @@ internal fun StudioScrimInspectorSheet(
                                 ) {
                                     BasicText(
                                         label,
-                                        style = TextStyle(color = if (isAlign) Color.Black else StudioDesignTokens.TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                        style = TextStyle(color = if (isAlign) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                                     )
                                 }
                             }
@@ -893,7 +893,7 @@ internal fun StudioScrimInspectorSheet(
                     ) {
                         BasicText(
                             "Done",
-                            style = TextStyle(color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            style = TextStyle(color = StudioDesignTokens.OnAccentPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         )
                     }
                 }
@@ -1354,7 +1354,7 @@ internal fun StudioYouTubeScrimInspectorContent(
         ) {
             BasicText(
                 "Done",
-                style = TextStyle(color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                style = TextStyle(color = StudioDesignTokens.OnAccentPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             )
         }
     }
