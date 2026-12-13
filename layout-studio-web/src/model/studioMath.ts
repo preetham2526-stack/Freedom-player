@@ -184,6 +184,56 @@ export function calculateCompartmentMinSpanDp(
   return total + gaps * itemSpacingDp;
 }
 
+/**
+ * Cascade-clamps stopper offsets (in dp) against physical minimum compartment spans
+ * to guarantee no compartment is ever crushed below its required minimum size.
+ */
+export function clampStopperOffsetsDp(
+  stoppers: StudioToken[],
+  sectionTokens: StudioToken[],
+  totalSpanDp: number,
+  fullSpanDp: number | null = null,
+  itemSpacingDp = 8,
+  isVertical = false
+): number[] {
+  if (stoppers.length === 0) return [];
+  const clampedTotal = Math.max(0, totalSpanDp);
+  const stopperIndices = stoppers.map((s) => sectionTokens.indexOf(s));
+  const rawOffsets = stoppers.map((s) => resolveStopperOffsetDp(s, clampedTotal, fullSpanDp));
+
+  const compartmentTokensList: StudioToken[][] = [];
+  compartmentTokensList.push(sectionTokens.slice(0, stopperIndices[0]));
+  for (let i = 0; i < stoppers.length - 1; i++) {
+    compartmentTokensList.push(sectionTokens.slice(stopperIndices[i] + 1, stopperIndices[i + 1]));
+  }
+  compartmentTokensList.push(sectionTokens.slice(stopperIndices[stoppers.length - 1] + 1));
+
+  const minSpans = compartmentTokensList.map((tokens) =>
+    calculateCompartmentMinSpanDp(tokens, itemSpacingDp, isVertical)
+  );
+
+  // 1. Forward pass: ensure left/top compartments get minSpans[i]
+  const clampedOffsets = [...rawOffsets];
+  let runningLeft = 0;
+  for (let i = 0; i < clampedOffsets.length; i++) {
+    runningLeft += minSpans[i];
+    if (clampedOffsets[i] < runningLeft) {
+      clampedOffsets[i] = runningLeft;
+    }
+  }
+
+  // 2. Backward pass: ensure right/bottom compartments get minSpans[i + 1]
+  let runningRight = clampedTotal;
+  for (let i = clampedOffsets.length - 1; i >= 0; i--) {
+    runningRight -= minSpans[i + 1];
+    if (clampedOffsets[i] > runningRight) {
+      clampedOffsets[i] = Math.max(0, runningRight);
+    }
+  }
+
+  return clampedOffsets;
+}
+
 export function resolveScrimHeightDp(scrim: StudioScrim, screenHeightDp = 390): number {
   const safeH = Math.max(240, screenHeightDp);
   if (scrim.heightPercent != null) {

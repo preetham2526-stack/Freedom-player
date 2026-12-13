@@ -16,6 +16,7 @@ import {
 } from '../model/studioConstants';
 import {
   androidHexToCssRgba,
+  clampStopperOffsetsDp,
   effectiveIconSizeDp,
   effectiveTokenBoxDp,
   getCanonicalId,
@@ -92,8 +93,14 @@ export const PlayerCanvas: React.FC<PlayerCanvasProps> = ({
     };
   };
 
-  const renderToken = (sec: StudioSection, tok: StudioToken, idx: number, sectionWidthDp: number) => {
-    const el = renderTokenElement(sec, tok, idx, sectionWidthDp);
+  const renderToken = (
+    sec: StudioSection,
+    tok: StudioToken,
+    idx: number,
+    sectionWidthDp: number,
+    clampedStopperDp?: number
+  ) => {
+    const el = renderTokenElement(sec, tok, idx, sectionWidthDp, clampedStopperDp);
     const isBeingDragged =
       activeDrag?.kind === 'existing-token' &&
       activeDrag.sectionId === sec.id &&
@@ -120,7 +127,13 @@ export const PlayerCanvas: React.FC<PlayerCanvasProps> = ({
     } as React.HTMLAttributes<HTMLElement>);
   };
 
-  const renderTokenElement = (sec: StudioSection, tok: StudioToken, idx: number, sectionWidthDp: number): React.ReactElement<React.HTMLAttributes<HTMLElement>> => {
+  const renderTokenElement = (
+    sec: StudioSection,
+    tok: StudioToken,
+    idx: number,
+    sectionWidthDp: number,
+    clampedStopperDp?: number
+  ): React.ReactElement<React.HTMLAttributes<HTMLElement>> => {
     const cid = getCanonicalId(tok);
     const isSelected =
       selection?.kind === 'token' &&
@@ -132,7 +145,7 @@ export const PlayerCanvas: React.FC<PlayerCanvasProps> = ({
       : {};
 
     if (tok.type === StudioTokenType.STOPPER || tok.type === StudioTokenType.RIGID_STOPPER) {
-      const offsetDp = resolveStopperOffsetDp(tok, sectionWidthDp);
+      const offsetDp = clampedStopperDp ?? resolveStopperOffsetDp(tok, sectionWidthDp);
       const isHoriz = sec.orientation === 'horizontal';
       return (
         <div
@@ -822,9 +835,22 @@ export const PlayerCanvas: React.FC<PlayerCanvasProps> = ({
             let curStartIdx = 0;
             let curItems: Array<{ tok: StudioToken; idx: number }> = [];
 
+            const sectionStoppers = sec.tokens.filter(
+              (t) => t.type === StudioTokenType.STOPPER || t.type === StudioTokenType.RIGID_STOPPER
+            );
+            const clampedOffsets = clampStopperOffsetsDp(
+              sectionStoppers,
+              sec.tokens,
+              availSpan,
+              null,
+              sec.itemSpacingDp,
+              isVert
+            );
+            let stopperCursor = 0;
+
             sec.tokens.forEach((tok, idx) => {
               if (tok.type === StudioTokenType.STOPPER || tok.type === StudioTokenType.RIGID_STOPPER) {
-                const offsetDp = resolveStopperOffsetDp(tok, availSpan);
+                const offsetDp = clampedOffsets[stopperCursor++] ?? resolveStopperOffsetDp(tok, availSpan);
                 compartments.push({
                   startDp: curStartDp,
                   endDp: Math.max(curStartDp, offsetDp),
@@ -959,7 +985,7 @@ export const PlayerCanvas: React.FC<PlayerCanvasProps> = ({
                         </div>
                       );
                     })}
-                    {stoppers.map(({ tok, idx }) => renderToken(sec, tok, idx, availWidth))}
+                    {stoppers.map(({ tok, idx, offsetDp }) => renderToken(sec, tok, idx, availSpan, offsetDp))}
                   </>
                 )}
               </div>

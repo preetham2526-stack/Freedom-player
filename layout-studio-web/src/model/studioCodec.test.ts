@@ -4,6 +4,7 @@ import { exportToJson, exportToString, importFromJson, importFromString, withEnf
 import {
   androidHexToCssRgba,
   calculateCompartmentMinSpanDp,
+  clampStopperOffsetsDp,
   getCanonicalId,
   resolveStopperOffsetDp,
   toHtmlColorInput,
@@ -60,6 +61,15 @@ describe('studioMath', () => {
   it('calculates compartment minimum span accurately', () => {
     const tokens = [createTokenFromCatalog('back'), createTokenFromCatalog('overflow_menu')];
     expect(calculateCompartmentMinSpanDp(tokens, 8)).toBe(88);
+  });
+
+  it('cascade-clamps stoppers against compartment minimum spans', () => {
+    const leftBtn = createTokenFromCatalog('back'); // 40dp
+    const stopper = { ...createTokenFromCatalog('stopper'), barrierMode: 'percent', barrierValue: 1, barrierPercent: 1 }; // raw = 8dp
+    const rightBtn = createTokenFromCatalog('overflow_menu'); // 40dp
+    const tokens = [leftBtn, stopper, rightBtn];
+    const [clamped] = clampStopperOffsetsDp(tokens.filter((t) => t.type === 'stopper'), tokens, 800, null, 8, false);
+    expect(clamped).toBe(40); // pushed right from 8dp to 40dp so leftBtn isn't crushed
   });
 
   it('parses Android #AARRGGBB and #RRGGBB hex strings safely', () => {
