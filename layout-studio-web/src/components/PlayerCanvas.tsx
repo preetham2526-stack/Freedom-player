@@ -157,10 +157,10 @@ export const PlayerCanvas: React.FC<PlayerCanvasProps> = ({
         >
           <div
             style={{
-              width: isHoriz ? 3 : '100%',
-              height: isHoriz ? '100%' : 3,
+              width: isHoriz ? 2 : '75%',
+              height: isHoriz ? 22 : 2,
               background: isSelected ? '#38bdf8' : 'rgba(251, 191, 36, 0.85)',
-              borderRadius: 2,
+              borderRadius: 99,
               pointerEvents: 'none',
             }}
           />
@@ -891,8 +891,8 @@ export const PlayerCanvas: React.FC<PlayerCanvasProps> = ({
                 style={{
                   position: 'absolute',
                   left: isVert ? `${sec.xPercent * 100}%` : padLeft,
-                  width: isVert ? 48 : availWidth,
-                  height: isVert ? (hasStoppers ? availSpan : 'auto') : hasStoppers ? 48 : 'auto',
+                  width: isVert ? 40 : availWidth,
+                  height: isVert ? (hasStoppers ? availSpan : 'auto') : hasStoppers ? 36 : 'auto',
                   minHeight: 36,
                   top: isVert && hasStoppers ? 16 : topPx,
                   transform: isVert ? (hasStoppers ? 'translateX(-50%)' : 'translate(-50%, -50%)') : 'translateY(-50%)',

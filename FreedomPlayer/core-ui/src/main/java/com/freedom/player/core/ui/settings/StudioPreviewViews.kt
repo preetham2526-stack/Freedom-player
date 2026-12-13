@@ -1105,10 +1105,11 @@ private fun BoxScope.RenderPreviewCustomSection(
                     stopperOffsets.forEach { yPos ->
                         Box(
                             modifier = Modifier
+                                .align(Alignment.TopCenter)
                                 .offset(y = (yPos - 1.dp).coerceAtLeast(0.dp))
-                                .height(2.dp)
-                                .width(28.dp)
-                                .background(Color(0xFFFF3344), RoundedCornerShape(1.dp))
+                                .height(1.5.dp)
+                                .width((16f * scaleFactor).coerceIn(10f, 18f).dp)
+                                .background(Color(0xFFFF3344).copy(alpha = 0.85f), RoundedCornerShape(1.dp))
                         )
                     }
                 } else {
@@ -1205,10 +1206,11 @@ private fun BoxScope.RenderPreviewCustomSection(
                 stopperOffsets.forEach { xPos ->
                     Box(
                         modifier = Modifier
+                            .align(Alignment.CenterStart)
                             .offset(x = (xPos - 1.dp).coerceAtLeast(0.dp))
-                            .width(2.dp)
-                            .height(28.dp)
-                            .background(Color(0xFFFF3344), RoundedCornerShape(1.dp))
+                            .width(1.5.dp)
+                            .height((16f * scaleFactor).coerceIn(10f, 18f).dp)
+                            .background(Color(0xFFFF3344).copy(alpha = 0.85f), RoundedCornerShape(1.dp))
                     )
                 }
             }
