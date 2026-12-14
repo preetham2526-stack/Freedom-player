@@ -150,7 +150,7 @@ fun RecentVideosScreen(
     fun loadRecents() {
         scope.launch(Dispatchers.IO) {
             val localStates = libraryStore.getAllWatchStates()
-                .filter { !isNetworkPath(it.key) && it.value.lastPlayedAtMs > 0L }
+                .filter { !isNetworkPath(it.key) && !it.key.startsWith("yt:") && it.value.lastPlayedAtMs > 0L }
 
             val localPaths = localStates.keys
             val mediaFilesByPath = repo.getVideosForPaths(localPaths)

@@ -41,7 +41,7 @@ class NetworkThumbnailLoader(private val context: Context) {
         @OptIn(ExperimentalCoroutinesApi::class)
         private val thumbnailDispatcher = Dispatchers.IO.limitedParallelism(2)
 
-        private val okHttpClient = OkHttpClient.Builder()
+        private val okHttpClient = com.freedom.player.core.network.NetworkPrivacyHttp.newClientBuilder()
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
             .build()

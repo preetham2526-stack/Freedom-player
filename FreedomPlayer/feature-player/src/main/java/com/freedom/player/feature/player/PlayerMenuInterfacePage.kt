@@ -38,10 +38,10 @@ internal fun InterfaceIconsMenuPage(
 ) {
     val colors = LocalFreedomColors.current
     val activePresetName = appSettings.activePresetName
-    val isPillYt = activePresetName == com.freedom.player.core.data.StudioTemplates.PRESET_PILL_YOUTUBE
-    val isCleanYt = activePresetName == com.freedom.player.core.data.StudioTemplates.PRESET_CLEAN_YOUTUBE
-    val isLegacyMx = activePresetName == com.freedom.player.core.data.StudioTemplates.PRESET_LEGACY_MX
-    val isBlank = activePresetName == com.freedom.player.core.data.StudioTemplates.PRESET_BLANK
+    val isPillYt = activePresetName.equals(com.freedom.player.core.data.StudioTemplates.PRESET_PILL_YOUTUBE, ignoreCase = true)
+    val isCleanYt = activePresetName.equals(com.freedom.player.core.data.StudioTemplates.PRESET_CLEAN_YOUTUBE, ignoreCase = true)
+    val isLegacyMx = activePresetName.equals(com.freedom.player.core.data.StudioTemplates.PRESET_LEGACY_MX, ignoreCase = true)
+    val isModernMx = activePresetName.equals(com.freedom.player.core.data.StudioTemplates.PRESET_MODERN_MX, ignoreCase = true)
 
     fun applyPreset(name: String, config: com.freedom.player.core.data.StudioLayoutConfig) {
         val migrated = config.ensureMigrated()
@@ -72,114 +72,61 @@ internal fun InterfaceIconsMenuPage(
 
     MenuSectionTitle("CONTROLS LAYOUT")
 
-    // Segmented factory preset switcher pill: [ Center | Bottom | Minimalist | Blank ]
-    Row(
+    // Main 4 factory preset switcher in a clean 2x2 grid (keeps labels untruncated)
+    val mainFactoryButtons = listOf(
+        Triple(
+            com.freedom.player.core.data.StudioTemplates.PRESET_PILL_YOUTUBE,
+            isPillYt
+        ) { com.freedom.player.core.data.StudioTemplates.clonePillYouTube() },
+        Triple(
+            com.freedom.player.core.data.StudioTemplates.PRESET_CLEAN_YOUTUBE,
+            isCleanYt
+        ) { com.freedom.player.core.data.StudioTemplates.cloneCleanYouTube() },
+        Triple(
+            com.freedom.player.core.data.StudioTemplates.PRESET_LEGACY_MX,
+            isLegacyMx
+        ) { com.freedom.player.core.data.StudioTemplates.cloneLegacyMxPlayer() },
+        Triple(
+            com.freedom.player.core.data.StudioTemplates.PRESET_MODERN_MX,
+            isModernMx
+        ) { com.freedom.player.core.data.StudioTemplates.cloneModernMxPlayer() }
+    )
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
             .background(Color.White.copy(alpha = 0.06f))
             .padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .clip(RoundedCornerShape(8.dp))
-                .background(if (isPillYt) colors.accent else Color.Transparent)
-                .clickable {
-                    applyPreset(
-                        com.freedom.player.core.data.StudioTemplates.PRESET_PILL_YOUTUBE,
-                        com.freedom.player.core.data.StudioTemplates.clonePillYouTube()
-                    )
+        mainFactoryButtons.chunked(2).forEach { rowButtons ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                rowButtons.forEach { (presetName, isSelected, loadConfig) ->
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (isSelected) colors.accent else Color.Transparent)
+                            .clickable { applyPreset(presetName, loadConfig()) }
+                            .padding(horizontal = 6.dp, vertical = 7.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        BasicText(
+                            presetName,
+                            style = TextStyle(
+                                color = if (isSelected) Color.Black else Color.White,
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+                    }
                 }
-                .padding(vertical = 7.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            BasicText(
-                "Pill YT",
-                style = TextStyle(
-                    color = if (isPillYt) Color.Black else Color.White,
-                    fontSize = 11.5.sp,
-                    fontWeight = FontWeight.Bold
-                ),
-                maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-            )
-        }
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .clip(RoundedCornerShape(8.dp))
-                .background(if (isCleanYt) colors.accent else Color.Transparent)
-                .clickable {
-                    applyPreset(
-                        com.freedom.player.core.data.StudioTemplates.PRESET_CLEAN_YOUTUBE,
-                        com.freedom.player.core.data.StudioTemplates.cloneCleanYouTube()
-                    )
-                }
-                .padding(vertical = 7.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            BasicText(
-                "Clean YT",
-                style = TextStyle(
-                    color = if (isCleanYt) Color.Black else Color.White,
-                    fontSize = 11.5.sp,
-                    fontWeight = FontWeight.Bold
-                ),
-                maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-            )
-        }
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .clip(RoundedCornerShape(8.dp))
-                .background(if (isLegacyMx) colors.accent else Color.Transparent)
-                .clickable {
-                    applyPreset(
-                        com.freedom.player.core.data.StudioTemplates.PRESET_LEGACY_MX,
-                        com.freedom.player.core.data.StudioTemplates.cloneLegacyMxPlayer()
-                    )
-                }
-                .padding(vertical = 7.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            BasicText(
-                "Legacy MX",
-                style = TextStyle(
-                    color = if (isLegacyMx) Color.Black else Color.White,
-                    fontSize = 11.5.sp,
-                    fontWeight = FontWeight.Bold
-                ),
-                maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-            )
-        }
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .clip(RoundedCornerShape(8.dp))
-                .background(if (isBlank) colors.accent else Color.Transparent)
-                .clickable {
-                    applyPreset(
-                        com.freedom.player.core.data.StudioTemplates.PRESET_BLANK,
-                        com.freedom.player.core.data.StudioTemplates.cloneBlank(appSettings)
-                    )
-                }
-                .padding(vertical = 7.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            BasicText(
-                "Blank",
-                style = TextStyle(
-                    color = if (isBlank) Color.Black else Color.White,
-                    fontSize = 11.5.sp,
-                    fontWeight = FontWeight.Bold
-                ),
-                maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-            )
+            }
         }
     }
 

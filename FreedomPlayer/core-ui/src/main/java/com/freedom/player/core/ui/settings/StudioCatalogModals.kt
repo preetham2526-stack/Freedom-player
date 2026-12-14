@@ -388,10 +388,11 @@ internal fun StudioPresetsAndTemplatesModal(
     onDeleteSavedPreset: ((NamedStudioPreset) -> Unit)? = null
 ) {
     val colors = LocalFreedomColors.current
-    val isPillYt = activePresetName == StudioTemplates.PRESET_PILL_YOUTUBE
-    val isCleanYt = activePresetName == StudioTemplates.PRESET_CLEAN_YOUTUBE
-    val isLegacyMx = activePresetName == StudioTemplates.PRESET_LEGACY_MX
-    val isBlank = activePresetName == StudioTemplates.PRESET_BLANK
+    val isPillYt = activePresetName.equals(StudioTemplates.PRESET_PILL_YOUTUBE, ignoreCase = true)
+    val isCleanYt = activePresetName.equals(StudioTemplates.PRESET_CLEAN_YOUTUBE, ignoreCase = true)
+    val isLegacyMx = activePresetName.equals(StudioTemplates.PRESET_LEGACY_MX, ignoreCase = true)
+    val isModernMx = activePresetName.equals(StudioTemplates.PRESET_MODERN_MX, ignoreCase = true)
+    val isBlank = activePresetName.equals(StudioTemplates.PRESET_BLANK, ignoreCase = true)
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -447,42 +448,72 @@ internal fun StudioPresetsAndTemplatesModal(
                             letterSpacing = 0.5.sp
                         )
                     )
-                    // Segmented Ribbon: [ Center | Bottom | Minimalist | Blank ]
-                    Row(
+                    // Segmented 2x2 Grid for Main 4 + Blank Canvas row below
+                    val factoryMain = listOf(
+                        Triple(StudioTemplates.PRESET_PILL_YOUTUBE, isPillYt) { onSelectFactoryTemplate(StudioTemplates.PRESET_PILL_YOUTUBE, StudioTemplates.clonePillYouTube()) },
+                        Triple(StudioTemplates.PRESET_CLEAN_YOUTUBE, isCleanYt) { onSelectFactoryTemplate(StudioTemplates.PRESET_CLEAN_YOUTUBE, StudioTemplates.cloneCleanYouTube()) },
+                        Triple(StudioTemplates.PRESET_LEGACY_MX, isLegacyMx) { onSelectFactoryTemplate(StudioTemplates.PRESET_LEGACY_MX, StudioTemplates.cloneLegacyMxPlayer()) },
+                        Triple(StudioTemplates.PRESET_MODERN_MX, isModernMx) { onSelectFactoryTemplate(StudioTemplates.PRESET_MODERN_MX, StudioTemplates.cloneModernMxPlayer()) }
+                    )
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
                             .background(StudioDesignTokens.Surface2)
                             .border(1.dp, StudioDesignTokens.BorderHairline, RoundedCornerShape(10.dp))
                             .padding(3.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        listOf(
-                            Triple("Pill YT", isPillYt) { onSelectFactoryTemplate(StudioTemplates.PRESET_PILL_YOUTUBE, StudioTemplates.clonePillYouTube()) },
-                            Triple("Clean YT", isCleanYt) { onSelectFactoryTemplate(StudioTemplates.PRESET_CLEAN_YOUTUBE, StudioTemplates.cloneCleanYouTube()) },
-                            Triple("Legacy MX", isLegacyMx) { onSelectFactoryTemplate(StudioTemplates.PRESET_LEGACY_MX, StudioTemplates.cloneLegacyMxPlayer()) },
-                            Triple("Blank", isBlank) { onSelectFactoryTemplate(StudioTemplates.PRESET_BLANK, StudioTemplates.cloneBlank()) }
-                        ).forEach { (label, isSelected, onSelect) ->
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(34.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(if (isSelected) StudioDesignTokens.AccentPrimary else Color.Transparent)
-                                    .clickable { onSelect() },
-                                contentAlignment = Alignment.Center
+                        factoryMain.chunked(2).forEach { rowItems ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                BasicText(
-                                    label,
-                                    style = TextStyle(
-                                        color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.TextPrimary,
-                                        fontSize = 11.5.sp,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                                    ),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                                rowItems.forEach { (label, isSelected, onSelect) ->
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(34.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(if (isSelected) StudioDesignTokens.AccentPrimary else Color.Transparent)
+                                            .clickable { onSelect() }
+                                            .padding(horizontal = 6.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        BasicText(
+                                            label,
+                                            style = TextStyle(
+                                                color = if (isSelected) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.TextPrimary,
+                                                fontSize = 11.5.sp,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                            ),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
                             }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(32.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(if (isBlank) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Surface3.copy(alpha = 0.45f))
+                                .clickable { onSelectFactoryTemplate(StudioTemplates.PRESET_BLANK, StudioTemplates.cloneBlank()) }
+                                .padding(horizontal = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            BasicText(
+                                StudioTemplates.PRESET_BLANK,
+                                style = TextStyle(
+                                    color = if (isBlank) StudioDesignTokens.OnAccentPrimary else StudioDesignTokens.TextSecondary,
+                                    fontSize = 11.5.sp,
+                                    fontWeight = if (isBlank) FontWeight.Bold else FontWeight.Medium
+                                ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     }
                 }

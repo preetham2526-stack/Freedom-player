@@ -559,7 +559,11 @@ class NetworkStorageManager private constructor(context: Context) {
         val mapping = streamMappings[streamUriOrKey]
         if (mapping != null) {
             recordPlaybackStarted(mapping.first, mapping.second, mapping.third, durationMs)
-        } else if (streamUriOrKey.contains(":")) {
+        } else if (
+            streamUriOrKey.contains(":") &&
+            !streamUriOrKey.startsWith("http://", ignoreCase = true) &&
+            !streamUriOrKey.startsWith("https://", ignoreCase = true)
+        ) {
             val sId = streamUriOrKey.substringBefore(":")
             val rPath = streamUriOrKey.substringAfter(":")
             recordPlaybackStarted(sId, rPath, rPath.substringAfterLast('/'), durationMs)
@@ -598,7 +602,11 @@ class NetworkStorageManager private constructor(context: Context) {
         val mapping = streamMappings[streamUriOrKey]
         val (serverId, remotePath, title) = if (mapping != null) {
             mapping
-        } else if (streamUriOrKey.contains(":")) {
+        } else if (
+            streamUriOrKey.contains(":") &&
+            !streamUriOrKey.startsWith("http://", ignoreCase = true) &&
+            !streamUriOrKey.startsWith("https://", ignoreCase = true)
+        ) {
             val sId = streamUriOrKey.substringBefore(":")
             val rPath = streamUriOrKey.substringAfter(":")
             Triple(sId, rPath, rPath.substringAfterLast('/'))
@@ -722,7 +730,11 @@ class NetworkStorageManager private constructor(context: Context) {
     fun getRecentNetworkVideos(limit: Int = 100): List<Pair<RemoteMediaItem, RemoteWatchState>> {
         val currentStates = _watchStates.value
         val recentEntries = currentStates.entries
-            .filter { it.value.lastPlayedAtMs > 0L }
+            .filter {
+                !it.key.startsWith("https:", ignoreCase = true) &&
+                    !it.key.startsWith("http:", ignoreCase = true) &&
+                    it.value.lastPlayedAtMs > 0L
+            }
             .sortedByDescending { it.value.lastPlayedAtMs }
             .take(limit)
 

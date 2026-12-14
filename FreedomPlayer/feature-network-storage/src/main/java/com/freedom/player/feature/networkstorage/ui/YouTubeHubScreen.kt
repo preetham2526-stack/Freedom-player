@@ -7,6 +7,7 @@ import android.graphics.BitmapFactory
 import android.util.LruCache
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,10 +27,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -67,7 +72,7 @@ private val ytThumbCache: LruCache<String, Bitmap> by lazy {
 }
 
 private val ytThumbClient: OkHttpClient by lazy {
-    OkHttpClient.Builder()
+    com.freedom.player.core.network.NetworkPrivacyHttp.newClientBuilder()
         .connectTimeout(8, TimeUnit.SECONDS)
         .readTimeout(10, TimeUnit.SECONDS)
         .build()
@@ -97,14 +102,19 @@ fun YouTubeHubScreen(
 
     var query by remember { mutableStateOf("") }
     var isSearching by remember { mutableStateOf(false) }
+    var isLoadingMore by remember { mutableStateOf(false) }
+    var hasMoreResults by remember { mutableStateOf(false) }
+    var activeSearchQuery by remember { mutableStateOf("") }
     var isResolvingVideoId by remember { mutableStateOf<String?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var results by remember { mutableStateOf<List<YouTubeSearchItem>>(emptyList()) }
 
     val libraryStore = remember { MediaLibraryStore(context) }
     var favoriteUrls by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var searchHistory by remember { mutableStateOf<List<String>>(emptyList()) }
     LaunchedEffect(Unit) {
         favoriteUrls = libraryStore.getFavoriteFiles()
+        searchHistory = libraryStore.getYouTubeSearchHistory()
     }
     var menuTargetItem by remember { mutableStateOf<YouTubeSearchItem?>(null) }
     var playlistTargetItem by remember { mutableStateOf<YouTubeSearchItem?>(null) }
@@ -149,13 +159,17 @@ fun YouTubeHubScreen(
             return
         }
         isSearching = true
+        hasMoreResults = false
+        activeSearchQuery = trimmed
         errorMessage = null
         scope.launch {
-            val res = YouTubeExtractorService.searchVideos(trimmed)
+            searchHistory = libraryStore.addYouTubeSearchHistory(trimmed)
+            val res = YouTubeExtractorService.searchVideosPaged(trimmed)
             isSearching = false
-            res.onSuccess { list ->
-                results = list
-                if (list.isEmpty()) {
+            res.onSuccess { page ->
+                results = page.items
+                hasMoreResults = page.hasMore
+                if (page.items.isEmpty()) {
                     errorMessage = "No videos found for \"$trimmed\""
                 }
             }.onFailure { err ->
@@ -164,135 +178,82 @@ fun YouTubeHubScreen(
         }
     }
 
+    fun loadMoreResults() {
+        if (isLoadingMore || !hasMoreResults || activeSearchQuery.isBlank()) return
+        if (NetworkPrivacyGate.isPrivacyMode.value) {
+            Toast.makeText(context, "Blocked: Privacy Mode is active", Toast.LENGTH_SHORT).show()
+            return
+        }
+        isLoadingMore = true
+        scope.launch {
+            val res = YouTubeExtractorService.loadMoreSearchVideos(activeSearchQuery)
+            isLoadingMore = false
+            res.onSuccess { page ->
+                val seen = results.map { it.videoId }.toHashSet()
+                val appended = page.items.filter { seen.add(it.videoId) }
+                results = results + appended
+                hasMoreResults = page.hasMore && appended.isNotEmpty()
+            }.onFailure { err ->
+                Toast.makeText(context, err.message ?: "Failed to load more results", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    val isQueryYouTubeUrl = YouTubeUrlParser.isYouTubeUrl(query)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(colors.background)
             .statusBarsPadding()
     ) {
-        // Top Header Pill
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp)
-                .height(50.dp)
-                .clip(CircleShape)
-                .background(colors.surface)
-                .padding(horizontal = 10.dp),
-            contentAlignment = Alignment.CenterStart
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .clickable { onBack() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(CoreUiR.drawable.ic_m3_back),
-                        contentDescription = "Back",
-                        colorFilter = ColorFilter.tint(colors.text),
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(FreedomPalette.DangerRed.copy(alpha = 0.16f))
-                        .padding(horizontal = 7.dp, vertical = 3.dp)
-                ) {
-                    BasicText(
-                        text = "YT",
-                        style = TextStyle(
-                            color = FreedomPalette.DangerRed,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                BasicText(
-                    text = "YouTube",
-                    style = TextStyle(color = colors.text, fontSize = 16.5.sp, fontWeight = FontWeight.Bold),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-
-                // Paste URL button
-                Box(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(colors.accent.copy(alpha = 0.15f))
-                        .clickable {
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                            val clip = clipboard?.primaryClip?.getItemAt(0)?.text?.toString()?.trim()
-                            val extracted = YouTubeUrlParser.extractYouTubeUrlFromText(clip) ?: clip
-                            if (!extracted.isNullOrBlank()) {
-                                query = extracted
-                                if (YouTubeUrlParser.isYouTubeUrl(extracted)) {
-                                    resolveAndPlay(extracted, extracted)
-                                } else {
-                                    submitQuery(extracted)
-                                }
-                            } else {
-                                Toast.makeText(context, "Clipboard is empty", Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
-                ) {
-                    BasicText(
-                        text = "Paste URL",
-                        style = TextStyle(color = colors.accent, fontSize = 11.5.sp, fontWeight = FontWeight.Bold),
-                        maxLines = 1
-                    )
-                }
-            }
-        }
-
-        // Search / URL Input Bar
+        // Unified Slim Single-Row YouTube Search & URL Header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 4.dp),
+                .padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Box(
                 modifier = Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .clickable { onBack() },
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painterResource(CoreUiR.drawable.ic_m3_back),
+                    contentDescription = "Back",
+                    colorFilter = ColorFilter.tint(colors.text),
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+
+            Box(
+                modifier = Modifier
                     .weight(1f)
-                    .height(44.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .height(38.dp)
+                    .clip(CircleShape)
                     .background(colors.surfaceContainer)
-                    .border(1.dp, colors.outlineVariant.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                    .border(
+                        width = 1.dp,
+                        color = if (isQueryYouTubeUrl) FreedomPalette.DangerRed.copy(alpha = 0.55f)
+                        else colors.outlineVariant.copy(alpha = 0.35f),
+                        shape = CircleShape
+                    )
                     .clickable { searchFocusRequester.requestFocus() }
-                    .padding(horizontal = 12.dp),
+                    .padding(start = 14.dp, end = 4.dp),
                 contentAlignment = Alignment.CenterStart
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Image(
-                        painter = painterResource(CoreUiR.drawable.ic_m3_search),
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(colors.textSecondary),
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
                     Box(modifier = Modifier.weight(1f)) {
                         if (query.isEmpty()) {
                             BasicText(
-                                text = "Search YouTube or paste video link...",
+                                text = "Search YouTube or paste link...",
                                 style = TextStyle(color = colors.textSecondary, fontSize = 13.sp),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -302,7 +263,7 @@ fun YouTubeHubScreen(
                             value = query,
                             onValueChange = { query = it },
                             singleLine = true,
-                            textStyle = TextStyle(color = colors.text, fontSize = 13.5.sp),
+                            textStyle = TextStyle(color = colors.text, fontSize = 13.sp),
                             cursorBrush = SolidColor(colors.accent),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                             keyboardActions = KeyboardActions(onSearch = { submitQuery() }),
@@ -311,10 +272,11 @@ fun YouTubeHubScreen(
                                 .focusRequester(searchFocusRequester)
                         )
                     }
+
                     if (query.isNotEmpty()) {
                         Box(
                             modifier = Modifier
-                                .size(24.dp)
+                                .size(30.dp)
                                 .clip(CircleShape)
                                 .clickable { query = "" },
                             contentAlignment = Alignment.Center
@@ -324,28 +286,53 @@ fun YouTubeHubScreen(
                                 style = TextStyle(color = colors.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             )
                         }
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .size(30.dp)
+                                .clip(CircleShape)
+                                .clickable {
+                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                    val clip = clipboard?.primaryClip?.getItemAt(0)?.text?.toString()?.trim()
+                                    val extracted = YouTubeUrlParser.extractYouTubeUrlFromText(clip) ?: clip
+                                    if (!extracted.isNullOrBlank()) {
+                                        query = extracted
+                                        if (YouTubeUrlParser.isYouTubeUrl(extracted)) {
+                                            resolveAndPlay(extracted, extracted)
+                                        } else {
+                                            submitQuery(extracted)
+                                        }
+                                    } else {
+                                        Toast.makeText(context, "Clipboard is empty", Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            ClipboardGlyph(color = colors.textSecondary, modifier = Modifier.size(15.dp))
+                        }
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .clickable(enabled = !isSearching && isResolvingVideoId == null) { submitQuery() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(
+                                if (isQueryYouTubeUrl) CoreUiR.drawable.ic_m3_play else CoreUiR.drawable.ic_m3_search
+                            ),
+                            contentDescription = if (isQueryYouTubeUrl) "Play link" else "Search",
+                            colorFilter = ColorFilter.tint(
+                                if (isQueryYouTubeUrl) FreedomPalette.DangerRed
+                                else if (query.isNotBlank()) colors.text
+                                else colors.textSecondary
+                            ),
+                            modifier = Modifier.size(16.dp)
+                        )
                     }
                 }
-            }
-
-            Box(
-                modifier = Modifier
-                    .height(44.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(colors.accent)
-                    .clickable(enabled = !isSearching && isResolvingVideoId == null) { submitQuery() }
-                    .padding(horizontal = 16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                BasicText(
-                    text = if (YouTubeUrlParser.isYouTubeUrl(query)) "Play" else "Go",
-                    style = TextStyle(
-                        color = contrastTextOn(colors.accent),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    maxLines = 1
-                )
             }
         }
 
@@ -386,48 +373,134 @@ fun YouTubeHubScreen(
         }
 
         if (results.isEmpty() && !isSearching) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(colors.surfaceContainer)
-                        .padding(24.dp)
+            if (searchHistory.isNotEmpty() && errorMessage == null) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = 14.dp,
+                        end = 14.dp,
+                        top = 4.dp,
+                        bottom = if (isMiniPlayerVisible) 84.dp else 20.dp
+                    )
                 ) {
-                    Box(
+                    item {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 4.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            BasicText(
+                                text = "Recent searches",
+                                style = TextStyle(color = colors.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
+                                maxLines = 1
+                            )
+                            BasicText(
+                                text = "Clear all",
+                                style = TextStyle(color = colors.textSecondary, fontSize = 11.5.sp, fontWeight = FontWeight.Medium),
+                                maxLines = 1,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable {
+                                        scope.launch {
+                                            libraryStore.clearYouTubeSearchHistory()
+                                            searchHistory = emptyList()
+                                        }
+                                    }
+                                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                    items(searchHistory, key = { it }) { itemQuery ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable {
+                                    query = itemQuery
+                                    submitQuery(itemQuery)
+                                }
+                                .padding(horizontal = 8.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Image(
+                                painter = painterResource(CoreUiR.drawable.ic_m3_history),
+                                contentDescription = null,
+                                colorFilter = ColorFilter.tint(colors.textSecondary),
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            BasicText(
+                                text = itemQuery,
+                                style = TextStyle(color = colors.text, fontSize = 13.5.sp),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(CircleShape)
+                                    .clickable {
+                                        scope.launch {
+                                            searchHistory = libraryStore.removeYouTubeSearchHistory(itemQuery)
+                                        }
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                BasicText(
+                                    text = "✕",
+                                    style = TextStyle(color = colors.textSecondary, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
-                            .size(52.dp)
-                            .clip(CircleShape)
-                            .background(FreedomPalette.DangerRed.copy(alpha = 0.14f)),
-                        contentAlignment = Alignment.Center
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(colors.surfaceContainer)
+                            .padding(24.dp)
                     ) {
-                        Image(
-                            painter = painterResource(CoreUiR.drawable.ic_m3_play),
-                            contentDescription = null,
-                            colorFilter = ColorFilter.tint(FreedomPalette.DangerRed),
-                            modifier = Modifier.size(24.dp)
+                        Box(
+                            modifier = Modifier
+                                .size(52.dp)
+                                .clip(CircleShape)
+                                .background(FreedomPalette.DangerRed.copy(alpha = 0.14f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(
+                                painter = painterResource(CoreUiR.drawable.ic_m3_play),
+                                contentDescription = null,
+                                colorFilter = ColorFilter.tint(FreedomPalette.DangerRed),
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        BasicText(
+                            text = "Search or Paste a YouTube Link",
+                            style = TextStyle(color = colors.text, fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        BasicText(
+                            text = "Streams are extracted on-device and protected by Privacy Mode.",
+                            style = TextStyle(color = colors.textSecondary, fontSize = 12.sp),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
-                    Spacer(modifier = Modifier.height(12.dp))
-                    BasicText(
-                        text = "Search or Paste a YouTube Link",
-                        style = TextStyle(color = colors.text, fontSize = 15.sp, fontWeight = FontWeight.Bold),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    BasicText(
-                        text = "Streams are extracted on-device and protected by Privacy Mode.",
-                        style = TextStyle(color = colors.textSecondary, fontSize = 12.sp),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
                 }
             }
         } else {
@@ -436,7 +509,7 @@ fun YouTubeHubScreen(
                 contentPadding = PaddingValues(
                     start = 14.dp,
                     end = 14.dp,
-                    top = 8.dp,
+                    top = 6.dp,
                     bottom = if (isMiniPlayerVisible) 84.dp else 20.dp
                 ),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -449,6 +522,28 @@ fun YouTubeHubScreen(
                         onMoreClick = { menuTargetItem = item },
                         onClick = { resolveAndPlay(item.url, item.videoId) }
                     )
+                }
+                if (hasMoreResults) {
+                    item(key = "yt_load_more") {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp)
+                                .clip(CircleShape)
+                                .background(colors.surfaceContainer)
+                                .border(1.dp, colors.outlineVariant.copy(alpha = 0.25f), CircleShape)
+                                .clickable(enabled = !isLoadingMore) { loadMoreResults() }
+                                .padding(vertical = 12.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            BasicText(
+                                text = if (isLoadingMore) "Loading more..." else "Load More Results (${results.size} loaded)",
+                                style = TextStyle(color = colors.text, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -547,8 +642,8 @@ private fun YouTubeSearchResultCard(
     ) {
         Box(
             modifier = Modifier
-                .width(124.dp)
-                .height(70.dp)
+                .width(138.dp)
+                .height(78.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .background(colors.surface),
             contentAlignment = Alignment.Center
@@ -615,7 +710,7 @@ private fun YouTubeSearchResultCard(
             if (meta.isNotEmpty()) {
                 BasicText(
                     text = meta,
-                    style = TextStyle(color = colors.textSecondary, fontSize = 11.sp),
+                    style = TextStyle(color = colors.textSecondary, fontSize = 11.5.sp),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -823,5 +918,35 @@ private fun formatViewCount(views: Long): String {
         views >= 1_000_000L -> String.format("%.1fM views", views / 1_000_000.0)
         views >= 1_000L -> String.format("%.1fK views", views / 1_000.0)
         else -> "$views views"
+    }
+}
+
+@Composable
+private fun ClipboardGlyph(
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val strokePx = 1.6.dp.toPx()
+        val w = size.width
+        val h = size.height
+        val clipW = w * 0.42f
+        val clipH = h * 0.18f
+        // Board body
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(w * 0.14f, h * 0.16f),
+            size = Size(w * 0.72f, h * 0.76f),
+            cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
+            style = Stroke(width = strokePx)
+        )
+        // Top clip
+        drawRoundRect(
+            color = color,
+            topLeft = Offset((w - clipW) / 2f, h * 0.06f),
+            size = Size(clipW, clipH),
+            cornerRadius = CornerRadius(1.2.dp.toPx(), 1.2.dp.toPx()),
+            style = Stroke(width = strokePx)
+        )
     }
 }

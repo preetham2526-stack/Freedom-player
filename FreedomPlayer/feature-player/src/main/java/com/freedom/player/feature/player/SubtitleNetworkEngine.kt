@@ -126,7 +126,7 @@ internal suspend fun searchYouTubeCaptionsWithStatus(
             })
         }
 
-        val searchConn = (searchUrl.openConnection() as HttpURLConnection).apply {
+        val searchConn = com.freedom.player.core.network.NetworkPrivacyHttp.openHttpConnection(searchUrl).apply {
             requestMethod = "POST"
             setRequestProperty("Content-Type", "application/json")
             setRequestProperty("User-Agent", "com.google.android.youtube/19.09.37 (Linux; U; Android 13) gzip")
@@ -197,7 +197,7 @@ internal suspend fun searchYouTubeCaptionsWithStatus(
                 })
             }
 
-            val playerConn = (playerUrl.openConnection() as HttpURLConnection).apply {
+            val playerConn = com.freedom.player.core.network.NetworkPrivacyHttp.openHttpConnection(playerUrl).apply {
                 requestMethod = "POST"
                 setRequestProperty("Content-Type", "application/json")
                 setRequestProperty("User-Agent", "com.google.android.youtube/19.09.37 (Linux; U; Android 13) gzip")
@@ -312,7 +312,7 @@ internal fun queryOpenSubtitlesEndpointWithStatus(urlString: String): SubtitleSe
     if (!NetworkPrivacyGate.isAllowed()) {
         return SubtitleSearchOutcome.Error("Privacy Mode is active: external network search is blocked.")
     }
-    val conn = (URL(urlString).openConnection() as HttpURLConnection).apply {
+    val conn = com.freedom.player.core.network.NetworkPrivacyHttp.openHttpConnection(URL(urlString)).apply {
         setRequestProperty("User-Agent", "TemporaryUserAgent")
         connectTimeout = 8000
         readTimeout = 8000
@@ -384,7 +384,7 @@ internal suspend fun downloadAndApplySubtitle(
             rawBase.substringBeforeLast(".")
         }.ifBlank { "subtitle" }
         val destFile = File(subDir, "sub_${System.currentTimeMillis()}_${cleanName}.$ext")
-        val conn = (URL(item.downloadUrl).openConnection() as HttpURLConnection).apply {
+        val conn = com.freedom.player.core.network.NetworkPrivacyHttp.openHttpConnection(URL(item.downloadUrl)).apply {
             setRequestProperty("User-Agent", "TemporaryUserAgent")
             connectTimeout = 10000
             readTimeout = 10000
@@ -441,7 +441,7 @@ internal suspend fun downloadSubtitleOnly(
             rawBase.substringBeforeLast(".")
         }.ifBlank { "subtitle" }
         val fileName = "${cleanName}.$ext"
-        val conn = (URL(item.downloadUrl).openConnection() as HttpURLConnection).apply {
+        val conn = com.freedom.player.core.network.NetworkPrivacyHttp.openHttpConnection(URL(item.downloadUrl)).apply {
             setRequestProperty("User-Agent", "TemporaryUserAgent")
             connectTimeout = 10000
             readTimeout = 10000

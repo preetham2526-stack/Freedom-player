@@ -436,11 +436,17 @@ fun PlayerScreen(
                 playerState.positionMs = 0L
                 playerState.durationMs = 0L
                 playerState.hasSignaledEnd = false
-                playerState.embeddedChapters = emptyList()
+                val ytChapters = com.freedom.player.core.network.youtube.YouTubeSessionStore
+                    .getSession(newPath)?.resolved?.chapters?.map { ch ->
+                        com.freedom.player.core.playback.MpvChapter(title = ch.title, timeMs = ch.startTimeMs)
+                    }.orEmpty()
+                playerState.embeddedChapters = ytChapters
                 playerState.overrideEmbeddedChapters = false
-                playerState.chapters = emptyList()
-                playerState.bookmarks = store.getBookmarks(newPath)
-                playerState.customChapters = store.getCustomChapters(newPath)
+                playerState.chapters = ytChapters
+                val storageKey = com.freedom.player.core.network.youtube.YouTubeSessionStore
+                    .getStableStorageKey(newPath) ?: newPath
+                playerState.bookmarks = store.getBookmarks(storageKey)
+                playerState.customChapters = store.getCustomChapters(storageKey)
                 playerState.refreshEffectiveChapters()
                 // Option A: Clean Auto-Reset - Every new video starts at 0° unflipped
                 playerState.resetRotationAndFlip(showFeedback = false)
@@ -868,16 +874,22 @@ fun PlayerScreen(
                 store.setLastPlayed(newPath, newTitle)
                 store.recordPlaybackStart(newPath, newTitle, durationMs)
             }
-            playerState.embeddedChapters = emptyList()
+            val ytChapters = com.freedom.player.core.network.youtube.YouTubeSessionStore
+                .getSession(newPath)?.resolved?.chapters?.map { ch ->
+                    com.freedom.player.core.playback.MpvChapter(title = ch.title, timeMs = ch.startTimeMs)
+                }.orEmpty()
+            playerState.embeddedChapters = ytChapters
             playerState.overrideEmbeddedChapters = false
-            playerState.chapters = emptyList()
+            playerState.chapters = ytChapters
             playerState.videoTitle = newTitle
             playerState.videoPath = newPath
             playerState.positionMs = resumeMs
             playerState.durationMs = 0L
             playerState.hasSignaledEnd = false
-            playerState.bookmarks = store.getBookmarks(newPath)
-            playerState.customChapters = store.getCustomChapters(newPath)
+            val storageKey = com.freedom.player.core.network.youtube.YouTubeSessionStore
+                .getStableStorageKey(newPath) ?: newPath
+            playerState.bookmarks = store.getBookmarks(storageKey)
+            playerState.customChapters = store.getCustomChapters(storageKey)
             playerState.lastLoadedSubtitlePath = null
             playerState.currentSubtitleTrackId = null
 
@@ -941,13 +953,15 @@ fun PlayerScreen(
         val curPath = playerState.videoPath
         val ytSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(curPath)
         if (ytSession != null) {
-            if (ytSession.resolved.chapters.isNotEmpty() && playerState.chapters.isEmpty()) {
-                playerState.chapters = ytSession.resolved.chapters.map { ch ->
+            if (ytSession.resolved.chapters.isNotEmpty()) {
+                val ytChapters = ytSession.resolved.chapters.map { ch ->
                     com.freedom.player.core.playback.MpvChapter(
                         title = ch.title,
                         timeMs = ch.startTimeMs
                     )
                 }
+                playerState.embeddedChapters = ytChapters
+                playerState.refreshEffectiveChapters()
             }
             if (ytSession.resolved.captions.isNotEmpty() && com.freedom.player.core.network.NetworkPrivacyGate.isAllowed()) {
                 // Wait until MPV has actually opened the remote stream before calling sub-add
@@ -998,6 +1012,47 @@ fun PlayerScreen(
                 playerState.showToast("Quality: ${newQ.label}")
             }
         }
+        playerState.onSelectYouTubeAudioTrack = { audioIdx ->
+            val curPath = playerState.videoPath ?: videoPath
+            val updated = com.freedom.player.core.network.youtube.YouTubeSessionStore.selectAudioTrack(curPath, audioIdx)
+            val newAudio = updated?.activeAudioTrack
+            if (newAudio != null && com.freedom.player.core.network.NetworkPrivacyGate.isAllowed()) {
+                runCatching {
+                    val count = MPVLib.getPropertyInt("track-list/count") ?: 0
+                    val prevAid = MPVLib.getPropertyInt("aid")
+                    val wasExternal = prevAid != null && (0 until count).any { i ->
+                        MPVLib.getPropertyString("track-list/$i/type") == "audio" &&
+                            MPVLib.getPropertyInt("track-list/$i/id") == prevAid &&
+                            MPVLib.getPropertyBoolean("track-list/$i/external") == true
+                    }
+                    MPVLib.command(
+                        arrayOf(
+                            "audio-add",
+                            newAudio.url,
+                            "select",
+                            newAudio.label,
+                            newAudio.languageCode.ifBlank { "und" }
+                        )
+                    )
+                    if (wasExternal && prevAid != null) {
+                        MPVLib.command(arrayOf("audio-remove", prevAid.toString()))
+                    }
+                    MPVLib.setPropertyBoolean("mute", false)
+                    if (playerState.currentAudioTrackId == null) {
+                        playerState.currentAudioTrackId = prevAid ?: 1
+                    }
+                    playerState.youTubeAudioTrackVersion++
+                    playerState.trackListVersion++
+                }
+                scope.launch {
+                    kotlinx.coroutines.delay(350L)
+                    playerState.getAudioTracks()
+                    playerState.youTubeAudioTrackVersion++
+                    playerState.trackListVersion++
+                }
+                playerState.showToast("Audio: ${newAudio.label}")
+            }
+        }
         playerState.onSelectYouTubeRelatedVideo = { related ->
             if (!com.freedom.player.core.network.NetworkPrivacyGate.isAllowed()) {
                 playerState.showToast("Blocked: Privacy Mode is active")
@@ -1030,6 +1085,39 @@ fun PlayerScreen(
                         }
                     }.onFailure { err ->
                         playerState.showToast(err.message ?: "Failed to load related video")
+                    }
+                }
+            }
+        }
+        playerState.onRefreshExpiredYouTubeStream = { resumePosMs ->
+            val curPath = playerState.videoPath ?: videoPath
+            val ytSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(curPath)
+            if (ytSession != null && com.freedom.player.core.network.NetworkPrivacyGate.isAllowed()) {
+                val targetHeight = ytSession.activeQuality?.height ?: appSettingsState.youtubeDefaultQualityHeight
+                playerState.showToast("Refreshing expired YouTube stream...")
+                scope.launch {
+                    val res = com.freedom.player.core.network.youtube.YouTubeExtractorService.resolveVideo(
+                        urlOrId = ytSession.resolved.canonicalUrl,
+                        preferredMaxHeight = targetHeight,
+                        preferredCodec = appSettingsState.youtubePreferredCodec
+                    )
+                    res.onSuccess { resolved ->
+                        val matchingIdx = resolved.qualities.indexOfFirst { it.height <= targetHeight }
+                            .takeIf { it >= 0 } ?: resolved.defaultQualityIndex
+                        val refreshed = com.freedom.player.core.network.youtube.YouTubeSessionStore
+                            .registerResolvedVideo(resolved, matchingIdx, ytSession.activeAudioTrackIndex)
+                        val newQ = refreshed.activeQuality
+                        if (newQ != null && com.freedom.player.core.network.NetworkPrivacyGate.isAllowed()) {
+                            playerState.videoPath = newQ.videoUrl
+                            runCatching {
+                                MPVLib.setOptionString("start", if (resumePosMs > 0L) (resumePosMs / 1000.0).toString() else "none")
+                                MPVLib.command(arrayOf("loadfile", newQ.videoUrl, "replace"))
+                                MPVLib.setPropertyBoolean("pause", false)
+                                playerState.isPlaying = true
+                            }
+                        }
+                    }.onFailure { err ->
+                        playerState.showToast(err.message ?: "Failed to refresh YouTube stream")
                     }
                 }
             }
@@ -1110,9 +1198,12 @@ fun PlayerScreen(
     )
 
     fun activePath(): String? = playerState.videoPath ?: videoPath
+    fun activeStorageKey(): String? = activePath()?.let {
+        com.freedom.player.core.network.youtube.YouTubeSessionStore.getStableStorageKey(it) ?: it
+    }
 
     fun handleAddBookmark(note: String, posMs: Long = playerState.positionMs) {
-        val path = activePath() ?: return
+        val path = activeStorageKey() ?: return
         scope.launch {
             val bm = store.addBookmark(path, posMs, note)
             val liveBmp = runCatching { `is`.xyz.mpv.MPVLib.grabThumbnail(384) }.getOrNull()
@@ -1127,7 +1218,7 @@ fun PlayerScreen(
     }
 
     fun handleDeleteBookmark(bookmarkId: String) {
-        val path = activePath() ?: return
+        val path = activeStorageKey() ?: return
         scope.launch {
             FrameThumbnailer.deleteBookmarkThumbnail(context, bookmarkId)
             store.removeBookmark(path, bookmarkId)
@@ -1137,7 +1228,7 @@ fun PlayerScreen(
     }
 
     fun handleUpdateBookmark(bookmarkId: String, newPosMs: Long, newNote: String) {
-        val path = activePath() ?: return
+        val path = activeStorageKey() ?: return
         scope.launch {
             store.updateBookmark(path, bookmarkId, newPosMs, newNote)
             playerState.bookmarks = store.getBookmarks(path)
@@ -1146,7 +1237,7 @@ fun PlayerScreen(
     }
 
     fun handleAddChapter(title: String, timeMs: Long = playerState.positionMs) {
-        val path = activePath() ?: return
+        val path = activeStorageKey() ?: return
         scope.launch {
             store.addCustomChapter(path, timeMs, title)
             playerState.customChapters = store.getCustomChapters(path)
@@ -1158,7 +1249,7 @@ fun PlayerScreen(
     }
 
     fun handleDeleteChapter(chapterId: String) {
-        val path = activePath() ?: return
+        val path = activeStorageKey() ?: return
         scope.launch {
             store.removeCustomChapter(path, chapterId)
             playerState.customChapters = store.getCustomChapters(path)
@@ -1168,7 +1259,7 @@ fun PlayerScreen(
     }
 
     fun handleUpdateChapter(chapterId: String, newTimeMs: Long, newTitle: String) {
-        val path = activePath() ?: return
+        val path = activeStorageKey() ?: return
         scope.launch {
             store.updateCustomChapter(path, chapterId, newTimeMs, newTitle)
             playerState.customChapters = store.getCustomChapters(path)
@@ -1178,7 +1269,7 @@ fun PlayerScreen(
     }
 
     fun handleClearCustomChapters() {
-        val path = activePath() ?: return
+        val path = activeStorageKey() ?: return
         scope.launch {
             store.clearCustomChapters(path)
             playerState.customChapters = emptyList()
@@ -1195,7 +1286,7 @@ fun PlayerScreen(
     }
 
     fun handleConvertBookmarksToChapters() {
-        val path = activePath() ?: return
+        val path = activeStorageKey() ?: return
         if (playerState.bookmarks.isEmpty()) {
             playerState.showToast("No bookmarks to convert")
             return

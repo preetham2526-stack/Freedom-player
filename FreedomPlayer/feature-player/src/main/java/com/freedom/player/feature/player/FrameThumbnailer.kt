@@ -43,6 +43,13 @@ object FrameThumbnailer {
         LruCache<String, Long>(500)
     }
 
+    private val storyboardSheetCache: LruCache<String, Bitmap> by lazy {
+        val maxKb = (Runtime.getRuntime().maxMemory() / 1024 / 32).toInt().coerceAtLeast(2048)
+        object : LruCache<String, Bitmap>(maxKb) {
+            override fun sizeOf(key: String, value: Bitmap) = value.byteCount / 1024
+        }
+    }
+
     fun getCachedBitmap(bookmarkId: String?, videoPath: String?, timeMs: Long): Bitmap? {
         val key = if (bookmarkId != null) "bm_$bookmarkId" else "${videoPath}_$timeMs"
         return memoryCache.get(key)
@@ -245,6 +252,28 @@ object FrameThumbnailer {
             }
         }
 
+        // Tier 0: Privacy-gated YouTube chapter preview images & storyboard framesets
+        val isHttpRemote = videoPath.startsWith("http://", ignoreCase = true) ||
+            videoPath.startsWith("https://", ignoreCase = true)
+        if (isHttpRemote && com.freedom.player.core.network.NetworkPrivacyGate.isPrivacyMode.value) {
+            return null
+        }
+        val ytSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(videoPath)
+        if (ytSession != null) {
+            val ytBmp = extractYouTubeThumbnailBlocking(ytSession, timeMs)
+            if (ytBmp != null) {
+                memoryCache.put(key, ytBmp)
+                if (diskCacheFile != null) {
+                    runCatching {
+                        diskCacheFile.outputStream().use { out ->
+                            ytBmp.compress(Bitmap.CompressFormat.JPEG, 85, out)
+                        }
+                    }
+                }
+            }
+            return ytBmp
+        }
+
         // Tier 1: High-fidelity Native FFmpeg Thumbnailer (handles AV1, VP9, HEVC, MKV, WebM)
         // Direct local POSIX file paths only (FFmpeg cannot open Android content:// URIs directly)
         if (!videoPath.startsWith("content://") && NativeThumbnailer.isAvailable()) {
@@ -329,5 +358,65 @@ object FrameThumbnailer {
             }
         }
         return bitmap
+    }
+
+    internal fun extractYouTubeThumbnailBlocking(
+        ytSession: com.freedom.player.core.network.youtube.YouTubePlaybackSession,
+        timeMs: Long
+    ): Bitmap? {
+        if (com.freedom.player.core.network.NetworkPrivacyGate.isPrivacyMode.value) return null
+
+        // 1. Official YouTube chapter thumbnail URL (when timeMs corresponds to a chapter)
+        val matchingChapter = ytSession.resolved.chapters.firstOrNull { ch ->
+            !ch.previewUrl.isNullOrBlank() && kotlin.math.abs(ch.startTimeMs - timeMs) <= 1500L
+        }
+        val previewUrl = matchingChapter?.previewUrl
+        if (!previewUrl.isNullOrBlank()) {
+            val bytes = com.freedom.player.core.network.youtube.YouTubeExtractorService.fetchThumbnailBytesBlocking(previewUrl)
+            val bmp = bytes?.let { runCatching { BitmapFactory.decodeByteArray(it, 0, it.size) }.getOrNull() }
+            if (bmp != null) return bmp
+        }
+
+        // 2. YouTube storyboard sprite-sheet crop (lightweight JPEG/WebP grid)
+        val fs = ytSession.resolved.storyboardFramesets.firstOrNull() ?: return null
+        if (fs.urls.isEmpty() || fs.durationPerFrameMs <= 0 || fs.framesPerPageX <= 0 || fs.framesPerPageY <= 0) {
+            return null
+        }
+        val totalFrames = fs.totalCount.coerceAtLeast(1)
+        val frameIdx = (timeMs.coerceAtLeast(0L) / fs.durationPerFrameMs.toLong())
+            .toInt()
+            .coerceIn(0, totalFrames - 1)
+        val perPage = (fs.framesPerPageX * fs.framesPerPageY).coerceAtLeast(1)
+        val pageIdx = (frameIdx / perPage).coerceIn(0, fs.urls.size - 1)
+        val inPage = frameIdx % perPage
+        val row = inPage / fs.framesPerPageX
+        val col = inPage % fs.framesPerPageX
+        val sheetUrl = fs.urls.getOrNull(pageIdx) ?: return null
+
+        val sheet = storyboardSheetCache.get(sheetUrl) ?: run {
+            val bytes = com.freedom.player.core.network.youtube.YouTubeExtractorService.fetchThumbnailBytesBlocking(sheetUrl)
+                ?: return null
+            val decoded = runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size) }.getOrNull()
+                ?: return null
+            storyboardSheetCache.put(sheetUrl, decoded)
+            decoded
+        }
+
+        val cellW = if (fs.frameWidth > 0 && fs.frameWidth * fs.framesPerPageX <= sheet.width) {
+            fs.frameWidth
+        } else {
+            (sheet.width / fs.framesPerPageX).coerceAtLeast(1)
+        }
+        val cellH = if (fs.frameHeight > 0 && fs.frameHeight * fs.framesPerPageY <= sheet.height) {
+            fs.frameHeight
+        } else {
+            (sheet.height / fs.framesPerPageY).coerceAtLeast(1)
+        }
+        val x = (col * cellW).coerceIn(0, (sheet.width - 1).coerceAtLeast(0))
+        val y = (row * cellH).coerceIn(0, (sheet.height - 1).coerceAtLeast(0))
+        val cropW = cellW.coerceAtMost(sheet.width - x)
+        val cropH = cellH.coerceAtMost(sheet.height - y)
+        if (cropW <= 0 || cropH <= 0) return null
+        return runCatching { Bitmap.createBitmap(sheet, x, y, cropW, cropH) }.getOrNull()
     }
 }

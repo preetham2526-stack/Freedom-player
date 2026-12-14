@@ -3410,7 +3410,13 @@ data class FactoryPresetMeta(
     val shortLabel: String,
     val assetPath: String,
     val description: String,
+    val badge: String = "",
     val isDefault: Boolean = false
+)
+
+data class SeedPresetMeta(
+    val name: String,
+    val assetPath: String
 )
 
 /**
@@ -3418,38 +3424,56 @@ data class FactoryPresetMeta(
  */
 object StudioTemplates {
 
-    const val PRESET_PILL_YOUTUBE = "Pill YouTube"
-    const val PRESET_CLEAN_YOUTUBE = "Clean YouTube"
+    const val PRESET_PILL_YOUTUBE = "Youtube PILL"
+    const val PRESET_CLEAN_YOUTUBE = "Youtube Clean"
     const val PRESET_LEGACY_MX = "Legacy MX Player"
+    const val PRESET_MODERN_MX = "Modern MX Player"
     const val PRESET_BLANK = "Blank Canvas"
     const val DEFAULT_PRESET_NAME = PRESET_PILL_YOUTUBE
 
     val FACTORY_PRESETS: List<FactoryPresetMeta> = listOf(
         FactoryPresetMeta(
             name = PRESET_PILL_YOUTUBE,
-            shortLabel = "Pill YT",
-            assetPath = "presets/pill_youtube.json",
+            shortLabel = "YT PILL",
+            assetPath = "presets/youtube_pill.json",
             description = "Modern capsule pills, frameless swipe HUDs, and balanced YouTube-style controls.",
+            badge = "DEFAULT",
             isDefault = true
         ),
         FactoryPresetMeta(
             name = PRESET_CLEAN_YOUTUBE,
-            shortLabel = "Clean YT",
-            assetPath = "presets/clean_youtube.json",
-            description = "Sleek open YouTube layout with signature crimson seekbar and minimal clutter."
+            shortLabel = "YT Clean",
+            assetPath = "presets/youtube_clean.json",
+            description = "Sleek open YouTube layout with signature crimson seekbar and minimal clutter.",
+            badge = "OPEN"
         ),
         FactoryPresetMeta(
             name = PRESET_LEGACY_MX,
             shortLabel = "Legacy MX",
             assetPath = "presets/legacy_mx_player.json",
-            description = "Classic MX-inspired layout with framed seekbar, full system bars, and familiar tools."
+            description = "Classic MX-inspired layout with thick blue seekbar, full system bars, and familiar tools.",
+            badge = "CLASSIC"
+        ),
+        FactoryPresetMeta(
+            name = PRESET_MODERN_MX,
+            shortLabel = "Modern MX",
+            assetPath = "presets/modern_mx_player.json",
+            description = "Refreshed frameless MX layout with mpv-android seekbar, full system bars, and sleek controls.",
+            badge = "MODERN"
         )
+    )
+
+    val EXTRA_SEED_PRESETS: List<SeedPresetMeta> = listOf(
+        SeedPresetMeta(name = "Eno", assetPath = "presets/eno.json"),
+        SeedPresetMeta(name = "Apple Pill", assetPath = "presets/apple_pill.json"),
+        SeedPresetMeta(name = "Reputation", assetPath = "presets/reputation.json")
     )
 
     val FACTORY_PRESET_NAMES: List<String> = listOf(
         PRESET_PILL_YOUTUBE,
         PRESET_CLEAN_YOUTUBE,
         PRESET_LEGACY_MX,
+        PRESET_MODERN_MX,
         PRESET_BLANK
     )
 
@@ -3468,9 +3492,18 @@ object StudioTemplates {
         }
     }
 
+    private fun resolveCanonicalFactoryName(name: String): String = when (name.lowercase()) {
+        "pill youtube", "pill_youtube", PRESET_PILL_YOUTUBE.lowercase() -> PRESET_PILL_YOUTUBE
+        "clean youtube", "clean_youtube", PRESET_CLEAN_YOUTUBE.lowercase() -> PRESET_CLEAN_YOUTUBE
+        "legacy mx player", "legacy_mx_player", PRESET_LEGACY_MX.lowercase() -> PRESET_LEGACY_MX
+        "modern mx player", "modern_mx_player", "modern_mx", PRESET_MODERN_MX.lowercase() -> PRESET_MODERN_MX
+        else -> name
+    }
+
     fun loadFactoryPreset(name: String, context: Context? = appContext): StudioLayoutConfig {
-        presetCache[name]?.let { return it }
-        val meta = FACTORY_PRESETS.firstOrNull { it.name.equals(name, ignoreCase = true) }
+        val canonical = resolveCanonicalFactoryName(name)
+        presetCache[canonical]?.let { return it }
+        val meta = FACTORY_PRESETS.firstOrNull { it.name.equals(canonical, ignoreCase = true) }
         val ctx = context ?: appContext
         if (meta != null && ctx != null) {
             val loaded = runCatching {
@@ -3486,10 +3519,26 @@ object StudioTemplates {
                 return loaded
             }
         }
-        return when (name.lowercase()) {
+        return when (canonical.lowercase()) {
             PRESET_CLEAN_YOUTUBE.lowercase(), "bottom" -> cloneClassicBottom()
             PRESET_LEGACY_MX.lowercase(), "minimalist" -> cloneClassicCenter()
             else -> cloneClassicCenter()
+        }
+    }
+
+    fun loadExtraSeedPresets(context: Context? = appContext): List<NamedStudioPreset> {
+        val ctx = context ?: appContext ?: return emptyList()
+        return EXTRA_SEED_PRESETS.mapNotNull { meta ->
+            runCatching {
+                ctx.assets.open(meta.assetPath).bufferedReader().use { it.readText() }.let { raw ->
+                    val parsed = presetJson.decodeFromString(NamedStudioPreset.serializer(), raw)
+                    NamedStudioPreset(
+                        name = meta.name,
+                        createdAtMs = parsed.createdAtMs,
+                        config = parsed.config.ensureMigrated().withEnforcedIndestructibles()
+                    )
+                }
+            }.getOrNull()
         }
     }
 
@@ -3501,6 +3550,9 @@ object StudioTemplates {
 
     fun cloneLegacyMxPlayer(context: Context? = appContext): StudioLayoutConfig =
         loadFactoryPreset(PRESET_LEGACY_MX, context)
+
+    fun cloneModernMxPlayer(context: Context? = appContext): StudioLayoutConfig =
+        loadFactoryPreset(PRESET_MODERN_MX, context)
 
     fun cloneClassicCenter(): StudioLayoutConfig {
         val topSec = StudioSection(
@@ -3660,8 +3712,9 @@ object StudioTemplates {
     }
 
     fun starterForPreset(preset: String): StudioLayoutConfig = when (preset.lowercase()) {
-        PRESET_CLEAN_YOUTUBE.lowercase(), "clean_youtube", "bottom" -> cloneCleanYouTube()
+        PRESET_CLEAN_YOUTUBE.lowercase(), "clean youtube", "clean_youtube", "bottom" -> cloneCleanYouTube()
         PRESET_LEGACY_MX.lowercase(), "legacy_mx_player", "minimalist" -> cloneLegacyMxPlayer()
+        PRESET_MODERN_MX.lowercase(), "modern_mx_player", "modern_mx" -> cloneModernMxPlayer()
         "blank", "empty", PRESET_BLANK.lowercase() -> cloneBlank()
         else -> clonePillYouTube()
     }

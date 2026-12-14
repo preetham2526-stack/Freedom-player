@@ -339,19 +339,40 @@ class MediaLibraryStore(private val context: Context) {
         return base
     }
 
+    @Volatile
+    private var hasHydratedSavedPresets: Boolean = false
+
     fun getSavedStudioPresets(): List<NamedStudioPreset> {
+        hasHydratedSavedPresets = true
         val raw = fastPrefs.getString("saved_studio_presets_json", null)
-        if (!raw.isNullOrBlank()) {
-            return runCatching { json.decodeFromString<List<NamedStudioPreset>>(raw) }.getOrDefault(emptyList())
+        val existing = if (!raw.isNullOrBlank()) {
+            runCatching { json.decodeFromString<List<NamedStudioPreset>>(raw) }.getOrDefault(emptyList())
+        } else {
+            val legacy = cachedAppSettings?.savedStudioPresets ?: emptyList()
+            if (legacy.isNotEmpty()) {
+                saveSavedStudioPresets(legacy)
+            }
+            legacy
         }
-        val legacy = cachedAppSettings?.savedStudioPresets ?: emptyList()
-        if (legacy.isNotEmpty()) {
-            saveSavedStudioPresets(legacy)
+        if (!fastPrefs.getBoolean("seeded_extra_presets_v1", false)) {
+            val seeds = StudioTemplates.loadExtraSeedPresets(context)
+            if (seeds.isNotEmpty()) {
+                val merged = existing.toMutableList()
+                seeds.forEach { seed ->
+                    if (merged.none { it.name.equals(seed.name, ignoreCase = true) }) {
+                        merged.add(seed)
+                    }
+                }
+                saveSavedStudioPresets(merged)
+                fastPrefs.edit().putBoolean("seeded_extra_presets_v1", true).apply()
+                return merged
+            }
         }
-        return legacy
+        return existing
     }
 
     fun saveSavedStudioPresets(presets: List<NamedStudioPreset>) {
+        hasHydratedSavedPresets = true
         val encoded = runCatching { json.encodeToString(presets) }.getOrNull() ?: return
         fastPrefs.edit().putString("saved_studio_presets_json", encoded).apply()
     }
@@ -366,6 +387,7 @@ class MediaLibraryStore(private val context: Context) {
         val FAVORITE_FOLDERS = stringPreferencesKey("favorite_folders")
         val FAVORITE_FILES = stringPreferencesKey("favorite_files")
         val FAVORITE_TITLES = stringPreferencesKey("favorite_titles_v1")
+        val YOUTUBE_SEARCH_HISTORY = stringPreferencesKey("youtube_search_history_v1")
         val EQUALIZER_PRESET = stringPreferencesKey("equalizer_preset")
         val FOLDER_SORT_MODE = stringPreferencesKey("folder_sort_mode")
         val FOLDER_SORT_ASC = booleanPreferencesKey("folder_sort_asc")
@@ -693,9 +715,9 @@ class MediaLibraryStore(private val context: Context) {
             parsed
         }
         var merged = base
-        if (base.savedStudioPresets.isEmpty()) {
+        if (base.savedStudioPresets.isEmpty() || !fastPrefs.getBoolean("seeded_extra_presets_v1", false)) {
             val presets = getSavedStudioPresets()
-            if (presets.isNotEmpty()) {
+            if (presets.isNotEmpty() || hasHydratedSavedPresets) {
                 merged = merged.copy(savedStudioPresets = presets)
             }
         }
@@ -713,7 +735,7 @@ class MediaLibraryStore(private val context: Context) {
     suspend fun setAppSettings(settings: AppSettings) {
         cachedAppSettings = settings
         _appSettingsEvents.tryEmit(settings)
-        if (settings.savedStudioPresets.isNotEmpty()) {
+        if (settings.savedStudioPresets.isNotEmpty() || hasHydratedSavedPresets) {
             saveSavedStudioPresets(settings.savedStudioPresets)
         }
         // Save lean app_settings_json without bloated presets array to guarantee <2ms cold-start parsing
@@ -843,6 +865,36 @@ class MediaLibraryStore(private val context: Context) {
         val current = getFavoriteTitles().toMutableMap()
         current[path] = title
         context.dataStore.edit { it[Keys.FAVORITE_TITLES] = json.encodeToString(current) }
+    }
+
+    suspend fun getYouTubeSearchHistory(): List<String> {
+        val raw = context.dataStore.data.first()[Keys.YOUTUBE_SEARCH_HISTORY] ?: return emptyList()
+        return runCatching { json.decodeFromString<List<String>>(raw) }.getOrDefault(emptyList())
+    }
+
+    suspend fun addYouTubeSearchHistory(query: String, maxEntries: Int = 15): List<String> {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return getYouTubeSearchHistory()
+        val updated = buildList {
+            add(trimmed)
+            getYouTubeSearchHistory().forEach { existing ->
+                if (!existing.equals(trimmed, ignoreCase = true) && size < maxEntries) {
+                    add(existing)
+                }
+            }
+        }
+        context.dataStore.edit { it[Keys.YOUTUBE_SEARCH_HISTORY] = json.encodeToString(updated) }
+        return updated
+    }
+
+    suspend fun removeYouTubeSearchHistory(query: String): List<String> {
+        val updated = getYouTubeSearchHistory().filterNot { it.equals(query, ignoreCase = true) }
+        context.dataStore.edit { it[Keys.YOUTUBE_SEARCH_HISTORY] = json.encodeToString(updated) }
+        return updated
+    }
+
+    suspend fun clearYouTubeSearchHistory() {
+        context.dataStore.edit { it.remove(Keys.YOUTUBE_SEARCH_HISTORY) }
     }
 
     var activePlayQueue: com.freedom.player.core.data.model.PlayQueue? = null

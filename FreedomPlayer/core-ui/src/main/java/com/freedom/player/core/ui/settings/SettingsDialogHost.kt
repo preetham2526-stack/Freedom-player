@@ -1518,7 +1518,7 @@ fun SettingsDialogHost(
     if (dialogState.showResetCustomLayoutDialog) {
         MorpheConfirmationDialog(
             title = "Reset Custom Layout?",
-            message = "Are you sure you want to reset your Mode 5 custom layout back to Pill YouTube default? All customized button tokens will be reverted.",
+            message = "Are you sure you want to reset your Mode 5 custom layout back to ${StudioTemplates.DEFAULT_PRESET_NAME} default? All customized button tokens will be reverted.",
             confirmButtonText = "RESET TO DEFAULT",
             isDestructive = true,
             onConfirm = {

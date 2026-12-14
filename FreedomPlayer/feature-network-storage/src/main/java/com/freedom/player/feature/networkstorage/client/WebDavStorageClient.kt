@@ -26,7 +26,7 @@ class WebDavStorageClient(
     private val loopbackStreamServer: WebDavLoopbackStreamServer? = null
 ) : INetworkStorageClient {
 
-    private val client = OkHttpClient.Builder()
+    private val client = com.freedom.player.core.network.NetworkPrivacyHttp.newClientBuilder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .followRedirects(true)

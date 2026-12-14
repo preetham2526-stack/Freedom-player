@@ -20,7 +20,8 @@ sealed class Screen {
         val title: String,
         val path: String,
         val watchState: WatchState,
-        val inPortrait: Boolean = false
+        val inPortrait: Boolean = false,
+        val inYouTubePortrait: Boolean = false
     ) : Screen()
 
     /**

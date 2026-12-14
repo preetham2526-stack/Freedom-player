@@ -1581,13 +1581,18 @@ internal fun RenderStudioActionButton(
             }
         }
         "audio_track" -> {
+            val ytSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(state.videoPath)
+            val ytAudioCount = ytSession?.resolved?.audioTracks?.size ?: 0
             val audioTracks = state.getAudioTracks()
-            val hasMultipleAudio = audioTracks.size > 1
+            val hasMultipleAudio = ytAudioCount > 1 || audioTracks.size > 1
             val isAudioActive = hasMultipleAudio || token.isSimulatingActive
             val contentAlpha = 1.0f
 
             fun cycleAudio() {
-                if (audioTracks.size > 1) {
+                if (ytSession != null && ytAudioCount > 1) {
+                    val nextIdx = (ytSession.activeAudioTrackIndex + 1) % ytAudioCount
+                    state.onSelectYouTubeAudioTrack?.invoke(nextIdx)
+                } else if (audioTracks.size > 1) {
                     MPVLib.command(arrayOf("cycle", "aid"))
                     val updated = state.getAudioTracks().firstOrNull { it.isSelected }
                     val label = updated?.title?.takeIf { it.isNotBlank() } ?: updated?.lang ?: "Track switched"

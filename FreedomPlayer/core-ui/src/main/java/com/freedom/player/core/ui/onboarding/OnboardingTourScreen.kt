@@ -655,10 +655,8 @@ private fun StepPresetPicker(
         } else {
             M3EPlumTokens.Surface
         }
-        val badgeText = when {
-            preset.isDefault -> "DEFAULT"
-            preset.name == StudioTemplates.PRESET_CLEAN_YOUTUBE -> "OPEN"
-            else -> "CLASSIC"
+        val badgeText = preset.badge.ifBlank {
+            if (preset.isDefault) "DEFAULT" else "PRESET"
         }
 
         Column(

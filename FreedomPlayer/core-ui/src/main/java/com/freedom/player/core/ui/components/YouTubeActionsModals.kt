@@ -92,44 +92,27 @@ fun YouTubeDownloadQualityDialog(
 ) {
     val context = LocalContext.current
     val colors = LocalFreedomColors.current
-    val scope = rememberCoroutineScope()
-
-    var isDownloading by remember { mutableStateOf(false) }
-    var progressPercent by remember { mutableStateOf(0) }
-    var statusText by remember { mutableStateOf<String?>(null) }
 
     fun startDownload(quality: YouTubeQualityOption?) {
-        if (isDownloading) return
         if (NetworkPrivacyGate.isPrivacyMode.value) {
             Toast.makeText(context, "Blocked: Privacy Mode is active 🔒", Toast.LENGTH_SHORT).show()
             return
         }
-        isDownloading = true
-        progressPercent = 0
-        statusText = "Starting download..."
-        scope.launch {
-            val res = YouTubeDownloaderService.downloadYouTubeMedia(
-                context = context,
-                resolved = resolved,
-                quality = quality,
-                onProgress = { pct, status ->
-                    progressPercent = pct
-                    statusText = status
-                }
-            )
-            isDownloading = false
-            res.onSuccess { file ->
-                Toast.makeText(context, "Saved: ${file.name}", Toast.LENGTH_LONG).show()
-                onDismiss()
-            }.onFailure { err ->
-                val msg = err.message ?: "Download failed"
-                statusText = msg
-                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-            }
+        val res = YouTubeDownloaderService.enqueueBackgroundDownload(
+            context = context,
+            resolved = resolved,
+            quality = quality
+        )
+        res.onSuccess {
+            val label = quality?.label ?: "Audio (.m4a)"
+            Toast.makeText(context, "Downloading $label in notification", Toast.LENGTH_SHORT).show()
+            onDismiss()
+        }.onFailure { err ->
+            Toast.makeText(context, err.message ?: "Download blocked", Toast.LENGTH_SHORT).show()
         }
     }
 
-    Dialog(onDismissRequest = { if (!isDownloading) onDismiss() }) {
+    Dialog(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth(0.94f)
@@ -175,49 +158,6 @@ fun YouTubeDownloadQualityDialog(
                 }
             }
 
-            if (statusText != null) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(colors.surface)
-                        .padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        BasicText(
-                            text = statusText ?: "",
-                            style = TextStyle(color = colors.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
-                        BasicText(
-                            text = "${progressPercent}%",
-                            style = TextStyle(color = colors.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(6.dp)
-                            .clip(CircleShape)
-                            .background(colors.surfaceContainer)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth((progressPercent / 100f).coerceIn(0f, 1f))
-                                .fillMaxHeight()
-                                .clip(CircleShape)
-                                .background(colors.accent)
-                        )
-                    }
-                }
-            }
-
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -231,7 +171,7 @@ fun YouTubeDownloadQualityDialog(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(18.dp))
                             .background(colors.surface)
-                            .clickable(enabled = !isDownloading) { startDownload(q) }
+                            .clickable { startDownload(q) }
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -284,7 +224,7 @@ fun YouTubeDownloadQualityDialog(
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(18.dp))
                                 .background(colors.surface)
-                                .clickable(enabled = !isDownloading) { startDownload(null) }
+                                .clickable { startDownload(null) }
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
@@ -326,11 +266,11 @@ fun YouTubeDownloadQualityDialog(
                     modifier = Modifier
                         .clip(CircleShape)
                         .background(colors.surface)
-                        .clickable(enabled = !isDownloading) { onDismiss() }
+                        .clickable { onDismiss() }
                         .padding(horizontal = 18.dp, vertical = 10.dp)
                 ) {
                     BasicText(
-                        text = if (isDownloading) "Downloading..." else "Close",
+                        text = "Close",
                         style = TextStyle(color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
                         maxLines = 1
                     )

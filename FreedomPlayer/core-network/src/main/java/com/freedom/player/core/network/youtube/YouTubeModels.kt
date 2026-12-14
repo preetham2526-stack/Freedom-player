@@ -22,9 +22,33 @@ data class YouTubeQualityOption(
 )
 
 @Serializable
+data class YouTubeAudioTrack(
+    val id: String,
+    val label: String,
+    val languageCode: String = "",
+    val trackType: String = "",
+    val url: String,
+    val m4aUrl: String? = null,
+    val codecLabel: String = "",
+    val isOriginal: Boolean = false
+)
+
+@Serializable
 data class YouTubeChapter(
     val title: String,
-    val startTimeMs: Long
+    val startTimeMs: Long,
+    val previewUrl: String? = null
+)
+
+@Serializable
+data class YouTubeStoryboardFrameset(
+    val urls: List<String>,
+    val frameWidth: Int,
+    val frameHeight: Int,
+    val totalCount: Int,
+    val durationPerFrameMs: Int,
+    val framesPerPageX: Int,
+    val framesPerPageY: Int
 )
 
 @Serializable
@@ -47,11 +71,16 @@ data class YouTubeResolvedVideo(
     val qualities: List<YouTubeQualityOption>,
     val defaultQualityIndex: Int = 0,
     val captions: List<YouTubeCaption> = emptyList(),
+    val audioTracks: List<YouTubeAudioTrack> = emptyList(),
     val chapters: List<YouTubeChapter> = emptyList(),
+    val storyboardFramesets: List<YouTubeStoryboardFrameset> = emptyList(),
     val relatedVideos: List<YouTubeSearchItem> = emptyList(),
     val isLive: Boolean = false,
     val hlsUrl: String? = null,
-    val audioOnlyUrl: String? = null
+    val audioOnlyUrl: String? = null,
+    val description: String = "",
+    val viewCount: Long = -1L,
+    val uploadDateText: String = ""
 ) {
     val activeDefaultQuality: YouTubeQualityOption?
         get() = qualities.getOrNull(defaultQualityIndex) ?: qualities.firstOrNull()

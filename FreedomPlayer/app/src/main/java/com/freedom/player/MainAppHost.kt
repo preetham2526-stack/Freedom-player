@@ -533,9 +533,11 @@ fun MainAppHost(
         }
         val livePrivacyMode by com.freedom.player.core.network.NetworkPrivacyGate.isPrivacyMode.collectAsState()
         LaunchedEffect(appSettings.privacyMode, livePrivacyMode) {
-            if (appSettings.privacyMode || livePrivacyMode) {
+            val privacyActive = appSettings.privacyMode || livePrivacyMode
+            if (privacyActive) {
                 castController?.stopCasting()
                 networkStorageManager.stopActiveLoopbackServers()
+                com.freedom.player.core.network.youtube.YouTubeDownloaderService.cancelAllDownloads(context)
                 YouTubeSessionStore.clear()
                 val activePath = activePlayerParams?.videoPath ?: (currentScreen as? Screen.Player)?.videoPath
                 if (activePath != null && com.freedom.player.core.network.NetworkPrivacyGate.isRemoteUri(activePath)) {
@@ -548,6 +550,13 @@ fun MainAppHost(
                     if (currentScreen is Screen.Player) {
                         currentScreen = Screen.Browser
                     }
+                }
+            } else if (MpvInitializer.isReady()) {
+                runCatching {
+                    MPVLib.setOptionString("network", "yes")
+                    MPVLib.setOptionString("demuxer-lavf-o", "")
+                    MPVLib.setOptionString("tls-verify", "no")
+                    MPVLib.setOptionString("user-agent", "FreedomPlayer")
                 }
             }
         }
@@ -580,7 +589,24 @@ fun MainAppHost(
                 ).show()
                 return
             }
-            if (YouTubeUrlParser.isYouTubeUrl(path) && YouTubeSessionStore.getSession(path) == null) {
+            if (YouTubeUrlParser.isYouTubeUrl(path)) {
+                val cachedSession = YouTubeSessionStore.getSession(path)
+                val cachedQuality = cachedSession?.activeQuality
+                if (cachedSession != null && !cachedSession.isExpired() && cachedQuality != null) {
+                    registerYouTubeStreamMappings(cachedSession.resolved)
+                    playVideo(
+                        title = cachedSession.resolved.title,
+                        path = cachedQuality.videoUrl,
+                        startInPortrait = true,
+                        startInYouTubePortrait = true,
+                        forcePlay = forcePlay,
+                        mediaId = mediaId,
+                        dateModifiedMs = dateModifiedMs,
+                        explicitStartPositionMs = explicitStartPositionMs,
+                        preserveWatchHistory = preserveWatchHistory
+                    )
+                    return
+                }
                 android.widget.Toast.makeText(
                     context,
                     "Extracting YouTube stream...",
@@ -600,8 +626,8 @@ fun MainAppHost(
                             playVideo(
                                 title = resolved.title,
                                 path = q.videoUrl,
-                                startInPortrait = startInPortrait,
-                                startInYouTubePortrait = startInYouTubePortrait,
+                                startInPortrait = true,
+                                startInYouTubePortrait = true,
                                 forcePlay = forcePlay,
                                 mediaId = mediaId,
                                 dateModifiedMs = dateModifiedMs,
@@ -784,7 +810,13 @@ fun MainAppHost(
                                 currentScreen = Screen.Browser
                             }
                             is SmartResume.Decision.Ask -> {
-                                currentScreen = Screen.Resume(title, path, decision.watchState, inPortrait = startInPortrait)
+                                currentScreen = Screen.Resume(
+                                    title = title,
+                                    path = path,
+                                    watchState = decision.watchState,
+                                    inPortrait = startInPortrait,
+                                    inYouTubePortrait = startInYouTubePortrait
+                                )
                             }
                         }
                     }
@@ -977,6 +1009,25 @@ fun MainAppHost(
                         value = null // Instantly clear previous video thumbnail on track switch
                         val path = curParams?.videoPath
                         if (path != null) {
+                            val ytSession = YouTubeSessionStore.getSession(path)
+                            if (ytSession != null) {
+                                val thumbUrl = ytSession.resolved.thumbnailUrl
+                                if (!thumbUrl.isNullOrBlank() && com.freedom.player.core.network.NetworkPrivacyGate.isAllowed()) {
+                                    val bytes = YouTubeExtractorService.fetchThumbnailBytes(thumbUrl)
+                                    val bmp = bytes?.let {
+                                        kotlinx.coroutines.withContext(Dispatchers.Default) {
+                                            runCatching { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size) }.getOrNull()
+                                        }
+                                    }
+                                    if (bmp != null) {
+                                        value = bmp
+                                    }
+                                }
+                                return@produceState
+                            }
+                            if (isNetworkPath(path) || path.startsWith("yt:")) {
+                                return@produceState
+                            }
                             val cached = ThumbnailEngine.getCachedOrDisk(
                                 context,
                                 curParams.mediaId,
@@ -1207,6 +1258,9 @@ fun MainAppHost(
                                                 )
                                                 scope.launch {
                                                     if (isNetworkPath(newPath)) {
+                                                        YouTubeSessionStore.getSession(newPath)?.resolved?.let { ytResolved ->
+                                                            registerYouTubeStreamMappings(ytResolved)
+                                                        }
                                                         networkStorageManager.recordPlaybackStartedForUri(newPath, 0L)
                                                     } else {
                                                         mediaStore.recordPlaybackStart(newPath, newTitle, 0L)
@@ -1363,7 +1417,13 @@ fun MainAppHost(
                             currentScreen = Screen.Browser
                         },
                         onStartOver = { useByDefault ->
-                            activity?.requestedOrientation = if (screen.inPortrait) {
+                            val ytCachedUrl = if (YouTubeUrlParser.isYouTubeUrl(screen.path)) {
+                                YouTubeSessionStore.getSession(screen.path)?.activeQuality?.videoUrl
+                            } else null
+                            val playPath = ytCachedUrl ?: screen.path
+                            val usePortrait = screen.inPortrait || screen.inYouTubePortrait || ytCachedUrl != null
+                            val useYouTubePortrait = screen.inYouTubePortrait || ytCachedUrl != null
+                            activity?.requestedOrientation = if (usePortrait) {
                                 ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                             } else {
                                 ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
@@ -1371,20 +1431,32 @@ fun MainAppHost(
                             if (useByDefault) {
                                 appSettings = appSettings.copy(resumePlaybackMode = SmartResume.MODE_START_OVER)
                             }
-                            activePlayerParams = ActivePlayerParams(screen.title, screen.path, 0L, startInPortrait = screen.inPortrait)
+                            activePlayerParams = ActivePlayerParams(
+                                videoTitle = screen.title,
+                                videoPath = playPath,
+                                startPositionMs = 0L,
+                                startInPortrait = usePortrait,
+                                startInYouTubePortrait = useYouTubePortrait
+                            )
                             slidingPlayerState.expandImmediate()
                             currentScreen = Screen.Browser
                             scope.launch {
                                 if (useByDefault) mediaStore.setResumePlaybackMode(SmartResume.MODE_START_OVER)
-                                if (isNetworkPath(screen.path)) {
-                                    networkStorageManager.recordPlaybackStartedForUri(screen.path, screen.watchState.durationMs)
+                                if (isNetworkPath(playPath)) {
+                                    networkStorageManager.recordPlaybackStartedForUri(playPath, screen.watchState.durationMs)
                                 } else {
-                                    mediaStore.recordPlaybackStart(screen.path, screen.title, screen.watchState.durationMs)
+                                    mediaStore.recordPlaybackStart(playPath, screen.title, screen.watchState.durationMs)
                                 }
                             }
                         },
                         onResume = { useByDefault ->
-                            activity?.requestedOrientation = if (screen.inPortrait) {
+                            val ytCachedUrl = if (YouTubeUrlParser.isYouTubeUrl(screen.path)) {
+                                YouTubeSessionStore.getSession(screen.path)?.activeQuality?.videoUrl
+                            } else null
+                            val playPath = ytCachedUrl ?: screen.path
+                            val usePortrait = screen.inPortrait || screen.inYouTubePortrait || ytCachedUrl != null
+                            val useYouTubePortrait = screen.inYouTubePortrait || ytCachedUrl != null
+                            activity?.requestedOrientation = if (usePortrait) {
                                 ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                             } else {
                                 ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
@@ -1392,15 +1464,21 @@ fun MainAppHost(
                             if (useByDefault) {
                                 appSettings = appSettings.copy(resumePlaybackMode = SmartResume.MODE_RESUME)
                             }
-                            activePlayerParams = ActivePlayerParams(screen.title, screen.path, screen.watchState.positionMs, startInPortrait = screen.inPortrait)
+                            activePlayerParams = ActivePlayerParams(
+                                videoTitle = screen.title,
+                                videoPath = playPath,
+                                startPositionMs = screen.watchState.positionMs,
+                                startInPortrait = usePortrait,
+                                startInYouTubePortrait = useYouTubePortrait
+                            )
                             slidingPlayerState.expandImmediate()
                             currentScreen = Screen.Browser
                             scope.launch {
                                 if (useByDefault) mediaStore.setResumePlaybackMode(SmartResume.MODE_RESUME)
-                                if (isNetworkPath(screen.path)) {
-                                    networkStorageManager.recordPlaybackStartedForUri(screen.path, screen.watchState.durationMs)
+                                if (isNetworkPath(playPath)) {
+                                    networkStorageManager.recordPlaybackStartedForUri(playPath, screen.watchState.durationMs)
                                 } else {
-                                    mediaStore.recordPlaybackStart(screen.path, screen.title, screen.watchState.durationMs)
+                                    mediaStore.recordPlaybackStart(playPath, screen.title, screen.watchState.durationMs)
                                 }
                             }
                         }

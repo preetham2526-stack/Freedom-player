@@ -36,8 +36,11 @@ class PlayerState(
 
     var pendingPersistentBackgroundPlayEnable by mutableStateOf(false)
     var onSelectYouTubeQuality: ((Int) -> Unit)? = null
+    var onSelectYouTubeAudioTrack: ((Int) -> Unit)? = null
     var onSelectYouTubeRelatedVideo: ((com.freedom.player.core.network.youtube.YouTubeSearchItem) -> Unit)? = null
+    var onRefreshExpiredYouTubeStream: ((Long) -> Unit)? = null
     var resolvingRelatedVideoId by mutableStateOf<String?>(null)
+    var youTubeAudioTrackVersion by mutableIntStateOf(0)
 
     fun updateEffectiveSettings(newSettings: com.freedom.player.core.data.AppSettings) {
         effectiveSettings = newSettings
@@ -933,11 +936,29 @@ class PlayerState(
         if (eventId == MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED) {
             mainHandler.post {
                 val activePath = runCatching { MPVLib.getPropertyString("path") }.getOrNull() ?: videoPath
-                val ytAudio = com.freedom.player.core.network.youtube.YouTubeSessionStore.getAudioUrlForPath(activePath)
-                if (!ytAudio.isNullOrBlank() && com.freedom.player.core.network.NetworkPrivacyGate.isAllowed()) {
-                    runCatching {
-                        MPVLib.command(arrayOf("audio-add", ytAudio, "select"))
+                val ytSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(activePath)
+                if (ytSession != null && com.freedom.player.core.network.NetworkPrivacyGate.isAllowed()) {
+                    val activeYtAudio = ytSession.activeAudioTrack
+                    val shouldAttachExternal = activeYtAudio != null && (
+                        ytSession.activeQuality?.isMuxed != true ||
+                            ytSession.resolved.audioTracks.size > 1 ||
+                            ytSession.activeAudioTrackIndex > 0
+                        )
+                    val ytAudioUrl = if (shouldAttachExternal) {
+                        activeYtAudio?.url ?: ytSession.activeQuality?.audioUrl
+                    } else {
+                        ytSession.activeQuality?.audioUrl
                     }
+                    if (!ytAudioUrl.isNullOrBlank()) {
+                        runCatching {
+                            val labelArg = activeYtAudio?.label?.takeIf { it.isNotBlank() } ?: "Audio"
+                            val langArg = activeYtAudio?.languageCode?.takeIf { it.isNotBlank() } ?: "und"
+                            MPVLib.command(arrayOf("audio-add", ytAudioUrl, "select", labelArg, langArg))
+                            MPVLib.setPropertyBoolean("mute", false)
+                        }
+                    }
+                    youTubeAudioTrackVersion++
+                    trackListVersion++
                 }
                 val nativePaused = MPVLib.getPropertyBoolean("pause") ?: false
                 isPlaying = !nativePaused

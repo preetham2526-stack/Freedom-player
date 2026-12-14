@@ -1,5 +1,5 @@
 {
-    "name": "oppo mx 184",
+    "name": "Legacy MX Player",
     "config": {
         "iconSet": "material3",
         "headerButtonStyle": "glass",
@@ -66,16 +66,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "back",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -95,8 +92,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -105,12 +101,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -174,16 +167,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "spacer_fixed",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -203,8 +193,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -213,12 +202,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -282,16 +268,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "video_title",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -311,8 +294,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -321,12 +303,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -390,16 +369,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "stopper",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -419,8 +395,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -429,12 +404,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -498,16 +470,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "cast",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -527,8 +496,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -537,12 +505,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -606,16 +571,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "spacer_fixed",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -635,8 +597,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -645,12 +606,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -714,16 +672,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "hw_decoder",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -743,8 +698,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -753,12 +707,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -822,16 +773,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "spacer_fixed",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -851,8 +799,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -861,12 +808,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -930,16 +874,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "audio_track",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -959,8 +900,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -969,12 +909,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -1038,16 +975,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "spacer_fixed",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -1067,8 +1001,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -1077,12 +1010,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -1146,16 +1076,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "overflow_menu",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -1175,8 +1102,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -1185,12 +1111,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -1267,16 +1190,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "spacer_fixed",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -1296,8 +1216,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -1306,12 +1225,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -1375,16 +1291,13 @@
                         "tapActionId": null,
                         "longPressActionId": "disabled",
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "lock",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -1404,8 +1317,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -1414,12 +1326,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -1483,16 +1392,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "spacer_fixed",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -1512,8 +1418,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -1522,12 +1427,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -1591,16 +1493,13 @@
                         "tapActionId": null,
                         "longPressActionId": "disabled",
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "prev",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -1620,8 +1519,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -1630,12 +1528,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -1699,16 +1594,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "spacer_fixed",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -1728,8 +1620,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -1738,12 +1629,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -1807,16 +1695,13 @@
                         "tapActionId": null,
                         "longPressActionId": "open_speed",
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "play_pause",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -1836,8 +1721,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -1846,12 +1730,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -1915,16 +1796,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "spacer_fixed",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -1944,8 +1822,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -1954,12 +1831,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -2023,16 +1897,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "next",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -2052,8 +1923,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -2062,12 +1932,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -2131,16 +1998,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "spacer_fixed",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -2160,8 +2024,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -2170,12 +2033,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -2239,16 +2099,13 @@
                         "tapActionId": null,
                         "longPressActionId": "reset_fit",
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "aspect_ratio",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -2268,8 +2125,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -2278,12 +2134,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -2360,16 +2213,13 @@
                         "tapActionId": "disabled",
                         "longPressActionId": "disabled",
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "time_elapsed",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -2389,8 +2239,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -2399,12 +2248,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -2468,16 +2314,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "spacer_fixed",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -2497,8 +2340,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -2507,12 +2349,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -2576,16 +2415,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "seek_bar",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -2605,8 +2441,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -2615,12 +2450,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -2684,16 +2516,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "spacer_fixed",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -2713,8 +2542,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -2723,12 +2551,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -2792,16 +2617,13 @@
                         "tapActionId": null,
                         "longPressActionId": null,
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "time_duration",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -2821,8 +2643,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -2831,12 +2652,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -2913,16 +2731,13 @@
                         "tapActionId": null,
                         "longPressActionId": "disabled",
                         "isSimulatingActive": false,
+                        "qualityDisplayMode": "numbers",
                         "inactiveIconVariant": "clean",
                         "baseId": "quick_actions",
-                        "nestedTokenIds": [
-                        ],
-                        "dropdownLeftTokenIds": [
-                        ],
-                        "dropdownCenterTokenIds": [
-                        ],
-                        "dropdownRightTokenIds": [
-                        ],
+                        "nestedTokenIds": [],
+                        "dropdownLeftTokenIds": [],
+                        "dropdownCenterTokenIds": [],
+                        "dropdownRightTokenIds": [],
                         "leadTokenId": null,
                         "fontColorMode": "white",
                         "isMonospace": false,
@@ -2942,8 +2757,7 @@
                         "islandBorderWidthDp": null,
                         "islandThemeMode": "inherit",
                         "islandFrostedGlass": false,
-                        "nestedTokens": [
-                        ],
+                        "nestedTokens": [],
                         "pillContainerMode": "inherit",
                         "customPillSpec": null,
                         "companionSizeDp": null,
@@ -2952,12 +2766,9 @@
                         "companionIconVariant": null,
                         "companionIconWeight": null,
                         "companionIconScalePercent": null,
-                        "dropdownLeftTokens": [
-                        ],
-                        "dropdownCenterTokens": [
-                        ],
-                        "dropdownRightTokens": [
-                        ],
+                        "dropdownLeftTokens": [],
+                        "dropdownCenterTokens": [],
+                        "dropdownRightTokens": [],
                         "sliderFunction": "volume",
                         "sliderOrientation": "horizontal",
                         "sliderLengthMode": "fixed",
@@ -3062,33 +2873,35 @@
         "defaultSubtitleLanguage": "auto",
         "subtitleFontSize": 40,
         "subtitleTextColor": "#FFFFFF",
-        "subtitleBackgroundOpacity": 0,
+        "subtitleBackgroundOpacity": 32,
+        "subtitleBoxStyle": "pill",
+        "subtitlePillRadiusPercent": 20,
         "subtitleBold": false,
         "subtitleBorderEnabled": true,
+        "subtitleBorderSize": 3,
+        "subtitleShadowEnabled": true,
+        "subtitleAlignment": "center",
+        "subtitleScale": 1.0,
+        "subtitleFitToVideo": true,
         "subtitleAssOverride": "force",
         "subtitleEncoding": "auto",
         "subtitlePosition": 100,
         "subtitleMarginY": 30,
+        "liftSubtitlesAboveControls": true,
+        "subtitleLiftMode": "auto",
+        "subtitleManualLiftAmount": 60,
         "quickActionsStyle": "bubbles",
         "chaptersPanelLayout": "squeeze",
         "portraitSwipeDownAction": "collapse_state_1",
         "inPillActiveIndicatorMigrated": true,
-        "topHeader": [
-        ],
-        "toolShelf": [
-        ],
-        "centerStage": [
-        ],
-        "aboveProgress": [
-        ],
-        "progressBar": [
-        ],
-        "bottomTransport": [
-        ],
-        "leftThumb": [
-        ],
-        "rightThumb": [
-        ]
+        "topHeader": [],
+        "toolShelf": [],
+        "centerStage": [],
+        "aboveProgress": [],
+        "progressBar": [],
+        "bottomTransport": [],
+        "leftThumb": [],
+        "rightThumb": []
     },
     "createdAtMs": 1796131932433
 }

@@ -90,13 +90,33 @@ internal fun AudioSubtitlesCategoryPage(
 // -------------------------------------------------------------------------------------------------
 @Composable
 internal fun AudioTracksMenuPage(state: PlayerState) {
-    // Re-evaluates reactively whenever state.trackListVersion or currentAudioTrackId changes
+    // Re-evaluates reactively whenever state.trackListVersion, currentAudioTrackId, or YT audio track changes
     val audioTracks = remember(state.trackListVersion, state.currentAudioTrackId) {
         state.getAudioTracks()
     }
+    val ytSession = remember(state.videoPath, state.youTubeAudioTrackVersion) {
+        com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(state.videoPath)
+    }
+    val ytAudioTracks = ytSession?.resolved?.audioTracks.orEmpty()
 
     MenuSectionTitle("AUDIO TRACKS")
-    if (audioTracks.isEmpty()) {
+    if (ytSession != null && ytAudioTracks.isNotEmpty()) {
+        val activeYtIdx = ytSession.activeAudioTrackIndex
+        val isMuted = state.currentAudioTrackId == null
+        ytAudioTracks.forEachIndexed { idx, ytTrack ->
+            val subText = listOfNotNull(
+                ytTrack.codecLabel.takeIf { it.isNotBlank() },
+                ytTrack.languageCode.takeIf { it.isNotBlank() }?.uppercase(),
+                if (ytTrack.isOriginal) "Default" else null
+            ).joinToString(" • ").ifBlank { "YouTube Audio" }
+            MenuRadioRow(
+                label = ytTrack.label,
+                subtitle = subText,
+                selected = (!isMuted && idx == activeYtIdx),
+                onSelect = { state.onSelectYouTubeAudioTrack?.invoke(idx) }
+            )
+        }
+    } else if (audioTracks.isEmpty()) {
         MenuRadioRow(
             label = "Default Audio Track",
             selected = (state.currentAudioTrackId != null),

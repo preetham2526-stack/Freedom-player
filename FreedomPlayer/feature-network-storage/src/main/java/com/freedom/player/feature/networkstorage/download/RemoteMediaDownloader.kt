@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit
 
 object RemoteMediaDownloader {
 
-    private val downloadClient = OkHttpClient.Builder()
+    private val downloadClient = com.freedom.player.core.network.NetworkPrivacyHttp.newClientBuilder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .build()

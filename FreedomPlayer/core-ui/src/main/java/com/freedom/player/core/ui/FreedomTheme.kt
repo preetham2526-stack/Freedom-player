@@ -186,7 +186,7 @@ fun getFreedomColors(
             text = Color(0xFFF3F4F6),
             textSecondary = Color(0xFF7D8593),
             accent = Color(0xFFF3F4F6),
-            playerAccent = Color(0xFFF3F4F6),
+            playerAccent = Color(0xFF4FC3F7),
             outlineVariant = Color(0x14FFFFFF),
             onSurfaceVariant = Color(0xFF7D8593)
         )

@@ -132,12 +132,18 @@ DisposableEffect(playerState) {
         playerState.videoHdrType = "SDR"
         playerState.loopingChapterIndex = -1
         playerState.loopingBookmarkId = null
-        playerState.embeddedChapters = emptyList()
+        val activeYtSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(currentVideoPath)
+        val ytEmbeddedChapters = activeYtSession?.resolved?.chapters?.map { ch ->
+            com.freedom.player.core.playback.MpvChapter(title = ch.title, timeMs = ch.startTimeMs)
+        }.orEmpty()
+        playerState.embeddedChapters = ytEmbeddedChapters
         playerState.overrideEmbeddedChapters = false
-        playerState.chapters = emptyList()
+        playerState.chapters = ytEmbeddedChapters
         if (currentVideoPath != null) {
-            playerState.bookmarks = store.getBookmarks(currentVideoPath)
-            playerState.customChapters = store.getCustomChapters(currentVideoPath)
+            val storageKey = com.freedom.player.core.network.youtube.YouTubeSessionStore
+                .getStableStorageKey(currentVideoPath) ?: currentVideoPath
+            playerState.bookmarks = store.getBookmarks(storageKey)
+            playerState.customChapters = store.getCustomChapters(storageKey)
             playerState.refreshEffectiveChapters()
             val watchState = store.getWatchState(currentVideoPath)
             val subToLoad = initialSubtitlePath ?: watchState?.lastSubtitlePath
@@ -153,6 +159,7 @@ DisposableEffect(playerState) {
         var chapterAttempts = 0
         var hasAutoOriented = false
         var hasCapturedThumbnail = false
+        var hasAttemptedStreamRecovery = false
         var tick = 0
         while (isActive) {
             val pos = MPVLib.getPropertyInt("time-pos")
@@ -212,6 +219,19 @@ DisposableEffect(playerState) {
                             playerState.videoPath ?: currentVideoPath,
                             playerState.videoTitle
                         )
+                    }
+                } else if (!hasAttemptedStreamRecovery && !playerState.hasSignaledEnd &&
+                    playerState.loopingChapterIndex == -1 && playerState.loopingBookmarkId == null
+                ) {
+                    val activePath = playerState.videoPath ?: currentVideoPath
+                    val ytSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(activePath)
+                    if (ytSession != null && !ytSession.resolved.isLive && com.freedom.player.core.network.NetworkPrivacyGate.isAllowed()) {
+                        val unexpectedEarlyEof = isEof && dur != null && dur > 0 && playerState.positionMs < (dur * 1000L - 15_000L)
+                        val idleAbortOnLoad = (dur == null || dur <= 0) && tick >= 6 && (MPVLib.getPropertyBoolean("idle-active") == true)
+                        if (unexpectedEarlyEof || idleAbortOnLoad) {
+                            hasAttemptedStreamRecovery = true
+                            playerState.onRefreshExpiredYouTubeStream?.invoke(playerState.positionMs.coerceAtLeast(0L))
+                        }
                     }
                 }
             }

@@ -119,14 +119,17 @@ cd FreedomPlayer
 ./gradlew :feature-player:testDebugUnitTest
 ```
 
-## Bonus Presets
+## Bundled & Bonus Presets
 
-Extra community/custom layouts you can import into **Layout Studio**:
+All 7 built-in and pre-seeded **Layout Studio** presets are also available as standalone `.json` files for sharing or Web Layout Studio import:
 
-- [Modern MX Player](presets/modern_mxplayer.json) — Frameless header with YouTube HUD capsule pills
-- [Frosted Slab Good Pill](presets/frosted_slab_good_pill.json) — Frosted glass header & translucent pill styling
-- [Oppo MX 184](presets/oppo_mx_184.json) — Classic MX-style thick seekbar with glass header buttons
-- [Reputation](presets/reputation.json) — Smoked obsidian capsule pills with frameless header
+- [Youtube PILL (Default)](presets/youtube_pill.json) — Modern capsule pills, frameless swipe HUDs, and balanced YouTube-style controls
+- [Youtube Clean](presets/youtube_clean.json) — Sleek open YouTube layout with signature crimson seekbar and minimal clutter
+- [Legacy MX Player](presets/legacy_mx_player.json) — Classic MX-inspired layout with thick blue seekbar and full system bars
+- [Modern MX Player](presets/modern_mx_player.json) — Refreshed frameless MX layout with `mpv-android` seekbar and full system bars
+- [Eno](presets/eno.json) — Minimal frosted smoked-obsidian layout with warm seekbar and Morphe vertical HUD
+- [Apple Pill](presets/apple_pill.json) — Thin frosted Apple-style capsule pills, capsule-groove seekbar, and iOS pill HUD
+- [Reputation](presets/reputation.json) — Acrylic smoked capsule pills, capsule-groove seekbar, and iOS pill HUD
 
 ### How to import a preset
 1. Download any `.json` file above from the [`presets/`](presets/) folder.

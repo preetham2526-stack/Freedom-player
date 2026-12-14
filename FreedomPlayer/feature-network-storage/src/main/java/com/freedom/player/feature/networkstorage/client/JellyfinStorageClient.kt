@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit
 
 class JellyfinStorageClient : INetworkStorageClient {
 
-    private val client = OkHttpClient.Builder()
+    private val client = com.freedom.player.core.network.NetworkPrivacyHttp.newClientBuilder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .build()

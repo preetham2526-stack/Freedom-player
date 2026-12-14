@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -46,8 +47,12 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
@@ -282,7 +287,7 @@ fun YouTubePortraitBottomContent(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Section 4: "Up Next" Folder Video Feed (Full-width 16:9 cards)
+                // Section 5: "Up Next" Folder Video Feed (Full-width 16:9 cards)
                 YouTubeUpNextVideoFeed(
                     state = state,
                     onSelectFolderVideo = onSelectFolderVideo
@@ -365,20 +370,40 @@ private fun YouTubeTitleAndMetadataSection(state: PlayerState) {
 
         Spacer(modifier = Modifier.height(4.dp))
 
-        // Metadata line: File size • Resolution • Duration • ...more
-        val videoFile = state.videoPath?.let { File(it) }
+        // Metadata line: YouTube views/date/quality OR File size • Resolution • Duration • ...more
+        val ytSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(state.videoPath)
+        val videoFile = if (ytSession == null) state.videoPath?.let { File(it) } else null
         val sizeFormatted = videoFile?.let { formatFileSize(it.length()) } ?: ""
         val durationFormatted = formatClockYouTube(state.durationMs)
+        val viewCountText = remember(ytSession?.resolved?.viewCount) {
+            val v = ytSession?.resolved?.viewCount ?: -1L
+            when {
+                v >= 1_000_000_000L -> String.format(java.util.Locale.US, "%.1fB views", v / 1_000_000_000.0)
+                v >= 1_000_000L -> String.format(java.util.Locale.US, "%.1fM views", v / 1_000_000.0)
+                v >= 1_000L -> String.format(java.util.Locale.US, "%.1fK views", v / 1_000.0)
+                v > 0L -> "$v views"
+                else -> ""
+            }
+        }
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth()
         ) {
-            val metaSegments = listOfNotNull(
-                if (sizeFormatted.isNotBlank()) sizeFormatted else null,
-                state.videoAspectRatio?.let { if (it >= 1.7f) "16:9" else "4:3" },
-                durationFormatted
-            )
+            val metaSegments = if (ytSession != null) {
+                listOfNotNull(
+                    viewCountText.takeIf { it.isNotBlank() },
+                    ytSession.resolved.uploadDateText.takeIf { it.isNotBlank() },
+                    ytSession.activeQuality?.label?.takeIf { it.isNotBlank() },
+                    durationFormatted
+                )
+            } else {
+                listOfNotNull(
+                    if (sizeFormatted.isNotBlank()) sizeFormatted else null,
+                    state.videoAspectRatio?.let { if (it >= 1.7f) "16:9" else "4:3" },
+                    durationFormatted
+                )
+            }
             BasicText(
                 text = metaSegments.joinToString(" • "),
                 maxLines = 1,
@@ -434,6 +459,25 @@ private fun YouTubeTitleAndMetadataSection(state: PlayerState) {
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
+
+                val ytDescription = ytSession?.resolved?.description?.trim().orEmpty()
+                if (ytDescription.isNotBlank()) {
+                    YouTubeClickableDescriptionBlock(
+                        description = ytDescription,
+                        onSeekTimestampMs = { targetMs ->
+                            state.seekToTimestamp(targetMs, exact = true)
+                            state.showToast("Jumped to ${formatClockYouTube(targetMs)}")
+                        }
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(Color.White.copy(alpha = 0.08f))
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
 
                 // 2-Column Specs Grid
                 Row(modifier = Modifier.fillMaxWidth()) {
@@ -501,6 +545,80 @@ private fun YouTubeTitleAndMetadataSection(state: PlayerState) {
 }
 
 @Composable
+private fun YouTubeClickableDescriptionBlock(
+    description: String,
+    onSeekTimestampMs: (Long) -> Unit
+) {
+    val tsRegex = remember { Regex("""\b(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\b""") }
+    val annotated = remember(description) {
+        buildAnnotatedString {
+            var cursor = 0
+            for (match in tsRegex.findAll(description)) {
+                val start = match.range.first
+                val end = match.range.last + 1
+                if (start > cursor) {
+                    append(description.substring(cursor, start))
+                }
+                val hours = match.groupValues[1].toLongOrNull() ?: 0L
+                val mins = match.groupValues[2].toLongOrNull() ?: 0L
+                val secs = match.groupValues[3].toLongOrNull() ?: 0L
+                val valid = secs < 60L && (hours == 0L || mins < 60L)
+                val tsText = match.value
+                if (valid) {
+                    val timeMs = (hours * 3600L + mins * 60L + secs) * 1000L
+                    pushStringAnnotation(tag = "YT_TIMESTAMP", annotation = timeMs.toString())
+                    pushStyle(
+                        SpanStyle(
+                            color = Color(0xFF3EA6FF),
+                            fontWeight = FontWeight.SemiBold,
+                            textDecoration = TextDecoration.Underline
+                        )
+                    )
+                    append(tsText)
+                    pop()
+                    pop()
+                } else {
+                    append(tsText)
+                }
+                cursor = end
+            }
+            if (cursor < description.length) {
+                append(description.substring(cursor))
+            }
+        }
+    }
+    var layoutResult by remember(annotated) { mutableStateOf<TextLayoutResult?>(null) }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        BasicText(
+            text = "Description",
+            style = TextStyle(color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+        )
+        BasicText(
+            text = annotated,
+            onTextLayout = { layoutResult = it },
+            style = TextStyle(
+                color = Color.White.copy(alpha = 0.84f),
+                fontSize = 12.sp,
+                lineHeight = 17.sp
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .pointerInput(annotated) {
+                    detectTapGestures { offset ->
+                        val layout = layoutResult ?: return@detectTapGestures
+                        val charOffset = layout.getOffsetForPosition(offset)
+                        annotated.getStringAnnotations(
+                            tag = "YT_TIMESTAMP",
+                            start = charOffset,
+                            end = charOffset
+                        ).firstOrNull()?.item?.toLongOrNull()?.let(onSeekTimestampMs)
+                    }
+                }
+        )
+    }
+}
+
+@Composable
 private fun TechSpecItem(label: String, value: String) {
     Column {
         BasicText(
@@ -522,19 +640,25 @@ private fun TechSpecItem(label: String, value: String) {
  */
 @Composable
 private fun YouTubeFolderSourceCard(state: PlayerState, onBrowseFolder: (() -> Unit)? = null) {
-    val folderName = remember(state.videoPath) {
-        state.videoPath?.let { path ->
-            val parent = File(path).parentFile
-            val pName = parent?.name ?: ""
-            if (pName == "0" || (path.startsWith("/storage/emulated/0") && parent?.absolutePath == "/storage/emulated/0")) {
-                "Internal Storage"
-            } else if (pName.isBlank()) {
-                "Local Media"
-            } else {
-                pName
-            }
-        } ?: "Local Media"
+    val ytSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(state.videoPath)
+    val folderName = remember(state.videoPath, ytSession) {
+        if (ytSession != null) {
+            ytSession.resolved.uploaderName.ifBlank { "YouTube" }
+        } else {
+            state.videoPath?.let { path ->
+                val parent = File(path).parentFile
+                val pName = parent?.name ?: ""
+                if (pName == "0" || (path.startsWith("/storage/emulated/0") && parent?.absolutePath == "/storage/emulated/0")) {
+                    "Internal Storage"
+                } else if (pName.isBlank()) {
+                    "Local Media"
+                } else {
+                    pName
+                }
+            } ?: "Local Media"
+        }
     }
+    val sourceSubtitle = if (ytSession != null) "YouTube • Stream" else "Folder Playlist"
 
     Row(
         modifier = Modifier
@@ -572,7 +696,9 @@ private fun YouTubeFolderSourceCard(state: PlayerState, onBrowseFolder: (() -> U
                     style = TextStyle(color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 )
                 BasicText(
-                    text = "Folder Playlist",
+                    text = sourceSubtitle,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     style = TextStyle(color = Color.White.copy(alpha = 0.60f), fontSize = 12.sp, fontWeight = FontWeight.Normal)
                 )
             }
@@ -859,153 +985,6 @@ private fun ActionPill(
                 fontWeight = FontWeight.SemiBold
             )
         )
-    }
-}
-
-/**
- * Section 4: Key Moments (Chapters) Horizontal Carousel.
- */
-@Composable
-private fun YouTubeKeyMomentsCarousel(
-    state: PlayerState,
-    onOpenChaptersSheet: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .background(Color(0xFF1E1E1E), RoundedCornerShape(12.dp))
-            .padding(12.dp)
-    ) {
-        // Header: Chapters • N ›
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onOpenChaptersSheet() },
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                BasicText(
-                    text = "Chapters",
-                    style = TextStyle(color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                )
-                BasicText(
-                    text = "• ${state.chapters.size}",
-                    style = TextStyle(color = Color.White.copy(alpha = 0.60f), fontSize = 13.sp, fontWeight = FontWeight.Normal)
-                )
-            }
-            Image(
-                painter = painterResource(R.drawable.yt_ic_chevron_right),
-                contentDescription = "Open Chapters",
-                colorFilter = ColorFilter.tint(Color.White.copy(alpha = 0.70f)),
-                modifier = Modifier.size(14.dp)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        if (state.chapters.isNotEmpty()) {
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                items(state.chapters, key = { it.timeMs }) { chapter ->
-                    val isActive = chapter.title == state.currentChapterTitle
-                    val context = androidx.compose.ui.platform.LocalContext.current
-                    val initialThumb = remember(state.videoPath, chapter.timeMs) {
-                        FrameThumbnailer.getCachedBitmap(null, state.videoPath, chapter.timeMs)
-                    }
-                    val thumbBitmap by produceState<Bitmap?>(initialValue = initialThumb, key1 = state.videoPath, key2 = chapter.timeMs) {
-                        val cached = FrameThumbnailer.getCachedBitmap(null, state.videoPath, chapter.timeMs)
-                        if (cached != null) {
-                            value = cached
-                            return@produceState
-                        }
-                        if (value == null) {
-                            value = state.videoPath?.let { FrameThumbnailer.frameAt(it, chapter.timeMs, context) }
-                        }
-                    }
-
-                    Column(
-                        modifier = Modifier
-                            .width(120.dp)
-                            .clickable {
-                                state.positionMs = chapter.timeMs
-                                MPVLib.command(arrayOf("seek", (chapter.timeMs / 1000.0).toString(), "absolute+exact"))
-                            }
-                    ) {
-                        // 16:9 Thumbnail container
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(68.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(Color.Black)
-                                .border(
-                                    width = if (isActive) 2.dp else 0.dp,
-                                    color = if (isActive) Color(0xFFFF0000) else Color.Transparent,
-                                    shape = RoundedCornerShape(8.dp)
-                                )
-                        ) {
-                            if (thumbBitmap != null) {
-                                Image(
-                                    bitmap = thumbBitmap!!.asImageBitmap(),
-                                    contentDescription = chapter.title,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            } else {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .background(Color(0xFF2B2B2B)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Image(
-                                        painter = painterResource(R.drawable.yt_ic_play),
-                                        contentDescription = null,
-                                        colorFilter = ColorFilter.tint(Color.White.copy(alpha = 0.35f)),
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                            }
-
-                            // Timestamp badge on bottom right
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .padding(4.dp)
-                                    .background(Color.Black.copy(alpha = 0.80f), RoundedCornerShape(4.dp))
-                                    .padding(horizontal = 4.dp, vertical = 2.dp)
-                            ) {
-                                BasicText(
-                                    text = formatClockYouTube(chapter.timeMs),
-                                    style = TextStyle(color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(4.dp))
-
-                        BasicText(
-                            text = chapter.title,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = TextStyle(
-                                color = if (isActive) Color(0xFFFF0000) else Color.White,
-                                fontSize = 11.5.sp,
-                                fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium
-                            )
-                        )
-                    }
-                }
-            }
-        } else {
-            BasicText(
-                text = "No embedded chapters found in this video.",
-                style = TextStyle(color = Color.White.copy(alpha = 0.50f), fontSize = 12.sp)
-            )
-        }
     }
 }
 

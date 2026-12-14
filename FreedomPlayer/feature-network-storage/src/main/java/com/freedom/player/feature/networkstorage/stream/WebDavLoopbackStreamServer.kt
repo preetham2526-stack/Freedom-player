@@ -25,7 +25,7 @@ import java.util.concurrent.TimeUnit
  */
 class WebDavLoopbackStreamServer {
 
-    private val client = OkHttpClient.Builder()
+    private val client = com.freedom.player.core.network.NetworkPrivacyHttp.newClientBuilder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .followRedirects(true)

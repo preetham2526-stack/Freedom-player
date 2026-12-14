@@ -19,7 +19,7 @@ class AirPlayClient(override val device: CastDevice) : ICastClient {
         // Ping /server-info to verify connection
         runCatching {
             val url = URL("$baseUrl/server-info")
-            val conn = url.openConnection() as HttpURLConnection
+            val conn = com.freedom.player.core.network.NetworkPrivacyHttp.openHttpConnection(url)
             conn.connectTimeout = 3000
             conn.readTimeout = 3000
             conn.requestMethod = "GET"
@@ -37,7 +37,7 @@ class AirPlayClient(override val device: CastDevice) : ICastClient {
             com.freedom.player.core.network.NetworkPrivacyGate.assertAllowed("AirPlay playback")
             _playbackStatus.value = CastPlaybackStatus(timeSeconds = startSeconds, durationSeconds = 0.0, isPlaying = true)
             val url = URL("$baseUrl/play")
-            val conn = url.openConnection() as HttpURLConnection
+            val conn = com.freedom.player.core.network.NetworkPrivacyHttp.openHttpConnection(url)
             conn.connectTimeout = 5000
             conn.readTimeout = 5000
             conn.requestMethod = "POST"
@@ -82,7 +82,7 @@ class AirPlayClient(override val device: CastDevice) : ICastClient {
     private fun postCommand(path: String) {
         runCatching {
             val url = URL("$baseUrl$path")
-            val conn = url.openConnection() as HttpURLConnection
+            val conn = com.freedom.player.core.network.NetworkPrivacyHttp.openHttpConnection(url)
             conn.connectTimeout = 3000
             conn.readTimeout = 3000
             conn.requestMethod = "POST"

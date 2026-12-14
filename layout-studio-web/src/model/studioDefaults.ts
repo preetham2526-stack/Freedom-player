@@ -27,9 +27,13 @@ import {
   StudioTokenSize,
   StudioTokenType,
 } from './studioConstants';
-import pillYoutubeJson from '../presets/pill_youtube.json';
-import cleanYoutubeJson from '../presets/clean_youtube.json';
+import youtubePillJson from '../presets/youtube_pill.json';
+import youtubeCleanJson from '../presets/youtube_clean.json';
 import legacyMxJson from '../presets/legacy_mx_player.json';
+import modernMxJson from '../presets/modern_mx_player.json';
+import enoJson from '../presets/eno.json';
+import applePillJson from '../presets/apple_pill.json';
+import reputationJson from '../presets/reputation.json';
 
 export function createDefaultPillSpec(overrides: Partial<StudioPillSpec> = {}): StudioPillSpec {
   return {
@@ -352,22 +356,46 @@ export interface BundledFactoryPreset {
 
 export const BUNDLED_FACTORY_PRESETS: BundledFactoryPreset[] = [
   {
-    id: 'pill_youtube',
-    name: 'Pill YouTube',
+    id: 'youtube_pill',
+    name: 'Youtube PILL',
     description: 'Modern capsule pills, frameless swipe HUDs, and balanced YouTube-style controls.',
-    preset: pillYoutubeJson as unknown as NamedStudioPreset,
+    preset: youtubePillJson as unknown as NamedStudioPreset,
   },
   {
-    id: 'clean_youtube',
-    name: 'Clean YouTube',
+    id: 'youtube_clean',
+    name: 'Youtube Clean',
     description: 'Sleek open YouTube layout with signature crimson seekbar and minimal clutter.',
-    preset: cleanYoutubeJson as unknown as NamedStudioPreset,
+    preset: youtubeCleanJson as unknown as NamedStudioPreset,
   },
   {
     id: 'legacy_mx_player',
     name: 'Legacy MX Player',
-    description: 'Classic MX-inspired layout with framed seekbar, full system bars, and familiar tools.',
+    description: 'Classic MX-inspired layout with thick blue seekbar, full system bars, and familiar tools.',
     preset: legacyMxJson as unknown as NamedStudioPreset,
+  },
+  {
+    id: 'modern_mx_player',
+    name: 'Modern MX Player',
+    description: 'Refreshed frameless MX layout with mpv-android seekbar, full system bars, and sleek controls.',
+    preset: modernMxJson as unknown as NamedStudioPreset,
+  },
+  {
+    id: 'eno',
+    name: 'Eno',
+    description: 'Minimal frosted smoked-obsidian layout with warm seekbar and Morphe vertical HUD.',
+    preset: enoJson as unknown as NamedStudioPreset,
+  },
+  {
+    id: 'apple_pill',
+    name: 'Apple Pill',
+    description: 'Thin frosted Apple-style capsule pills, capsule-groove seekbar, and iOS pill HUD.',
+    preset: applePillJson as unknown as NamedStudioPreset,
+  },
+  {
+    id: 'reputation',
+    name: 'Reputation',
+    description: 'Acrylic smoked capsule pills, capsule-groove seekbar, and iOS pill HUD.',
+    preset: reputationJson as unknown as NamedStudioPreset,
   },
   {
     id: 'blank_canvas',

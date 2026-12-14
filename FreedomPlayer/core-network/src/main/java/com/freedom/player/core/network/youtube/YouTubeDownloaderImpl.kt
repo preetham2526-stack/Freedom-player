@@ -16,7 +16,7 @@ import java.util.concurrent.TimeUnit
  */
 class YouTubeDownloaderImpl private constructor() : Downloader() {
 
-    private val client: OkHttpClient = OkHttpClient.Builder()
+    private val client: OkHttpClient = com.freedom.player.core.network.NetworkPrivacyHttp.newClientBuilder()
         .readTimeout(20, TimeUnit.SECONDS)
         .connectTimeout(15, TimeUnit.SECONDS)
         .build()

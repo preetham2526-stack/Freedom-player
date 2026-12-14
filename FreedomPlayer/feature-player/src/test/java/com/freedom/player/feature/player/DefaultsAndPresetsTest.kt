@@ -63,7 +63,11 @@ class DefaultsAndPresetsTest {
         assertTrue(StudioTemplates.isFactoryPreset(StudioTemplates.PRESET_PILL_YOUTUBE))
         assertTrue(StudioTemplates.isFactoryPreset(StudioTemplates.PRESET_CLEAN_YOUTUBE))
         assertTrue(StudioTemplates.isFactoryPreset(StudioTemplates.PRESET_LEGACY_MX))
+        assertTrue(StudioTemplates.isFactoryPreset(StudioTemplates.PRESET_MODERN_MX))
         assertTrue(StudioTemplates.isFactoryPreset(StudioTemplates.PRESET_BLANK))
+        assertFalse(StudioTemplates.isFactoryPreset("Eno"))
+        assertFalse(StudioTemplates.isFactoryPreset("Apple Pill"))
+        assertFalse(StudioTemplates.isFactoryPreset("Reputation"))
         assertFalse(StudioTemplates.isFactoryPreset("My Custom Layout"))
 
         val userSettings = AppSettings(hapticFeedback = true, quickActionsStyle = "header_dropdown")
