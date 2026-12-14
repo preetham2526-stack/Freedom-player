@@ -797,9 +797,12 @@ private fun YouTubeActionCarousel(
             iconRes = R.drawable.yt_ic_closed_caption,
             label = if (state.subtitlesEnabled) "Subtitles: On" else "Subtitles: Off",
             onClick = {
-                state.subtitlesEnabled = !state.subtitlesEnabled
-                MPVLib.command(arrayOf("cycle", "sub"))
-                state.showToast(if (state.subtitlesEnabled) "Subtitles On" else "Subtitles Off")
+                if (state.getSubtitleTracks().isEmpty()) {
+                    state.showToast("No subtitle tracks available")
+                } else {
+                    state.toggleSubtitlesVisibility(notifyUser = true)
+                    state.trackListVersion++
+                }
             }
         )
 

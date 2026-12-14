@@ -539,14 +539,25 @@ object YouTubeExtractorService {
                 val safeLang = cap.languageCode.replace(Regex("[^A-Za-z0-9_-]"), "_")
                 val safeId = videoId.replace(Regex("[^A-Za-z0-9_-]"), "_")
                 val outFile = java.io.File(subDir, "${safeId}_${safeLang}_$idx.${cap.extension}")
-                val req = okhttp3.Request.Builder().url(cap.url).build()
+                val req = okhttp3.Request.Builder()
+                    .url(cap.url)
+                    .header("User-Agent", YouTubeDownloaderImpl.USER_AGENT)
+                    .build()
                 client.newCall(req).execute().use { resp ->
-                    if (!resp.isSuccessful) return@use null
-                    val bytes = resp.body?.bytes() ?: return@use null
-                    if (bytes.isEmpty()) return@use null
+                    if (!resp.isSuccessful) {
+                        android.util.Log.w("YouTubeExtractor", "Caption HTTP ${resp.code} for ${cap.languageCode}")
+                        return@use null
+                    }
+                    val bytes = resp.body?.bytes()
+                    if (bytes == null || bytes.isEmpty()) {
+                        android.util.Log.w("YouTubeExtractor", "Empty caption body for ${cap.languageCode}")
+                        return@use null
+                    }
                     outFile.writeBytes(bytes)
                     cap to outFile.absolutePath
                 }
+            }.onFailure { err ->
+                android.util.Log.w("YouTubeExtractor", "Caption download failed for ${cap.languageCode}: ${err.message}")
             }.getOrNull()
         }
     }

@@ -983,10 +983,13 @@ fun PlayerScreen(
                     runCatching {
                         val flag = if (idx == 0 && playerState.effectiveSettings.subtitlesEnabledByDefault) "select" else "auto"
                         MPVLib.command(arrayOf("sub-add", localPath, flag, cap.languageName, cap.languageCode))
+                    }.onFailure { err ->
+                        android.util.Log.w("PlayerScreen", "sub-add failed for ${cap.languageCode}: ${err.message}")
                     }
                 }
                 if (loadedFiles.isNotEmpty()) {
                     playerState.getSubtitleTracks()
+                    playerState.trackListVersion++
                     if (playerState.effectiveSettings.subtitlesEnabledByDefault) {
                         playerState.setSubtitlesVisibility(true, notifyUser = false)
                     }

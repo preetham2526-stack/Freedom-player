@@ -147,7 +147,9 @@ class PlayerTrackEngine(
             val currentSid = runCatching { MPVLib.getPropertyString("sid") }.getOrNull()
             if (currentSid == "no" || currentSid == null) {
                 val trackToSelect = currentSubtitleTrackId?.takeIf { it > 0 }
+                    ?: getSubtitleTracks().firstOrNull()?.id
                 if (trackToSelect != null) {
+                    currentSubtitleTrackId = trackToSelect
                     MPVLib.setPropertyInt("sid", trackToSelect)
                 } else {
                     MPVLib.setPropertyString("sid", "auto")
