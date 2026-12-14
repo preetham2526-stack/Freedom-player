@@ -43,6 +43,8 @@ import com.freedom.player.core.data.model.CustomPlaylist
 import com.freedom.player.core.data.model.PlayQueue
 import com.freedom.player.core.data.model.PlayQueueSource
 import com.freedom.player.core.data.model.PlaylistItem
+import com.freedom.player.core.network.NetworkPrivacyGate
+import com.freedom.player.core.network.youtube.YouTubeUrlParser
 import com.freedom.player.feature.networkstorage.NetworkStorageManager
 import com.freedom.player.feature.networkstorage.model.RemoteMediaItem
 import com.freedom.player.core.ui.FreedomPalette
@@ -78,8 +80,10 @@ internal fun BrowserPlaylistsPage(
     val colors = LocalFreedomColors.current
     val scope = rememberCoroutineScope()
 
+    val isPrivacyMode by NetworkPrivacyGate.isPrivacyMode.collectAsState()
     var favVideos by remember { mutableStateOf<List<MediaFile>>(emptyList()) }
     var networkFavItems by remember { mutableStateOf<List<Pair<String, RemoteMediaItem>>>(emptyList()) }
+    var ytFavItems by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) } // url to title
     var userPlaylists by remember { mutableStateOf<List<CustomPlaylist>>(emptyList()) }
     var selectedPlaylist by remember { mutableStateOf<CustomPlaylist?>(null) }
     var viewingFavoritesList by remember { mutableStateOf(false) }
@@ -120,11 +124,22 @@ internal fun BrowserPlaylistsPage(
     }
 
     LaunchedEffect(favoriteFilePaths) {
-        if (favoriteFilePaths.isEmpty()) {
+        val latestFavs = libraryStore.getFavoriteFiles()
+        val combined = (favoriteFilePaths + latestFavs).toSet()
+        if (combined.isEmpty()) {
             favVideos = emptyList()
+            ytFavItems = emptyList()
         } else {
-            val byPath = repo.getVideosForPaths(favoriteFilePaths)
-            favVideos = favoriteFilePaths.mapNotNull { byPath[it] }
+            val byPath = repo.getVideosForPaths(combined)
+            favVideos = combined.mapNotNull { byPath[it] }
+            val favTitles = libraryStore.getFavoriteTitles()
+            ytFavItems = combined
+                .filter { YouTubeUrlParser.isYouTubeUrl(it) }
+                .map { url ->
+                    val title = favTitles[url]?.takeIf { it.isNotBlank() }
+                        ?: "YouTube (${YouTubeUrlParser.extractVideoId(url) ?: "Video"})"
+                    url to title
+                }
         }
     }
 
@@ -175,7 +190,7 @@ internal fun BrowserPlaylistsPage(
                 StarIcon(color = FreedomPalette.StarGold, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(6.dp))
 
-                val totalFavCount = favVideos.size + networkFavItems.size
+                val totalFavCount = favVideos.size + networkFavItems.size + ytFavItems.size
                 BasicText(
                     text = "Favorites ($totalFavCount)",
                     style = TextStyle(
@@ -226,7 +241,7 @@ internal fun BrowserPlaylistsPage(
                 }
             }
 
-            if (favVideos.isEmpty() && networkFavItems.isEmpty()) {
+            if (favVideos.isEmpty() && networkFavItems.isEmpty() && ytFavItems.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     BasicText(
                         text = "No favorite videos yet.\nTap the star icon on any video to add it here.",
@@ -334,6 +349,10 @@ internal fun BrowserPlaylistsPage(
                                     .background(colors.surface)
                                     .border(1.dp, colors.outlineVariant, RoundedCornerShape(18.dp))
                                     .clickable {
+                                        if (isPrivacyMode) {
+                                            Toast.makeText(context, "Blocked: Privacy Mode is active 🔒", Toast.LENGTH_SHORT).show()
+                                            return@clickable
+                                        }
                                         val mgr = networkStorageManager ?: return@clickable
                                         scope.launch {
                                             val result = mgr.resolveStreamUri(item)
@@ -443,6 +462,138 @@ internal fun BrowserPlaylistsPage(
                             }
                         }
                     }
+
+                    if (ytFavItems.isNotEmpty()) {
+                        items(ytFavItems, key = { (url, _) -> "yt_fav:$url" }) { (ytUrl, ytTitle) ->
+                            var ytMenuExpanded by remember { mutableStateOf(false) }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .background(colors.surface)
+                                    .border(1.dp, colors.outlineVariant, RoundedCornerShape(20.dp))
+                                    .clickable {
+                                        if (isPrivacyMode) {
+                                            Toast.makeText(context, "Blocked: Privacy Mode is active 🔒", Toast.LENGTH_SHORT).show()
+                                        } else {
+                                            onPlayVideo(ytTitle, ytUrl, -1L, 0L, true)
+                                        }
+                                    }
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(42.dp)
+                                        .clip(RoundedCornerShape(13.dp))
+                                        .background(FreedomPalette.DangerRed.copy(alpha = 0.14f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    BasicText(
+                                        text = "YT",
+                                        style = TextStyle(
+                                            color = FreedomPalette.DangerRed,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.ExtraBold
+                                        )
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.width(12.dp))
+
+                                Column(modifier = Modifier.weight(1f)) {
+                                    BasicText(
+                                        text = ytTitle,
+                                        style = TextStyle(
+                                            color = if (isPrivacyMode) colors.textSecondary else colors.text,
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        ),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(CircleShape)
+                                                .background(FreedomPalette.DangerRed.copy(alpha = 0.14f))
+                                                .padding(horizontal = 8.dp, vertical = 2.dp)
+                                        ) {
+                                            BasicText(
+                                                text = "YouTube",
+                                                style = TextStyle(
+                                                    color = FreedomPalette.DangerRed,
+                                                    fontSize = 10.sp,
+                                                    fontWeight = FontWeight.Bold
+                                                ),
+                                                maxLines = 1
+                                            )
+                                        }
+                                        if (isPrivacyMode) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .clip(CircleShape)
+                                                    .background(colors.surfaceContainerHigh)
+                                                    .padding(horizontal = 7.dp, vertical = 2.dp)
+                                            ) {
+                                                BasicText(
+                                                    text = "🔒 Locked",
+                                                    style = TextStyle(
+                                                        color = colors.textSecondary,
+                                                        fontSize = 10.sp,
+                                                        fontWeight = FontWeight.SemiBold
+                                                    ),
+                                                    maxLines = 1
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Box {
+                                    Box(
+                                        modifier = Modifier
+                                            .touchTarget()
+                                            .size(34.dp)
+                                            .clip(CircleShape)
+                                            .clickable { ytMenuExpanded = true },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        BasicText(
+                                            text = "⋮",
+                                            style = TextStyle(
+                                                color = colors.textSecondary,
+                                                fontSize = 18.sp,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        )
+                                    }
+
+                                    if (ytMenuExpanded) {
+                                        FavoriteItemActionPopup(
+                                            items = listOf(
+                                                "Copy Video Link" to {
+                                                    ytMenuExpanded = false
+                                                    val cb = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+                                                    cb?.setPrimaryClip(android.content.ClipData.newPlainText("YouTube Link", ytUrl))
+                                                    Toast.makeText(context, "Link copied", Toast.LENGTH_SHORT).show()
+                                                },
+                                                "Remove from Favorites" to {
+                                                    ytMenuExpanded = false
+                                                    onToggleFavoriteVideo(ytUrl)
+                                                }
+                                            ),
+                                            onDismiss = { ytMenuExpanded = false }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -535,12 +686,19 @@ internal fun BrowserPlaylistsPage(
                     contentPadding = PaddingValues(bottom = 72.dp)
                 ) {
                     items(playlist.items, key = { it.path }) { item ->
+                        val isRemote = NetworkPrivacyGate.isRemoteUri(item.path)
+                        val isYt = YouTubeUrlParser.isYouTubeUrl(item.path)
+                        val isLocked = isRemote && isPrivacyMode
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(colors.surfaceContainerHigh)
                                 .clickable {
+                                    if (isLocked) {
+                                        Toast.makeText(context, "Blocked: Privacy Mode is active 🔒", Toast.LENGTH_SHORT).show()
+                                        return@clickable
+                                    }
                                     val idx = playlist.items.indexOfFirst { it.path == item.path }.coerceAtLeast(0)
                                     libraryStore.activePlayQueue = PlayQueue(
                                         source = PlayQueueSource.PLAYLIST,
@@ -555,16 +713,42 @@ internal fun BrowserPlaylistsPage(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                BasicText(
-                                    text = item.title,
-                                    style = TextStyle(
-                                        color = colors.text,
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Medium
-                                    ),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    if (isYt) {
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(CircleShape)
+                                                .background(FreedomPalette.DangerRed.copy(alpha = 0.14f))
+                                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                                        ) {
+                                            BasicText(
+                                                text = "YT",
+                                                style = TextStyle(color = FreedomPalette.DangerRed, fontSize = 9.5.sp, fontWeight = FontWeight.ExtraBold),
+                                                maxLines = 1
+                                            )
+                                        }
+                                    }
+                                    BasicText(
+                                        text = item.title,
+                                        style = TextStyle(
+                                            color = if (isLocked) colors.textSecondary else colors.text,
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.Medium
+                                        ),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
+                                    )
+                                    if (isLocked) {
+                                        BasicText(
+                                            text = "🔒",
+                                            style = TextStyle(fontSize = 11.sp)
+                                        )
+                                    }
+                                }
                                 Spacer(modifier = Modifier.height(2.dp))
                                 BasicText(
                                     text = item.path,
@@ -697,7 +881,7 @@ internal fun BrowserPlaylistsPage(
                             )
                         )
                         Spacer(modifier = Modifier.height(2.dp))
-                        val totalFavCount = favVideos.size + networkFavItems.size
+                        val totalFavCount = favVideos.size + networkFavItems.size + ytFavItems.size
                         BasicText(
                             text = if (totalFavCount == 0) "0 videos" else if (totalFavCount == 1) "1 video" else "$totalFavCount videos",
                             style = TextStyle(

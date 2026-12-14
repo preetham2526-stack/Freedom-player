@@ -14,6 +14,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -92,50 +93,90 @@ internal fun PortraitBottomControls(state: PlayerState, onSwitchToLandscape: () 
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        // Chapters pill: hidden completely (null) when video has no chapters
-        if (state.chapters.isNotEmpty()) {
-            val activeChapter = state.currentChapterTitle.trim()
-                .takeIf { it.isNotBlank() && !it.equals("No chapters", ignoreCase = true) }
-                ?: "Chapters (${state.chapters.size})"
+        val ytSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(state.videoPath)
+        if (state.chapters.isNotEmpty() || ytSession != null) {
             Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier
-                    .cinemaGlassCapsule()
-                    .clickable {
-                        state.threeDotMenuOpen = false
-                        state.activePanelTab = "chapters"
-                        state.isYouTubeChaptersSheetOpen = true
-                        state.panelOpen = true
-                    }
-                    .padding(horizontal = 10.dp, vertical = 5.dp)
-                    .graphicsLayer { alpha = scrubAlpha }
+                    .fillMaxWidth()
+                    .graphicsLayer { alpha = scrubAlpha },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                ChapterListIcon(color = Color.White.copy(alpha = 0.90f), iconSize = 14.dp) {
-                    state.threeDotMenuOpen = false
-                    state.activePanelTab = "chapters"
-                    state.isYouTubeChaptersSheetOpen = true
-                    state.panelOpen = true
+                if (state.chapters.isNotEmpty()) {
+                    val activeChapter = state.currentChapterTitle.trim()
+                        .takeIf { it.isNotBlank() && !it.equals("No chapters", ignoreCase = true) }
+                        ?: "Chapters (${state.chapters.size})"
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier
+                            .cinemaGlassCapsule()
+                            .clickable {
+                                state.threeDotMenuOpen = false
+                                state.activePanelTab = "chapters"
+                                state.isYouTubeChaptersSheetOpen = true
+                                state.panelOpen = true
+                            }
+                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                    ) {
+                        ChapterListIcon(color = Color.White.copy(alpha = 0.90f), iconSize = 14.dp) {
+                            state.threeDotMenuOpen = false
+                            state.activePanelTab = "chapters"
+                            state.isYouTubeChaptersSheetOpen = true
+                            state.panelOpen = true
+                        }
+                        BasicText(
+                            text = activeChapter,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = TextStyle(
+                                color = Color.White.copy(alpha = 0.92f),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium
+                            ),
+                            modifier = Modifier.widthIn(max = 200.dp)
+                        )
+                        BasicText(
+                            text = "›",
+                            style = TextStyle(
+                                color = Color.White.copy(alpha = 0.55f),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        )
+                    }
+                } else {
+                    Spacer(Modifier.width(1.dp))
                 }
-                BasicText(
-                    text = activeChapter,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = TextStyle(
-                        color = Color.White.copy(alpha = 0.92f),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium
-                    ),
-                    modifier = Modifier.widthIn(max = 220.dp)
-                )
-                BasicText(
-                    text = "›",
-                    style = TextStyle(
-                        color = Color.White.copy(alpha = 0.55f),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                )
+
+                if (ytSession != null) {
+                    Box(
+                        modifier = Modifier
+                            .cinemaGlassCapsule()
+                            .combinedClickable(
+                                onClick = {
+                                    state.openDockedSettingsFromPortraitState1(PlaybackMenuPage.YOUTUBE_QUALITY)
+                                },
+                                onLongClick = {
+                                    val targetIdx = ytSession.resolved.qualities.indexOfFirst { it.height <= 360 }
+                                        .takeIf { it >= 0 } ?: (ytSession.resolved.qualities.size - 1)
+                                    state.onSelectYouTubeQuality?.invoke(targetIdx)
+                                }
+                            )
+                            .padding(horizontal = 10.dp, vertical = 5.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        BasicText(
+                            text = ytSession.activeQuality?.label ?: "HD",
+                            maxLines = 1,
+                            style = TextStyle(
+                                color = Color.White,
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        )
+                    }
+                }
             }
         }
 

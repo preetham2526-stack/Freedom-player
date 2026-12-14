@@ -2507,7 +2507,30 @@ internal fun PreviewTokenItem(
                                                     .then(childFramelessRing),
                                                 contentAlignment = Alignment.Center
                                             ) {
-                                                if (childRes != 0) {
+                                                if (childToken.canonicalId == "quality") {
+                                                    val qText = if (childToken.qualityDisplayMode == "tier") "FHD" else "1080"
+                                                    val qFontSp = ((childToken.fontSizeSp ?: 10f) * scaleFactor).coerceIn(7f, 20f).sp
+                                                    val qWeight = when (childToken.fontWeightTier) {
+                                                        "thin" -> FontWeight.Thin
+                                                        "light" -> FontWeight.Light
+                                                        "normal" -> FontWeight.Normal
+                                                        "medium" -> FontWeight.Medium
+                                                        "semibold" -> FontWeight.SemiBold
+                                                        "extrabold" -> FontWeight.ExtraBold
+                                                        else -> FontWeight.Bold
+                                                    }
+                                                    BasicText(
+                                                        text = qText,
+                                                        style = TextStyle(
+                                                            color = childTint,
+                                                            fontSize = qFontSp,
+                                                            fontWeight = qWeight,
+                                                            shadow = if (!childHasPill && !childVisuals.isInvertActive) LocalPlayerTextShadow.current else null
+                                                        ),
+                                                        maxLines = 1,
+                                                        softWrap = false
+                                                    )
+                                                } else if (childRes != 0) {
                                                     androidx.compose.foundation.Image(
                                                         painter = painterResource(childRes),
                                                         contentDescription = null,
@@ -2630,7 +2653,30 @@ internal fun PreviewTokenItem(
                         }
                     }
 
-                    if (token.canonicalId == "super_button") {
+                    if (token.canonicalId == "quality") {
+                        val qText = if (token.qualityDisplayMode == "tier") "FHD" else "1080"
+                        val qFontSp = ((token.fontSizeSp ?: (iconSize.value * 0.46f)) * scaleFactor).coerceIn(8f, 22f).sp
+                        val qWeight = when (token.fontWeightTier) {
+                            "thin" -> FontWeight.Thin
+                            "light" -> FontWeight.Light
+                            "normal" -> FontWeight.Normal
+                            "medium" -> FontWeight.Medium
+                            "semibold" -> FontWeight.SemiBold
+                            "extrabold" -> FontWeight.ExtraBold
+                            else -> FontWeight.Bold
+                        }
+                        BasicText(
+                            text = qText,
+                            style = TextStyle(
+                                color = previewTint,
+                                fontSize = qFontSp,
+                                fontWeight = qWeight,
+                                shadow = if (!buttonHasPill && !visuals.isInvertActive) LocalPlayerTextShadow.current else null
+                            ),
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    } else if (token.canonicalId == "super_button") {
                         val isHandDrawn = token.iconVariant == "reticle" || token.iconVariant == "canvas"
                         val tint = if (isSimActive) previewTint else Color.White
                         if (isHandDrawn) {

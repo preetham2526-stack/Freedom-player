@@ -100,7 +100,8 @@ fun BrowserScreenV2(
     initialSettings: AppSettings? = null,
     initialStartupPrefs: BrowserStartupPrefs? = null,
     isMiniPlayerVisible: Boolean = false,
-    onBottomNavVisibilityChanged: ((Boolean) -> Unit)? = null
+    onBottomNavVisibilityChanged: ((Boolean) -> Unit)? = null,
+    onPlayYouTubeVideo: ((com.freedom.player.core.network.youtube.YouTubeResolvedVideo) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val colors = LocalFreedomColors.current
@@ -1111,6 +1112,7 @@ fun BrowserScreenV2(
                     appSettings = updated
                     onSettingsUpdated?.invoke(updated)
                 },
+                onPlayYouTubeVideo = onPlayYouTubeVideo,
                 onPlayVideo = { title, streamUri, _ ->
                     onPlayVideo(title, streamUri, 0L, 0L, false)
                 }
@@ -1131,6 +1133,9 @@ fun BrowserScreenV2(
                 modifier = Modifier.fillMaxSize()
             )
         } else if (pageKey == "playlist") {
+            LaunchedEffect(pageKey, isMiniPlayerVisible) {
+                favoriteFilePaths = libraryStore.getFavoriteFiles()
+            }
             BrowserPlaylistsPage(
                 libraryStore = libraryStore,
                 repo = repo,

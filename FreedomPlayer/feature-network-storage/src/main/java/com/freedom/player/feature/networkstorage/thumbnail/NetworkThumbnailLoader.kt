@@ -93,6 +93,37 @@ class NetworkThumbnailLoader(private val context: Context) {
         return digest.joinToString("") { "%02x".format(it) }
     }
 
+    suspend fun loadDirectImageUrl(url: String): Bitmap? = withContext(thumbnailDispatcher) {
+        if (url.isBlank() || !NetworkPrivacyGate.isAllowed()) return@withContext null
+        val key = runCatching {
+            val md = MessageDigest.getInstance("MD5")
+            md.digest(url.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+        }.getOrElse { url.hashCode().toString() }
+
+        memoryCache.get(key)?.let { return@withContext it }
+
+        val diskFile = File(cacheDir, "$key.jpg")
+        if (diskFile.exists() && diskFile.length() > 0L) {
+            runCatching { BitmapFactory.decodeFile(diskFile.absolutePath) }.getOrNull()?.let { bmp ->
+                memoryCache.put(key, bmp)
+                return@withContext bmp
+            }
+        }
+
+        runCatching {
+            NetworkPrivacyGate.assertAllowed("YouTube recent thumbnail")
+            val req = Request.Builder().url(url).build()
+            okHttpClient.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) return@use null
+                val bytes = resp.body?.bytes() ?: return@use null
+                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@use null
+                memoryCache.put(key, bmp)
+                runCatching { FileOutputStream(diskFile).use { it.write(bytes) } }
+                bmp
+            }
+        }.getOrNull()
+    }
+
     /**
      * Instant 5-point sanity check (~0.001ms) identical to ThumbnailEngine.
      * Prevents saving or caching unrendered blank/black buffers produced when system decoders

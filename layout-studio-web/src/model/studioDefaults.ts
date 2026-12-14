@@ -372,36 +372,13 @@ export const BUNDLED_FACTORY_PRESETS: BundledFactoryPreset[] = [
   {
     id: 'blank_canvas',
     name: 'Blank Canvas',
-    description: 'Minimal starter canvas with Top Header, Center Stage, and Progress Bar.',
+    description: 'Completely empty canvas — zero icons or scrims, ready to build or trace from scratch.',
     preset: {
       name: 'Blank Canvas',
       createdAtMs: Date.now(),
       config: createDefaultLayoutConfig({
-        sections: [
-          createDefaultSection({
-            id: 'top_header',
-            title: 'Top Header',
-            yPercent: 0.05,
-            tokens: [
-              createTokenFromCatalog('back'),
-              createTokenFromCatalog('video_title'),
-              createTokenFromCatalog('elastic_spacer'),
-              createTokenFromCatalog('overflow_menu'),
-            ],
-          }),
-          createDefaultSection({
-            id: 'center_stage',
-            title: 'Center Stage',
-            yPercent: 0.5,
-            tokens: [createTokenFromCatalog('play_pause')],
-          }),
-          createDefaultSection({
-            id: 'progress_bar',
-            title: 'Progress Bar',
-            yPercent: 0.88,
-            tokens: [createTokenFromCatalog('seek_bar')],
-          }),
-        ],
+        sections: [],
+        scrims: [],
       }),
     },
   },

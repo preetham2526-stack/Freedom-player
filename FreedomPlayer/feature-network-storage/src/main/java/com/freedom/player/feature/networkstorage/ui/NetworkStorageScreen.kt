@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import com.freedom.player.core.data.AppSettings
 import com.freedom.player.core.ui.contrastTextOn
 import com.freedom.player.core.network.NetworkPrivacyGate
+import com.freedom.player.core.network.youtube.YouTubeResolvedVideo
 import com.freedom.player.core.ui.FreedomPalette
 import com.freedom.player.core.ui.LocalFreedomColors
 import com.freedom.player.core.ui.R as CoreUiR
@@ -50,6 +51,7 @@ fun NetworkStorageScreen(
     onUnlockPrivacy: () -> Unit = { NetworkPrivacyGate.setPrivacyMode(false) },
     onOpenNetworkStream: (() -> Unit)? = null,
     onSettingsUpdated: ((AppSettings) -> Unit)? = null,
+    onPlayYouTubeVideo: ((YouTubeResolvedVideo) -> Unit)? = null,
     onPlayVideo: (title: String, streamUri: String, sizeBytes: Long) -> Unit
 ) {
     val colors = LocalFreedomColors.current
@@ -62,6 +64,7 @@ fun NetworkStorageScreen(
     val savedServerId = remember { storageManager.getActiveServerId() }
 
     var activeBrowsingProfile by remember { mutableStateOf<NetworkServerProfile?>(null) }
+    var showYouTubeHub by remember { mutableStateOf(false) }
     var showAddDialog by remember { mutableStateOf(false) }
     var editingProfile by remember { mutableStateOf<NetworkServerProfile?>(null) }
 
@@ -79,6 +82,23 @@ fun NetworkStorageScreen(
 
     LaunchedEffect(activeBrowsingProfile) {
         storageManager.setActiveServerId(activeBrowsingProfile?.id)
+    }
+
+    // If actively browsing YouTube Hub (privacy-gated)
+    if (!isPrivacyMode && showYouTubeHub) {
+        YouTubeHubScreen(
+            isMiniPlayerVisible = isMiniPlayerVisible,
+            onBack = { showYouTubeHub = false },
+            onPlayResolvedVideo = { resolved ->
+                if (onPlayYouTubeVideo != null) {
+                    onPlayYouTubeVideo(resolved)
+                } else {
+                    val q = resolved.activeDefaultQuality ?: return@YouTubeHubScreen
+                    onPlayVideo(resolved.title, q.videoUrl, 0L)
+                }
+            }
+        )
+        return
     }
 
     // If actively browsing a specific server's directory
@@ -134,8 +154,9 @@ fun NetworkStorageScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 8.dp)
                     .height(50.dp)
-                    .clip(CircleShape)
+                    .clip(RoundedCornerShape(16.dp))
                     .background(colors.surface)
+                    .border(0.8.dp, colors.outlineVariant, RoundedCornerShape(16.dp))
                     .padding(horizontal = 14.dp),
                 contentAlignment = Alignment.CenterStart
             ) {
@@ -143,12 +164,21 @@ fun NetworkStorageScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Image(
-                        painter = painterResource(CoreUiR.drawable.ic_m3_cloud),
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(colors.accent),
-                        modifier = Modifier.size(20.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(colors.surfaceContainerHigh)
+                            .border(0.8.dp, colors.outlineVariant, RoundedCornerShape(8.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(CoreUiR.drawable.ic_m3_cloud),
+                            contentDescription = null,
+                            colorFilter = ColorFilter.tint(colors.text),
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
 
                     Spacer(modifier = Modifier.width(10.dp))
 
@@ -208,16 +238,17 @@ fun NetworkStorageScreen(
                         // Add Server Button
                         Box(
                             modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
+                                .size(34.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(colors.accent)
                                 .clickable { showAddDialog = true },
                             contentAlignment = Alignment.Center
                         ) {
                             Image(
                                 painter = painterResource(CoreUiR.drawable.ic_m3_add),
                                 contentDescription = "Add Server",
-                                colorFilter = ColorFilter.tint(colors.accent),
-                                modifier = Modifier.size(20.dp)
+                                colorFilter = ColorFilter.tint(contrastTextOn(colors.accent)),
+                                modifier = Modifier.size(18.dp)
                             )
                         }
                     }
@@ -235,55 +266,117 @@ fun NetworkStorageScreen(
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                if (onOpenNetworkStream != null) {
-                    item {
+                item {
+                    BasicText(
+                        text = "QUICK STREAM",
+                        style = TextStyle(color = colors.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp)
+                    )
+                }
+
+                item {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(colors.surface)
+                            .border(0.8.dp, colors.outlineVariant, RoundedCornerShape(18.dp))
+                    ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(22.dp))
-                                .background(colors.surface)
-                                .clickable { onOpenNetworkStream() }
-                                .padding(horizontal = 14.dp, vertical = 14.dp),
+                                .clickable { showYouTubeHub = true }
+                                .padding(horizontal = 14.dp, vertical = 13.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(RoundedCornerShape(13.dp))
-                                    .background(colors.accent.copy(alpha = 0.16f)),
+                                    .size(38.dp)
+                                    .clip(RoundedCornerShape(11.dp))
+                                    .background(colors.surfaceContainerHigh)
+                                    .border(0.8.dp, colors.outlineVariant, RoundedCornerShape(11.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Image(
-                                    painter = painterResource(CoreUiR.drawable.ic_m3_lan),
-                                    contentDescription = "Open Network URL",
-                                    colorFilter = ColorFilter.tint(colors.accent),
-                                    modifier = Modifier.size(20.dp)
+                                    painter = painterResource(CoreUiR.drawable.ic_m3_play),
+                                    contentDescription = "YouTube",
+                                    colorFilter = ColorFilter.tint(colors.text),
+                                    modifier = Modifier.size(18.dp)
                                 )
                             }
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 BasicText(
-                                    text = "Play Network Stream / URL",
+                                    text = "YouTube",
                                     style = TextStyle(color = colors.text, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 BasicText(
-                                    text = "Enter HTTP, HTTPS, RTSP, or direct media link",
+                                    text = "Search videos or paste YouTube link",
                                     style = TextStyle(color = colors.textSecondary, fontSize = 11.5.sp),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Image(
+                                painter = painterResource(CoreUiR.drawable.yt_ic_chevron_right),
+                                contentDescription = null,
+                                colorFilter = ColorFilter.tint(colors.textSecondary.copy(alpha = 0.6f)),
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+
+                        if (onOpenNetworkStream != null) {
                             Box(
                                 modifier = Modifier
-                                    .clip(CircleShape)
-                                    .background(colors.accent.copy(alpha = 0.16f))
-                                    .padding(horizontal = 10.dp, vertical = 5.dp)
+                                    .fillMaxWidth()
+                                    .height(0.8.dp)
+                                    .background(colors.outlineVariant)
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onOpenNetworkStream() }
+                                    .padding(horizontal = 14.dp, vertical = 13.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                BasicText(
-                                    text = "OPEN",
-                                    style = TextStyle(color = colors.accent, fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold)
+                                Box(
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .clip(RoundedCornerShape(11.dp))
+                                        .background(colors.surfaceContainerHigh)
+                                        .border(0.8.dp, colors.outlineVariant, RoundedCornerShape(11.dp)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Image(
+                                        painter = painterResource(CoreUiR.drawable.ic_m3_lan),
+                                        contentDescription = "Open Network URL",
+                                        colorFilter = ColorFilter.tint(colors.text),
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    BasicText(
+                                        text = "Play Network Stream / URL",
+                                        style = TextStyle(color = colors.text, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    BasicText(
+                                        text = "HTTP, HTTPS, RTSP, or direct media",
+                                        style = TextStyle(color = colors.textSecondary, fontSize = 11.5.sp),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Image(
+                                    painter = painterResource(CoreUiR.drawable.yt_ic_chevron_right),
+                                    contentDescription = null,
+                                    colorFilter = ColorFilter.tint(colors.textSecondary.copy(alpha = 0.6f)),
+                                    modifier = Modifier.size(16.dp)
                                 )
                             }
                         }
@@ -345,55 +438,58 @@ fun NetworkStorageScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(18.dp))
-                                .background(colors.surfaceContainer)
+                                .background(colors.surface)
+                                .border(0.8.dp, colors.outlineVariant, RoundedCornerShape(18.dp))
                                 .padding(28.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(
                                     modifier = Modifier
-                                        .size(56.dp)
-                                        .clip(CircleShape)
-                                        .background(colors.accent.copy(alpha = 0.12f)),
+                                        .size(48.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(colors.surfaceContainerHigh)
+                                        .border(0.8.dp, colors.outlineVariant, RoundedCornerShape(14.dp)),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Image(
                                         painter = painterResource(CoreUiR.drawable.ic_m3_cloud),
                                         contentDescription = null,
-                                        colorFilter = ColorFilter.tint(colors.accent),
-                                        modifier = Modifier.size(28.dp)
+                                        colorFilter = ColorFilter.tint(colors.textSecondary),
+                                        modifier = Modifier.size(24.dp)
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(14.dp))
                                 BasicText(
                                     text = "No network storage added yet",
-                                    style = TextStyle(color = colors.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                    style = TextStyle(color = colors.text, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 BasicText(
-                                    text = "Connect to SMB shares, WebDAV servers, or Jellyfin to stream video libraries seamlessly with full media metadata.",
+                                    text = "Connect to SMB shares, WebDAV servers, or Jellyfin to stream video libraries seamlessly.",
                                     style = TextStyle(color = colors.textSecondary, fontSize = 12.sp, textAlign = TextAlign.Center),
                                     modifier = Modifier.padding(horizontal = 16.dp)
                                 )
                                 Spacer(modifier = Modifier.height(18.dp))
+                                val onAccent = contrastTextOn(colors.accent)
                                 Box(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(20.dp))
+                                        .clip(RoundedCornerShape(12.dp))
                                         .background(colors.accent)
                                         .clickable { showAddDialog = true }
-                                        .padding(horizontal = 18.dp, vertical = 9.dp)
+                                        .padding(horizontal = 18.dp, vertical = 10.dp)
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Image(
                                             painter = painterResource(CoreUiR.drawable.ic_m3_add),
                                             contentDescription = null,
-                                            colorFilter = ColorFilter.tint(Color.White),
+                                            colorFilter = ColorFilter.tint(onAccent),
                                             modifier = Modifier.size(15.dp)
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
                                         BasicText(
                                             text = "Add Server",
-                                            style = TextStyle(color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                            style = TextStyle(color = onAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                         )
                                     }
                                 }
@@ -429,6 +525,10 @@ fun NetworkStorageScreen(
                     .clip(RoundedCornerShape(18.dp))
                     .background(colors.accent)
                     .clickable {
+                        if (lp.serverId == "youtube") {
+                            onPlayVideo(lp.title, lp.remotePath, 0L)
+                            return@clickable
+                        }
                         val profile = profiles.find { it.id == lp.serverId }
                         if (profile != null) {
                             scope.launch {
@@ -523,16 +623,17 @@ private fun PrivacyUnlockInterstitial(
 
             Spacer(modifier = Modifier.height(20.dp))
 
+            val onAccentUnlock = contrastTextOn(colors.accent)
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(12.dp))
                     .background(colors.accent)
                     .clickable { onUnlock() }
                     .padding(horizontal = 22.dp, vertical = 11.dp)
             ) {
                 BasicText(
                     text = "Unlock Network Storage",
-                    style = TextStyle(color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    style = TextStyle(color = onAccentUnlock, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 )
             }
         }
@@ -550,17 +651,20 @@ private fun ServerProfileCard(
     val colors = LocalFreedomColors.current
     var showMenu by remember { mutableStateOf(false) }
 
-    val (badgeIcon, badgeTint, badgeBg) = when (profile.type) {
-        ServerType.SMB -> Triple(CoreUiR.drawable.ic_m3_lan, colors.accent, colors.accent.copy(alpha = 0.14f))
-        ServerType.WEBDAV -> Triple(CoreUiR.drawable.ic_m3_cloud, Color(0xFF00B0FF), Color(0xFF00B0FF).copy(alpha = 0.14f))
-        ServerType.JELLYFIN -> Triple(CoreUiR.drawable.ic_m3_movie, Color(0xFFAA00FF), Color(0xFFAA00FF).copy(alpha = 0.14f))
+    val badgeIcon = when (profile.type) {
+        ServerType.SMB -> CoreUiR.drawable.ic_m3_lan
+        ServerType.WEBDAV -> CoreUiR.drawable.ic_m3_cloud
+        ServerType.JELLYFIN -> CoreUiR.drawable.ic_m3_movie
     }
+    val badgeTint = colors.text
+    val badgeBg = colors.surfaceContainerHigh
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(colors.surfaceContainer)
+            .clip(RoundedCornerShape(16.dp))
+            .background(colors.surface)
+            .border(0.8.dp, colors.outlineVariant, RoundedCornerShape(16.dp))
     ) {
         Row(
             modifier = Modifier
@@ -749,17 +853,18 @@ private fun DiscoveredServerCard(
     onAdd: () -> Unit
 ) {
     val colors = LocalFreedomColors.current
-    val (badgeIcon, badgeTint) = when (server.type) {
-        ServerType.SMB -> Pair(CoreUiR.drawable.ic_m3_lan, colors.accent)
-        ServerType.WEBDAV -> Pair(CoreUiR.drawable.ic_m3_cloud, Color(0xFF00B0FF))
-        ServerType.JELLYFIN -> Pair(CoreUiR.drawable.ic_m3_movie, Color(0xFFAA00FF))
+    val badgeIcon = when (server.type) {
+        ServerType.SMB -> CoreUiR.drawable.ic_m3_lan
+        ServerType.WEBDAV -> CoreUiR.drawable.ic_m3_cloud
+        ServerType.JELLYFIN -> CoreUiR.drawable.ic_m3_movie
     }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(colors.surfaceContainer)
+            .background(colors.surface)
+            .border(0.8.dp, colors.outlineVariant, RoundedCornerShape(16.dp))
             .clickable(onClick = onAdd)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -768,13 +873,14 @@ private fun DiscoveredServerCard(
             modifier = Modifier
                 .size(36.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(badgeTint.copy(alpha = 0.12f)),
+                .background(colors.surfaceContainerHigh)
+                .border(0.8.dp, colors.outlineVariant, RoundedCornerShape(10.dp)),
             contentAlignment = Alignment.Center
         ) {
             Image(
                 painter = painterResource(badgeIcon),
                 contentDescription = null,
-                colorFilter = ColorFilter.tint(badgeTint),
+                colorFilter = ColorFilter.tint(colors.text),
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -797,16 +903,17 @@ private fun DiscoveredServerCard(
             )
         }
 
+        val onAccentConnect = contrastTextOn(colors.accent)
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(10.dp))
                 .background(colors.accent)
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             contentAlignment = Alignment.Center
         ) {
             BasicText(
                 text = "Connect",
-                style = TextStyle(color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                style = TextStyle(color = onAccentConnect, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             )
         }
     }

@@ -39,6 +39,8 @@ class SettingsDialogState {
     var showClearCacheDialog by mutableStateOf(false)
     var showClearNetworkCacheDialog by mutableStateOf(false)
     var showResetNetworkPrefsDialog by mutableStateOf(false)
+    var showYoutubeQualityDialog by mutableStateOf(false)
+    var showYoutubeCodecDialog by mutableStateOf(false)
     var showSearchBarStyleDialog by mutableStateOf(false)
     var showThumbnailPositionDialog by mutableStateOf(false)
     var showTimeoutDialog by mutableStateOf(false)
@@ -240,6 +242,52 @@ fun SettingsDialogHost(
                 }
             },
             onDismiss = { dialogState.showResetNetworkPrefsDialog = false }
+        )
+    }
+
+    if (dialogState.showYoutubeQualityDialog) {
+        val ytQualityOptions = listOf(
+            MorpheRadioOption(360, "360p", "Data saver / low bandwidth"),
+            MorpheRadioOption(480, "480p", "Standard definition"),
+            MorpheRadioOption(720, "720p (HD)", "Balanced quality and speed"),
+            MorpheRadioOption(1080, "1080p (Full HD)", "Crisp HD (Recommended)"),
+            MorpheRadioOption(1440, "1440p (2K)", "Quad HD when available"),
+            MorpheRadioOption(2160, "2160p (4K)", "Ultra HD when available"),
+            MorpheRadioOption(0, "Highest available", "Always pick maximum resolution")
+        )
+        MorpheRadioChoiceDialog(
+            title = "Default YouTube Quality",
+            description = "Default resolution for all YouTube videos. Per-video changes inside the player do not overwrite this default.",
+            options = ytQualityOptions,
+            selectedKey = appSettings.youtubeDefaultQualityHeight,
+            onSelect = { height ->
+                onUpdateSettings(appSettings.copy(youtubeDefaultQualityHeight = height))
+                dialogState.showYoutubeQualityDialog = false
+                val label = if (height <= 0) "Highest available" else "${height}p"
+                Toast.makeText(context, "Default YouTube quality: $label", Toast.LENGTH_SHORT).show()
+            },
+            onDismiss = { dialogState.showYoutubeQualityDialog = false }
+        )
+    }
+
+    if (dialogState.showYoutubeCodecDialog) {
+        val ytCodecOptions = listOf(
+            MorpheRadioOption("auto", "Auto", "Use extractor default per resolution"),
+            MorpheRadioOption("av1", "AV1", "Smallest bandwidth; requires AV1 hardware or software decode"),
+            MorpheRadioOption("vp9", "VP9", "High efficiency up to 4K with broad hardware decode"),
+            MorpheRadioOption("h264", "H.264 (AVC)", "Maximum hardware compatibility (up to 1080p)")
+        )
+        MorpheRadioChoiceDialog(
+            title = "Preferred YouTube Codec",
+            description = "Preferred video codec when available at the selected resolution (falls back gracefully if unavailable).",
+            options = ytCodecOptions,
+            selectedKey = appSettings.youtubePreferredCodec,
+            onSelect = { codec ->
+                onUpdateSettings(appSettings.copy(youtubePreferredCodec = codec))
+                dialogState.showYoutubeCodecDialog = false
+                Toast.makeText(context, "Preferred YouTube codec: ${codec.uppercase()}", Toast.LENGTH_SHORT).show()
+            },
+            onDismiss = { dialogState.showYoutubeCodecDialog = false }
         )
     }
 

@@ -433,7 +433,7 @@ internal fun StudioActiveSectionCard(
                     )
                 } else if (targetToken.canonicalId in setOf(
                     "subtitles", "mute", "speed", "cast", "lock", "hw_decoder", "aspect_ratio",
-                    "loop", "audio_track", "bookmark", "background_play", "pip", "equalizer",
+                    "loop", "audio_track", "quality", "bookmark", "background_play", "pip", "equalizer",
                     "screenshot", "chapters", "chapter_pill", "rotate", "video_rotation_flip",
                     "overflow_menu", "back", "media_info", "share", "dropdown_chevron",
                     "quick_actions", "floating_pin", "super_button", "interface_layout",
@@ -850,6 +850,7 @@ internal fun StudioItemRowCard(
                         "bookmark" -> "Bookmark"
                         "hw_decoder" -> "HW button"
                         "subtitles" -> "Subtitles"
+                        "quality" -> "Quality"
                         "audio_track" -> "Audio Track"
                         "super_button" -> "Super Button"
                         "play_pause" -> "Play/Pause"

@@ -48,6 +48,7 @@ import com.freedom.player.core.ui.components.CustomIconDesignerDialog
 import com.freedom.player.core.ui.components.FreedomPill
 import com.freedom.player.core.ui.components.PillRecipe
 import com.freedom.player.core.ui.components.PillSpec
+import com.freedom.player.core.ui.components.LocalPlayerTextShadow
 import com.freedom.player.core.ui.components.StudioActiveOverlayIndicators
 import com.freedom.player.core.ui.components.StudioActiveStateResolver
 import com.freedom.player.core.ui.components.StudioPillSizing
@@ -119,6 +120,7 @@ internal fun StudioActionTokenBottomSheet(
     val displayName = remember(token.canonicalId, token.label) {
         when (token.canonicalId) {
             "subtitles" -> "Subtitles"
+            "quality" -> "Video Quality"
             "mute" -> "Mute / Volume"
             "speed" -> "Playback Speed"
             "lock" -> "Screen Lock"
@@ -220,7 +222,17 @@ internal fun StudioActionTokenBottomSheet(
                                 .border(1.dp, StudioDesignTokens.AccentPrimary.copy(alpha = 0.40f), CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (currentToken.canonicalId == "super_button" && (currentToken.iconVariant == "reticle" || currentToken.iconVariant == "canvas")) {
+                            if (currentToken.canonicalId == "quality") {
+                                BasicText(
+                                    text = if (currentToken.qualityDisplayMode == "tier") "FHD" else "1080",
+                                    style = TextStyle(
+                                        color = StudioDesignTokens.AccentPrimary,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.ExtraBold
+                                    ),
+                                    maxLines = 1
+                                )
+                            } else if (currentToken.canonicalId == "super_button" && (currentToken.iconVariant == "reticle" || currentToken.iconVariant == "canvas")) {
                                 val stroke = when (currentToken.iconWeight?.lowercase()) {
                                     "thin" -> 1.4f
                                     "light" -> 1.8f
@@ -431,6 +443,181 @@ internal fun StudioActionTokenBottomSheet(
                                 applyTokenChange(currentToken.copy(isSimulatingActive = !currentToken.isSimulatingActive))
                             }
                         )
+
+                        // QUALITY DISPLAY STYLE SELECTOR (Numbers vs Tier Badges + Text Size + Thickness)
+                        if (currentToken.canonicalId == "quality") {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(StudioDesignTokens.Surface2)
+                                    .border(1.dp, StudioDesignTokens.Hairline, RoundedCornerShape(14.dp))
+                                    .padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                BasicText(
+                                    "Quality Badge Style",
+                                    style = TextStyle(
+                                        color = StudioDesignTokens.InkPrimary,
+                                        fontSize = 12.5.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    ),
+                                    maxLines = 1
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    listOf(
+                                        "numbers" to "1080 / 720 / 480 / 360",
+                                        "tier" to "4K / FHD / HD / SD"
+                                    ).forEach { (modeKey, modeLabel) ->
+                                        val selected = currentToken.qualityDisplayMode == modeKey
+                                        Box(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(
+                                                    if (selected) StudioDesignTokens.AccentPrimary.copy(alpha = 0.22f)
+                                                    else StudioDesignTokens.Surface3
+                                                )
+                                                .border(
+                                                    1.dp,
+                                                    if (selected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline,
+                                                    RoundedCornerShape(10.dp)
+                                                )
+                                                .clickable {
+                                                    applyTokenChange(currentToken.copy(qualityDisplayMode = modeKey))
+                                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                }
+                                                .padding(vertical = 8.dp, horizontal = 8.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            BasicText(
+                                                text = modeLabel,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                style = TextStyle(
+                                                    color = if (selected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.InkSecondary,
+                                                    fontSize = 11.sp,
+                                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                                )
+                                            )
+                                        }
+                                    }
+                                }
+
+                                // Text Size (fontSizeSp)
+                                val currentFontSp = currentToken.fontSizeSp ?: 11f
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    BasicText(
+                                        "Text Size",
+                                        style = TextStyle(
+                                            color = StudioDesignTokens.InkSecondary,
+                                            fontSize = 11.5.sp,
+                                            fontWeight = FontWeight.Medium
+                                        ),
+                                        maxLines = 1
+                                    )
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(26.dp)
+                                                .clip(CircleShape)
+                                                .background(StudioDesignTokens.Surface3)
+                                                .clickable {
+                                                    val next = (currentFontSp - 1f).coerceIn(8f, 22f)
+                                                    applyTokenChange(currentToken.copy(fontSizeSp = next))
+                                                },
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            BasicText("−", style = TextStyle(color = StudioDesignTokens.InkPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold))
+                                        }
+                                        BasicText(
+                                            if (currentToken.fontSizeSp != null) "${currentFontSp.toInt()}sp" else "Auto",
+                                            style = TextStyle(color = StudioDesignTokens.AccentPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.Bold),
+                                            maxLines = 1
+                                        )
+                                        Box(
+                                            modifier = Modifier
+                                                .size(26.dp)
+                                                .clip(CircleShape)
+                                                .background(StudioDesignTokens.Surface3)
+                                                .clickable {
+                                                    val next = (currentFontSp + 1f).coerceIn(8f, 22f)
+                                                    applyTokenChange(currentToken.copy(fontSizeSp = next))
+                                                },
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            BasicText("+", style = TextStyle(color = StudioDesignTokens.InkPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold))
+                                        }
+                                    }
+                                }
+
+                                // Text Thickness (fontWeightTier)
+                                BasicText(
+                                    "Thickness",
+                                    style = TextStyle(
+                                        color = StudioDesignTokens.InkSecondary,
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.Medium
+                                    ),
+                                    maxLines = 1
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    listOf(
+                                        "light" to "Light",
+                                        "normal" to "Reg",
+                                        "semibold" to "Semi",
+                                        "bold" to "Bold",
+                                        "extrabold" to "Heavy"
+                                    ).forEach { (wKey, wLabel) ->
+                                        val wSelected = currentToken.fontWeightTier == wKey
+                                        Box(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(
+                                                    if (wSelected) StudioDesignTokens.AccentPrimary.copy(alpha = 0.22f)
+                                                    else StudioDesignTokens.Surface3
+                                                )
+                                                .border(
+                                                    1.dp,
+                                                    if (wSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.Hairline,
+                                                    RoundedCornerShape(8.dp)
+                                                )
+                                                .clickable {
+                                                    applyTokenChange(currentToken.copy(fontWeightTier = wKey))
+                                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                }
+                                                .padding(vertical = 6.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            BasicText(
+                                                text = wLabel,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                style = TextStyle(
+                                                    color = if (wSelected) StudioDesignTokens.AccentPrimary else StudioDesignTokens.InkSecondary,
+                                                    fontSize = 10.sp,
+                                                    fontWeight = if (wSelected) FontWeight.Bold else FontWeight.Medium
+                                                )
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
 
                         // COMPOSITE TOKEN TARGET SCOPE SWITCHER
                         if (isComposite) {
@@ -1674,12 +1861,37 @@ private fun StudioLivePreviewHeaderRow(
                                 .then(framelessRingMod),
                             contentAlignment = Alignment.Center
                         ) {
-                            Image(
-                                painter = painterResource(previewDrawable),
-                                contentDescription = displayName,
-                                colorFilter = ColorFilter.tint(iconTint),
-                                modifier = Modifier.size((24f * effectiveScale).coerceIn(14f, 34f).dp)
-                            )
+                            if (currentToken.canonicalId == "quality") {
+                                val previewBadgeText = if (currentToken.qualityDisplayMode == "tier") "FHD" else "1080"
+                                val previewFontSp = (currentToken.fontSizeSp ?: 11f).coerceIn(8f, 22f).sp
+                                val previewWeight = when (currentToken.fontWeightTier) {
+                                    "thin" -> FontWeight.Thin
+                                    "light" -> FontWeight.Light
+                                    "normal" -> FontWeight.Normal
+                                    "medium" -> FontWeight.Medium
+                                    "semibold" -> FontWeight.SemiBold
+                                    "extrabold" -> FontWeight.ExtraBold
+                                    else -> FontWeight.Bold
+                                }
+                                BasicText(
+                                    text = previewBadgeText,
+                                    style = TextStyle(
+                                        color = iconTint,
+                                        fontSize = previewFontSp,
+                                        fontWeight = previewWeight,
+                                        shadow = if (!hasEffectivePill && !visuals.isInvertActive) LocalPlayerTextShadow.current else null
+                                    ),
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            } else {
+                                Image(
+                                    painter = painterResource(previewDrawable),
+                                    contentDescription = displayName,
+                                    colorFilter = ColorFilter.tint(iconTint),
+                                    modifier = Modifier.size((24f * effectiveScale).coerceIn(14f, 34f).dp)
+                                )
+                            }
                             StudioActiveOverlayIndicators(
                                 visuals = visuals,
                                 pillShape = previewShape,

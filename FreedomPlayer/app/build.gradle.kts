@@ -21,8 +21,8 @@ android {
         applicationId = "com.freedom.player"
         minSdk = 24
         targetSdk = 34
-        versionCode = 317
-        versionName = "1.0-dev317"
+        versionCode = 320
+        versionName = "1.0-dev320"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -51,6 +51,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
     kotlinOptions {
         jvmTarget = "17"
@@ -64,6 +65,7 @@ android {
 }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.0.4")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.2")
     implementation(project(":core-playback"))
     implementation(project(":core-network"))

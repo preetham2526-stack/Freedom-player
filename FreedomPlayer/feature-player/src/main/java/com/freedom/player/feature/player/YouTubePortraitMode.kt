@@ -546,6 +546,7 @@ private fun YouTubePortraitCenterControls(state: PlayerState) {
  * - Left: Clean free-floating time badge + optional Chapter Title
  * - Right: Fullscreen Enter button [ ⛶ ]
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun YouTubePortraitBottomOverlay(
     state: PlayerState,
@@ -623,21 +624,59 @@ private fun YouTubePortraitBottomOverlay(
             }
         }
 
-        // Right: Fullscreen Toggle button [ ⛶ ] (48dp touch target flushed to right)
-        Box(
-            modifier = Modifier
-                .touchTarget()
-                .size(48.dp)
-                .clip(CircleShape)
-                .clickable { onSwitchToLandscape() },
-            contentAlignment = Alignment.Center
+        // Right: YouTube-only Quality Pill + Fullscreen Toggle button [ ⛶ ]
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Image(
-                painter = painterResource(R.drawable.yt_ic_fullscreen_enter),
-                contentDescription = "Enter full screen",
-                colorFilter = ColorFilter.tint(Color.White),
-                modifier = Modifier.size(22.dp)
-            )
+            val ytSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(state.videoPath)
+            if (ytSession != null) {
+                Box(
+                    modifier = Modifier
+                        .touchTarget()
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(Color.Black.copy(alpha = 0.45f))
+                        .border(0.6.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(6.dp))
+                        .combinedClickable(
+                            onClick = {
+                                state.returnToState1OnDockedSettingsDismiss = false
+                                state.isYouTubeChaptersSheetOpen = false
+                                state.activeMenuPage = PlaybackMenuPage.YOUTUBE_QUALITY
+                                state.threeDotMenuOpen = true
+                                state.isYouTubeSettingsOpen = true
+                            },
+                            onLongClick = {
+                                val targetIdx = ytSession.resolved.qualities.indexOfFirst { it.height <= 360 }
+                                    .takeIf { it >= 0 } ?: (ytSession.resolved.qualities.size - 1)
+                                state.onSelectYouTubeQuality?.invoke(targetIdx)
+                            }
+                        )
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    BasicText(
+                        text = ytSession.activeQuality?.label ?: "HD",
+                        maxLines = 1,
+                        style = TextStyle(color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    )
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .touchTarget()
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .clickable { onSwitchToLandscape() },
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.yt_ic_fullscreen_enter),
+                    contentDescription = "Enter full screen",
+                    colorFilter = ColorFilter.tint(Color.White),
+                    modifier = Modifier.size(22.dp)
+                )
+            }
         }
     }
 }

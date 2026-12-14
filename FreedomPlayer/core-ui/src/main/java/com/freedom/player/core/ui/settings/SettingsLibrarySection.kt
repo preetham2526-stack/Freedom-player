@@ -43,7 +43,9 @@ fun SettingsLibrarySection(
     onShowClearNetworkCacheDialog: () -> Unit = {},
     onShowResetNetworkPrefsDialog: () -> Unit = {},
     onShowBottomNavConfigDialog: () -> Unit = {},
-    onShowBadgeColorDialog: () -> Unit = {}
+    onShowBadgeColorDialog: () -> Unit = {},
+    onShowYoutubeQualityDialog: () -> Unit = {},
+    onShowYoutubeCodecDialog: () -> Unit = {}
 ) {
     val colors = LocalFreedomColors.current
     val context = LocalContext.current
@@ -321,6 +323,38 @@ fun SettingsLibrarySection(
                                                 }
                                             },
                                             onClick = { onShowClearCacheDialog() }
+                                        )
+
+                                        M3CardDivider()
+
+                                        MorphePreferenceRow(
+                                            title = "Default YouTube Quality",
+                                            settingId = "youtube_default_quality",
+                                            description = "Applies to all new YouTube videos; per-video changes stay temporary",
+                                            trailingValue = when (appSettings.youtubeDefaultQualityHeight) {
+                                                0 -> "Highest"
+                                                1440 -> "1440p (2K)"
+                                                2160 -> "2160p (4K)"
+                                                else -> "${appSettings.youtubeDefaultQualityHeight}p"
+                                            },
+                                            showChevron = true,
+                                            onClick = { onShowYoutubeQualityDialog() }
+                                        )
+
+                                        M3CardDivider()
+
+                                        MorphePreferenceRow(
+                                            title = "Preferred YouTube Codec",
+                                            settingId = "youtube_preferred_codec",
+                                            description = "Prefer AV1, VP9, or H.264 when available at the target resolution",
+                                            trailingValue = when (appSettings.youtubePreferredCodec.lowercase()) {
+                                                "av1" -> "AV1"
+                                                "vp9" -> "VP9"
+                                                "h264" -> "H.264"
+                                                else -> "Auto"
+                                            },
+                                            showChevron = true,
+                                            onClick = { onShowYoutubeCodecDialog() }
                                         )
 
                                         M3CardDivider()

@@ -23,6 +23,7 @@ fun FreedomVideoSurface(
     mpvLogLevel: String = "warn",
     isPrivacyMode: Boolean = true,
     deferInitialLoad: Boolean = false,
+    audioUrl: String? = null,
     // Read fresh on every surfaceCreated, not just the first — the OS can destroy and
     // recreate this SurfaceView (e.g. backgrounding to Recents and coming back), which
     // re-triggers surfaceCreated and re-issues loadfile. A fixed startPositionMs captured

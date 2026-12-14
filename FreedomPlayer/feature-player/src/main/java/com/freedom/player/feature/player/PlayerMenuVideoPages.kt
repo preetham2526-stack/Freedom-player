@@ -50,6 +50,16 @@ internal fun VideoDisplayCategoryPage(
         "Normal"
     }
 
+    val ytSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(state.videoPath)
+    if (ytSession != null) {
+        MenuOptionRow(
+            icon = { HardwareChipIcon(color = Color(0xFFEF4444)) },
+            title = "Video Quality",
+            badge = ytSession.activeQuality?.label ?: "Auto",
+            onClick = { onNavigate(PlaybackMenuPage.YOUTUBE_QUALITY) }
+        )
+    }
+
     MenuOptionRow(
         icon = { AspectRatioIcon(color = Color(0xFFFBBF24)) },
         title = "Aspect Ratio",
@@ -615,6 +625,88 @@ internal fun VideoRotationMenuPage(state: PlayerState) {
             "↺ Reset Rotation & Mirror",
             style = TextStyle(color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         )
+    }
+}
+
+@Composable
+internal fun YouTubeQualityMenuPage(
+    state: PlayerState,
+    onDismiss: () -> Unit
+) {
+    val colors = LocalFreedomColors.current
+    val session = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(state.videoPath)
+    if (session == null) {
+        BasicText(
+            text = "Quality selection is only available for YouTube streams.",
+            style = TextStyle(color = colors.textSecondary, fontSize = 13.sp),
+            modifier = Modifier.padding(16.dp)
+        )
+        return
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        session.resolved.qualities.forEachIndexed { index, quality ->
+            val isSelected = index == session.activeQualityIndex
+            val subtitle = buildString {
+                if (quality.codecLabel.isNotBlank()) append(quality.codecLabel)
+                if (quality.formatName.isNotBlank()) {
+                    if (isNotEmpty()) append(" • ")
+                    append(quality.formatName)
+                }
+                if (!quality.isMuxed) {
+                    if (isNotEmpty()) append(" • ")
+                    append("DASH + Audio")
+                }
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(if (isSelected) colors.playerAccent.copy(alpha = 0.16f) else colors.surfaceContainer)
+                    .border(
+                        width = if (isSelected) 1.dp else 0.dp,
+                        color = if (isSelected) colors.playerAccent.copy(alpha = 0.5f) else Color.Transparent,
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                    .clickable {
+                        if (!isSelected) {
+                            state.onSelectYouTubeQuality?.invoke(index)
+                        }
+                        onDismiss()
+                    }
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    BasicText(
+                        text = quality.label,
+                        style = TextStyle(
+                            color = if (isSelected) colors.playerAccent else colors.text,
+                            fontSize = 14.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (subtitle.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                        BasicText(
+                            text = subtitle,
+                            style = TextStyle(color = colors.textSecondary, fontSize = 11.sp),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                if (isSelected) {
+                    BasicText(
+                        text = "✓",
+                        style = TextStyle(color = colors.playerAccent, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    )
+                }
+            }
+        }
     }
 }
 

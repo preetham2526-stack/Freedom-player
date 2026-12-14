@@ -16,6 +16,13 @@ object MediaIntentResolver {
 
     private const val TAG = "MediaIntentResolver"
 
+    fun extractShareUrl(intent: Intent?): String? {
+        if (intent?.action != Intent.ACTION_SEND) return null
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT)
+            ?: intent.getStringExtra(Intent.EXTRA_SUBJECT)
+        return com.freedom.player.core.network.youtube.YouTubeUrlParser.extractYouTubeUrlFromText(text)
+    }
+
     /**
      * Resolves incoming media URI (file://, http(s)://, or content://) to a readable file path or URL string.
      */

@@ -50,6 +50,7 @@ enum class PlaybackMenuPage(val title: String) {
     VIDEO_ADJUST("Video Equalizer & Filters"),
     INTERFACE_ICONS("Interface Icons & Layout"),
     DECODER("Decoder"),
+    YOUTUBE_QUALITY("Video Quality"),
     VIDEO_ROTATION("Video Rotation & Flip"),
 
     // Category 3: Audio & Subtitles
@@ -411,6 +412,7 @@ internal fun PageContent(
             PlaybackMenuPage.VIDEO_ADJUST -> VideoAdjustMenuPage(state)
             PlaybackMenuPage.INTERFACE_ICONS -> InterfaceIconsMenuPage(state, appSettings, onUpdateSettings, onOpenSettings)
             PlaybackMenuPage.DECODER -> DecoderMenuPage(state)
+            PlaybackMenuPage.YOUTUBE_QUALITY -> YouTubeQualityMenuPage(state, onDismiss)
             PlaybackMenuPage.VIDEO_ROTATION -> VideoRotationMenuPage(state)
 
             // Category 3: Audio & Subtitles

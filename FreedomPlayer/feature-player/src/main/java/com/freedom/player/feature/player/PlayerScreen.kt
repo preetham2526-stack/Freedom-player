@@ -494,10 +494,12 @@ fun PlayerScreen(
         if (preserveWatchHistory) return
         val currentPath = playerState.videoPath ?: videoPath ?: return
         val currentTitle = playerState.videoTitle.ifBlank { videoTitle }
-        if (isNetworkPath(currentPath)) return
-        val existing = store.getWatchState(currentPath)
+        val ytSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(currentPath)
+        if (isNetworkPath(currentPath) && ytSession == null) return
+        val watchKey = ytSession?.let { "yt:${it.resolved.videoId}" } ?: currentPath
+        val existing = store.getWatchState(watchKey)
         store.setWatchState(
-            currentPath,
+            watchKey,
             WatchState(
                 positionMs = if (finished) 0L else playerState.positionMs,
                 durationMs = playerState.durationMs,
@@ -507,7 +509,9 @@ fun PlayerScreen(
                 lastSubtitlePath = playerState.lastLoadedSubtitlePath ?: existing?.lastSubtitlePath
             )
         )
-        store.setLastPlayed(currentPath, currentTitle)
+        if (ytSession == null) {
+            store.setLastPlayed(currentPath, currentTitle)
+        }
     }
 
 
@@ -932,6 +936,105 @@ fun PlayerScreen(
 
     var lastHandledToken by remember { mutableStateOf<Long?>(null) }
     var lastLoadedPath by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(playerState.videoPath) {
+        val curPath = playerState.videoPath
+        val ytSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(curPath)
+        if (ytSession != null) {
+            if (ytSession.resolved.chapters.isNotEmpty() && playerState.chapters.isEmpty()) {
+                playerState.chapters = ytSession.resolved.chapters.map { ch ->
+                    com.freedom.player.core.playback.MpvChapter(
+                        title = ch.title,
+                        timeMs = ch.startTimeMs
+                    )
+                }
+            }
+            if (ytSession.resolved.captions.isNotEmpty() && com.freedom.player.core.network.NetworkPrivacyGate.isAllowed()) {
+                // Wait until MPV has actually opened the remote stream before calling sub-add
+                var waitTicks = 0
+                while (waitTicks < 40) {
+                    val trackCount = runCatching { MPVLib.getPropertyInt("track-list/count") ?: 0 }.getOrDefault(0)
+                    val dur = runCatching { MPVLib.getPropertyDouble("duration") ?: 0.0 }.getOrDefault(0.0)
+                    if (trackCount > 0 || dur > 0.0) break
+                    kotlinx.coroutines.delay(250)
+                    waitTicks++
+                }
+                val loadedFiles = com.freedom.player.core.network.youtube.YouTubeExtractorService
+                    .downloadCaptionsToCache(
+                        cacheDir = context.cacheDir,
+                        videoId = ytSession.resolved.videoId,
+                        captions = ytSession.resolved.captions
+                    )
+                loadedFiles.forEachIndexed { idx, (cap, localPath) ->
+                    runCatching {
+                        val flag = if (idx == 0 && playerState.effectiveSettings.subtitlesEnabledByDefault) "select" else "auto"
+                        MPVLib.command(arrayOf("sub-add", localPath, flag, cap.languageName, cap.languageCode))
+                    }
+                }
+                if (loadedFiles.isNotEmpty()) {
+                    playerState.getSubtitleTracks()
+                    if (playerState.effectiveSettings.subtitlesEnabledByDefault) {
+                        playerState.setSubtitlesVisibility(true, notifyUser = false)
+                    }
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(playerState) {
+        playerState.onSelectYouTubeQuality = { qualityIdx ->
+            val curPath = playerState.videoPath ?: videoPath
+            val updated = com.freedom.player.core.network.youtube.YouTubeSessionStore.selectQuality(curPath, qualityIdx)
+            val newQ = updated?.activeQuality
+            if (newQ != null && com.freedom.player.core.network.NetworkPrivacyGate.isAllowed()) {
+                val resumeMs = playerState.positionMs.coerceAtLeast(0L)
+                playerState.videoPath = newQ.videoUrl
+                runCatching {
+                    MPVLib.setOptionString("start", if (resumeMs > 0L) (resumeMs / 1000.0).toString() else "none")
+                    MPVLib.command(arrayOf("loadfile", newQ.videoUrl, "replace"))
+                    MPVLib.setPropertyBoolean("pause", false)
+                    playerState.isPlaying = true
+                }
+                playerState.showToast("Quality: ${newQ.label}")
+            }
+        }
+        playerState.onSelectYouTubeRelatedVideo = { related ->
+            if (!com.freedom.player.core.network.NetworkPrivacyGate.isAllowed()) {
+                playerState.showToast("Blocked: Privacy Mode is active")
+            } else if (playerState.resolvingRelatedVideoId == null) {
+                playerState.resolvingRelatedVideoId = related.videoId
+                scope.launch {
+                    val res = com.freedom.player.core.network.youtube.YouTubeExtractorService.resolveVideo(
+                        urlOrId = related.url,
+                        preferredMaxHeight = appSettingsState.youtubeDefaultQualityHeight,
+                        preferredCodec = appSettingsState.youtubePreferredCodec
+                    )
+                    playerState.resolvingRelatedVideoId = null
+                    res.onSuccess { resolved ->
+                        val session = com.freedom.player.core.network.youtube.YouTubeSessionStore.registerResolvedVideo(resolved)
+                        val streamUrl = session.activeQuality?.videoUrl
+                        if (streamUrl != null) {
+                            persistWatchState()
+                            val existingWatchState = store.getWatchState("yt:${resolved.videoId}")
+                            when (val decision = SmartResume.decide(existingWatchState, appSettingsState.resumePlaybackMode)) {
+                                is SmartResume.Decision.Ask -> {
+                                    pendingResumeCandidate = ResumeCandidate(streamUrl, resolved.title, decision.watchState)
+                                }
+                                is SmartResume.Decision.StartFresh -> {
+                                    launchPlayTrack(streamUrl, resolved.title, 0L, resolved.durationMs, skipPersistPrevious = true)
+                                }
+                                is SmartResume.Decision.ResumeAutomatically -> {
+                                    launchPlayTrack(streamUrl, resolved.title, decision.watchState.positionMs, resolved.durationMs, skipPersistPrevious = true)
+                                }
+                            }
+                        }
+                    }.onFailure { err ->
+                        playerState.showToast(err.message ?: "Failed to load related video")
+                    }
+                }
+            }
+        }
+    }
 
     LaunchedEffect(videoPath, trackSwitchToken, startPositionMs, awaitingInitialResume) {
         if (videoPath != null && !awaitingInitialResume) {
@@ -1383,6 +1486,7 @@ fun PlayerScreen(
                 mpvLogLevel = appSettingsState.mpvLogLevel,
                 isPrivacyMode = appSettingsState.privacyMode,
                 deferInitialLoad = awaitingInitialResume,
+                audioUrl = com.freedom.player.core.network.youtube.YouTubeSessionStore.getAudioUrlForPath(playerState.videoPath ?: videoPath),
                 getResumePositionMs = { playerState.positionMs }
             )
 

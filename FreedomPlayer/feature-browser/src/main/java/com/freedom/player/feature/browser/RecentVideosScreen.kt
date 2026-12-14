@@ -35,6 +35,8 @@ import androidx.compose.ui.window.PopupProperties
 import com.freedom.player.core.data.MediaLibraryStore
 import com.freedom.player.core.data.WatchState
 import com.freedom.player.core.data.isNetworkPath
+import com.freedom.player.core.network.NetworkPrivacyGate
+import com.freedom.player.core.network.youtube.YouTubeUrlParser
 import com.freedom.player.core.ui.FreedomPalette
 import com.freedom.player.core.ui.LocalFreedomColors
 import com.freedom.player.core.ui.R as CoreUiR
@@ -97,7 +99,8 @@ sealed class RecentVideoModel(
         override val positionMs: Long,
         override val isFinished: Boolean,
         override val lastPlayedAtMs: Long,
-        val serverName: String
+        val serverName: String,
+        val isYouTube: Boolean = remoteItem.serverId == "youtube" || YouTubeUrlParser.isYouTubeUrl(path)
     ) : RecentVideoModel(
         uniqueId = uniqueId,
         title = title,
@@ -106,7 +109,7 @@ sealed class RecentVideoModel(
         positionMs = positionMs,
         isFinished = isFinished,
         lastPlayedAtMs = lastPlayedAtMs,
-        sourceLabel = "Network • ${remoteItem.serverType.name}"
+        sourceLabel = if (isYouTube) "YouTube" else "Network • ${remoteItem.serverType.name}"
     )
 }
 
@@ -139,6 +142,7 @@ fun RecentVideosScreen(
     var selectedItemForMenu by remember { mutableStateOf<RecentVideoModel?>(null) }
     var propertiesItem by remember { mutableStateOf<RecentVideoModel?>(null) }
 
+    val isPrivacyMode by NetworkPrivacyGate.isPrivacyMode.collectAsState()
     val localWatchStates by libraryStore.watchStatesFlow.collectAsState()
     val networkWatchStates by storageManager.watchStates.collectAsState()
 
@@ -209,6 +213,14 @@ fun RecentVideosScreen(
                 onPlayLocalVideo(item.title, item.path, item.mediaId, item.dateModifiedMs, item.isPortrait)
             }
             is RecentVideoModel.Network -> {
+                if (isPrivacyMode) {
+                    Toast.makeText(context, "Blocked: Privacy Mode is active 🔒", Toast.LENGTH_SHORT).show()
+                    return
+                }
+                if (item.isYouTube) {
+                    onPlayNetworkVideo(item.title, item.path, 0L)
+                    return
+                }
                 scope.launch {
                     val uri = storageManager.resolveStreamUri(item.remoteItem).getOrNull()
                     if (uri != null) {
@@ -634,22 +646,58 @@ private fun RecentVideoRow(
                     }
                 }
                 is RecentVideoModel.Network -> {
-                    val remoteBmp by rememberRemoteThumbnail(item.remoteItem, networkThumbnailLoader, storageManager)
-                    val bmp = remoteBmp
-                    if (bmp != null) {
-                        Image(
-                            bitmap = bmp.asImageBitmap(),
-                            contentDescription = item.title,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
+                    val isPrivacyMode by NetworkPrivacyGate.isPrivacyMode.collectAsState()
+                    if (item.isYouTube) {
+                        val videoId = remember(item.path) { YouTubeUrlParser.extractVideoId(item.path) }
+                        val ytThumbUrl = remember(videoId) { videoId?.let { "https://i.ytimg.com/vi/$it/hqdefault.jpg" } }
+                        var ytBmp by remember(ytThumbUrl, isPrivacyMode) { mutableStateOf<android.graphics.Bitmap?>(null) }
+                        LaunchedEffect(ytThumbUrl, isPrivacyMode) {
+                            ytBmp = if (!isPrivacyMode && ytThumbUrl != null) {
+                                networkThumbnailLoader.loadDirectImageUrl(ytThumbUrl)
+                            } else null
+                        }
+                        if (ytBmp != null) {
+                            Image(
+                                bitmap = ytBmp!!.asImageBitmap(),
+                                contentDescription = item.title,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(FreedomPalette.DangerRed.copy(alpha = 0.14f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                BasicText(
+                                    text = if (isPrivacyMode) "🔒" else "YT",
+                                    style = TextStyle(
+                                        color = FreedomPalette.DangerRed,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                )
+                            }
+                        }
                     } else {
-                        Image(
-                            painter = painterResource(CoreUiR.drawable.ic_m3_play),
-                            contentDescription = null,
-                            colorFilter = ColorFilter.tint(Color.White.copy(alpha = 0.8f)),
-                            modifier = Modifier.size(22.dp)
-                        )
+                        val remoteBmp by rememberRemoteThumbnail(item.remoteItem, networkThumbnailLoader, storageManager)
+                        val bmp = remoteBmp
+                        if (bmp != null) {
+                            Image(
+                                bitmap = bmp.asImageBitmap(),
+                                contentDescription = item.title,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            Image(
+                                painter = painterResource(CoreUiR.drawable.ic_m3_play),
+                                contentDescription = null,
+                                colorFilter = ColorFilter.tint(Color.White.copy(alpha = 0.8f)),
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -724,19 +772,35 @@ private fun RecentVideoRow(
             ) {
                 // Source Pill
                 val isLocal = item is RecentVideoModel.Local
+                val isYt = (item as? RecentVideoModel.Network)?.isYouTube == true
+                val isPrivacyMode by NetworkPrivacyGate.isPrivacyMode.collectAsState()
                 Box(
                     modifier = Modifier
                         .background(
-                            if (isLocal) colors.accent.copy(alpha = 0.12f) else colors.surfaceContainerHigh,
+                            when {
+                                isLocal -> colors.accent.copy(alpha = 0.12f)
+                                isYt -> FreedomPalette.DangerRed.copy(alpha = 0.14f)
+                                else -> colors.surfaceContainerHigh
+                            },
                             RoundedCornerShape(4.dp)
                         )
                         .padding(horizontal = 5.dp, vertical = 1.5.dp)
                 ) {
                     BasicText(
-                        text = if (isLocal) "📁 Local" else "☁️ ${item.sourceLabel}",
+                        text = when {
+                            isLocal -> "📁 Local"
+                            isYt && isPrivacyMode -> "▶ YouTube 🔒"
+                            isYt -> "▶ YouTube"
+                            isPrivacyMode -> "☁️ ${item.sourceLabel} 🔒"
+                            else -> "☁️ ${item.sourceLabel}"
+                        },
                         maxLines = 1,
                         style = TextStyle(
-                            color = if (isLocal) colors.accent else colors.textSecondary,
+                            color = when {
+                                isLocal -> colors.accent
+                                isYt -> FreedomPalette.DangerRed
+                                else -> colors.textSecondary
+                            },
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold
                         )

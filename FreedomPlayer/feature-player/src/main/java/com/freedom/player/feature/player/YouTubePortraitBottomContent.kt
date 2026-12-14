@@ -60,6 +60,9 @@ import com.freedom.player.core.ui.LocalFreedomColors
 import com.freedom.player.core.ui.R
 import com.freedom.player.core.ui.components.MorpheSwitch
 import com.freedom.player.core.ui.components.ThreeDotsIcon
+import com.freedom.player.core.ui.components.YouTubeAddToPlaylistDialog
+import com.freedom.player.core.ui.components.YouTubeDownloadQualityDialog
+import com.freedom.player.core.ui.components.YouTubeLinkActions
 import com.freedom.player.core.ui.components.touchTarget
 import `is`.xyz.mpv.MPVLib
 import kotlinx.coroutines.Dispatchers
@@ -714,10 +717,72 @@ private fun YouTubeActionCarousel(
         )
 
         // Share Pill
+        val ytSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(state.videoPath)
+        val libraryStore = remember { com.freedom.player.core.data.MediaLibraryStore(context) }
+        val coroutineScope = rememberCoroutineScope()
+        var isYtFav by remember(ytSession?.resolved?.canonicalUrl) { mutableStateOf(false) }
+        var showYtPlaylistDialog by remember { mutableStateOf(false) }
+        var showYtDownloadDialog by remember { mutableStateOf(false) }
+
+        LaunchedEffect(ytSession?.resolved?.canonicalUrl) {
+            val canonical = ytSession?.resolved?.canonicalUrl
+            if (canonical != null) {
+                isYtFav = libraryStore.getFavoriteFiles().contains(canonical)
+            }
+        }
+
+        if (ytSession != null) {
+            // Favorite Pill
+            ActionPill(
+                iconRes = if (isYtFav) R.drawable.ic_m3_star else R.drawable.ic_m3_star_outline,
+                label = if (isYtFav) "Favorited" else "Favorite",
+                isActive = isYtFav,
+                onClick = {
+                    coroutineScope.launch {
+                        val nowFav = YouTubeLinkActions.toggleFavoriteWithTitle(
+                            store = libraryStore,
+                            canonicalUrl = ytSession.resolved.canonicalUrl,
+                            title = ytSession.resolved.title,
+                            durationMs = ytSession.resolved.durationMs
+                        )
+                        isYtFav = nowFav
+                        state.showToast(if (nowFav) "Added to Favorites ★" else "Removed from Favorites")
+                    }
+                }
+            )
+
+            // Add to Playlist Pill
+            ActionPill(
+                iconRes = R.drawable.ic_m3_add,
+                label = "Playlist",
+                onClick = { showYtPlaylistDialog = true }
+            )
+
+            // Copy Link Pill
+            ActionPill(
+                iconRes = R.drawable.ic_m3_content_copy,
+                label = "Copy Link",
+                onClick = {
+                    YouTubeLinkActions.copyLink(context, ytSession.resolved.canonicalUrl)
+                }
+            )
+
+            // Download Pill
+            ActionPill(
+                iconRes = R.drawable.ic_m3_download,
+                label = "Download",
+                onClick = { showYtDownloadDialog = true }
+            )
+        }
+
         ActionPill(
             iconRes = R.drawable.ic_sharp_share,
             label = "Share",
             onClick = {
+                if (ytSession != null) {
+                    YouTubeLinkActions.shareLink(context, ytSession.resolved.title, ytSession.resolved.canonicalUrl)
+                    return@ActionPill
+                }
                 state.videoPath?.let { path ->
                     try {
                         val file = File(path)
@@ -738,6 +803,23 @@ private fun YouTubeActionCarousel(
                 }
             }
         )
+
+        if (showYtPlaylistDialog && ytSession != null) {
+            YouTubeAddToPlaylistDialog(
+                libraryStore = libraryStore,
+                videoTitle = ytSession.resolved.title,
+                canonicalUrl = ytSession.resolved.canonicalUrl,
+                durationMs = ytSession.resolved.durationMs,
+                onDismiss = { showYtPlaylistDialog = false }
+            )
+        }
+
+        if (showYtDownloadDialog && ytSession != null) {
+            YouTubeDownloadQualityDialog(
+                resolved = ytSession.resolved,
+                onDismiss = { showYtDownloadDialog = false }
+            )
+        }
     }
 }
 
@@ -935,11 +1017,186 @@ private fun YouTubeKeyMomentsCarousel(
  * Uses MediaPlaybackService.playlistBridge for 100% unified folder ordering and
  * FrameThumbnailer.thumbnailFor for instant cache reuse from ThumbnailEngine.
  */
+private val relatedYtThumbCache: android.util.LruCache<String, Bitmap> by lazy {
+    object : android.util.LruCache<String, Bitmap>(12 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount / 1024
+    }
+}
+
+@Composable
+private fun rememberRelatedYouTubeThumbnail(url: String?): Bitmap? {
+    val isPrivacyMode by com.freedom.player.core.network.NetworkPrivacyGate.isPrivacyMode.collectAsState()
+    var bitmap by remember(url) { mutableStateOf(url?.let { relatedYtThumbCache.get(it) }) }
+    LaunchedEffect(url, isPrivacyMode) {
+        if (url.isNullOrBlank() || isPrivacyMode) {
+            bitmap = null
+            return@LaunchedEffect
+        }
+        relatedYtThumbCache.get(url)?.let {
+            bitmap = it
+            return@LaunchedEffect
+        }
+        val bytes = com.freedom.player.core.network.youtube.YouTubeExtractorService.fetchThumbnailBytes(url)
+        val decoded = if (bytes != null) {
+            withContext(Dispatchers.Default) {
+                android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            }
+        } else null
+        if (decoded != null) {
+            relatedYtThumbCache.put(url, decoded)
+            bitmap = decoded
+        }
+    }
+    return bitmap
+}
+
 @Composable
 private fun YouTubeUpNextVideoFeed(
     state: PlayerState,
     onSelectFolderVideo: (String) -> Unit
 ) {
+    val ytSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(state.videoPath)
+    if (ytSession != null) {
+        val related = ytSession.resolved.relatedVideos
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            BasicText(
+                text = "Related Videos",
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                style = TextStyle(color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            )
+            if (related.isEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .background(Color(0xFF1E1E1E), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    BasicText(
+                        text = "No related videos available",
+                        style = TextStyle(color = Color.White.copy(alpha = 0.70f), fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
+                    )
+                }
+            } else {
+                for (item in related) {
+                    val thumbBitmap = rememberRelatedYouTubeThumbnail(item.thumbnailUrl)
+                    val isResolving = state.resolvingRelatedVideoId == item.videoId
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(enabled = state.resolvingRelatedVideoId == null) {
+                                state.onSelectYouTubeRelatedVideo?.invoke(item)
+                            }
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .aspectRatio(16f / 9f)
+                                .background(Color(0xFF141414))
+                        ) {
+                            if (thumbBitmap != null) {
+                                Image(
+                                    bitmap = thumbBitmap.asImageBitmap(),
+                                    contentDescription = item.title,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Image(
+                                        painter = painterResource(R.drawable.yt_ic_play),
+                                        contentDescription = null,
+                                        colorFilter = ColorFilter.tint(Color.White.copy(alpha = 0.25f)),
+                                        modifier = Modifier.size(36.dp)
+                                    )
+                                }
+                            }
+                            if (isResolving) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopStart)
+                                        .padding(8.dp)
+                                        .background(Color(0xFFFF0000), RoundedCornerShape(4.dp))
+                                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                                ) {
+                                    BasicText(
+                                        text = "Loading...",
+                                        style = TextStyle(color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    )
+                                }
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(8.dp)
+                                    .background(Color.Black.copy(alpha = 0.85f), RoundedCornerShape(4.dp))
+                                    .padding(horizontal = 6.dp, vertical = 3.dp)
+                            ) {
+                                BasicText(
+                                    text = if (item.isLive) "LIVE" else FrameThumbnailer.formatDurationBadge(item.durationMs),
+                                    style = TextStyle(color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                )
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 18.dp),
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .background(Color(0xFF272727), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Image(
+                                    painter = painterResource(R.drawable.yt_ic_play),
+                                    contentDescription = null,
+                                    colorFilter = ColorFilter.tint(Color.White),
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                BasicText(
+                                    text = item.title,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = TextStyle(
+                                        color = Color.White,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        lineHeight = 18.sp
+                                    )
+                                )
+                                if (item.uploaderName.isNotBlank()) {
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    BasicText(
+                                        text = item.uploaderName,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        style = TextStyle(color = Color.White.copy(alpha = 0.60f), fontSize = 12.sp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
+
     val context = LocalContext.current
     val playlistBridge = remember { MediaPlaybackService.playlistBridge }
     val folderVideos by produceState<List<MediaPlaylistItem>>(initialValue = emptyList(), key1 = state.videoPath) {

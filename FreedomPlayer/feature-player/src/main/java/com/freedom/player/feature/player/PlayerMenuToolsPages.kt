@@ -43,6 +43,15 @@ import kotlin.math.roundToInt
 
 internal fun shareCurrentFile(context: Context, path: String?) {
     if (path == null) return
+    val ytSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(path)
+    if (ytSession != null) {
+        YouTubeLinkActions.shareLink(context, ytSession.resolved.title, ytSession.resolved.canonicalUrl)
+        return
+    }
+    if (com.freedom.player.core.network.youtube.YouTubeUrlParser.isYouTubeUrl(path)) {
+        YouTubeLinkActions.shareLink(context, "YouTube Video", path)
+        return
+    }
     val uri = androidx.core.content.FileProvider.getUriForFile(
         context, "${context.packageName}.fileprovider", File(path)
     )
@@ -68,6 +77,114 @@ internal fun ToolsMoreCategoryPage(
     val receiverManager = remember { FCastReceiverManager.getInstance(context) }
     val isListening = receiverManager.isListening
 
+    val ytSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(state.videoPath)
+    val scope = rememberCoroutineScope()
+    val libraryStore = remember { com.freedom.player.core.data.MediaLibraryStore(context) }
+    var isYtFav by remember(ytSession?.resolved?.canonicalUrl) { mutableStateOf(false) }
+    var showYtPlaylistDialog by remember { mutableStateOf(false) }
+    var showYtDownloadDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(ytSession?.resolved?.canonicalUrl) {
+        val canonical = ytSession?.resolved?.canonicalUrl
+        if (canonical != null) {
+            isYtFav = libraryStore.getFavoriteFiles().contains(canonical)
+        }
+    }
+
+    MenuOptionRow(
+        icon = { HardwareChipIcon(color = Color(0xFFEF4444)) },
+        title = "Video Quality",
+        badge = ytSession?.activeQuality?.label ?: "N/A",
+        onClick = { onNavigate(PlaybackMenuPage.YOUTUBE_QUALITY) }
+    )
+    if (ytSession != null) {
+        MenuOptionRow(
+            icon = {
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(com.freedom.player.core.ui.R.drawable.ic_m3_content_copy),
+                    contentDescription = null,
+                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFF38BDF8)),
+                    modifier = Modifier.size(18.dp)
+                )
+            },
+            title = "Copy Video Link",
+            hasArrow = false,
+            onClick = {
+                YouTubeLinkActions.copyLink(context, ytSession.resolved.canonicalUrl)
+            }
+        )
+        MenuOptionRow(
+            icon = {
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(
+                        if (isYtFav) com.freedom.player.core.ui.R.drawable.ic_m3_star
+                        else com.freedom.player.core.ui.R.drawable.ic_m3_star_outline
+                    ),
+                    contentDescription = null,
+                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(FreedomPalette.StarGold),
+                    modifier = Modifier.size(18.dp)
+                )
+            },
+            title = if (isYtFav) "Remove from Favorites" else "Add to Favorites",
+            badge = if (isYtFav) "★" else null,
+            hasArrow = false,
+            onClick = {
+                scope.launch {
+                    val nowFav = YouTubeLinkActions.toggleFavoriteWithTitle(
+                        store = libraryStore,
+                        canonicalUrl = ytSession.resolved.canonicalUrl,
+                        title = ytSession.resolved.title,
+                        durationMs = ytSession.resolved.durationMs
+                    )
+                    isYtFav = nowFav
+                    state.showToast(if (nowFav) "Added to Favorites ★" else "Removed from Favorites")
+                }
+            }
+        )
+        MenuOptionRow(
+            icon = {
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(com.freedom.player.core.ui.R.drawable.ic_m3_add),
+                    contentDescription = null,
+                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFFA78BFA)),
+                    modifier = Modifier.size(18.dp)
+                )
+            },
+            title = "Add to Playlist",
+            hasArrow = false,
+            onClick = { showYtPlaylistDialog = true }
+        )
+        MenuOptionRow(
+            icon = {
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(com.freedom.player.core.ui.R.drawable.ic_m3_download),
+                    contentDescription = null,
+                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFF10B981)),
+                    modifier = Modifier.size(18.dp)
+                )
+            },
+            title = "Download Video / Audio",
+            hasArrow = false,
+            onClick = { showYtDownloadDialog = true }
+        )
+    }
+
+    if (showYtPlaylistDialog && ytSession != null) {
+        YouTubeAddToPlaylistDialog(
+            libraryStore = libraryStore,
+            videoTitle = ytSession.resolved.title,
+            canonicalUrl = ytSession.resolved.canonicalUrl,
+            durationMs = ytSession.resolved.durationMs,
+            onDismiss = { showYtPlaylistDialog = false }
+        )
+    }
+
+    if (showYtDownloadDialog && ytSession != null) {
+        YouTubeDownloadQualityDialog(
+            resolved = ytSession.resolved,
+            onDismiss = { showYtDownloadDialog = false }
+        )
+    }
     MenuOptionRow(
         icon = { CastTvIcon(color = Color(0xFF38BDF8)) },
         title = "Cast to TV",

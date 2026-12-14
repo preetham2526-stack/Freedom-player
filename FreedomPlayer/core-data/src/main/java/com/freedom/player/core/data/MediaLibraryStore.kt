@@ -239,6 +239,8 @@ data class AppSettings(
     val customStudioLayout: StudioLayoutConfig? = null,
     val activePresetName: String? = StudioTemplates.DEFAULT_PRESET_NAME,
     val portraitSwipeDownAction: String = "collapse_state_1",
+    val youtubeDefaultQualityHeight: Int = 1080, // 0 = Highest available, or 360/480/720/1080/1440/2160
+    val youtubePreferredCodec: String = "auto", // "auto", "av1", "vp9", "h264"
     val savedStudioPresets: List<NamedStudioPreset> = emptyList()
 )
 
@@ -363,6 +365,7 @@ class MediaLibraryStore(private val context: Context) {
         val APP_SETTINGS = stringPreferencesKey("app_settings")
         val FAVORITE_FOLDERS = stringPreferencesKey("favorite_folders")
         val FAVORITE_FILES = stringPreferencesKey("favorite_files")
+        val FAVORITE_TITLES = stringPreferencesKey("favorite_titles_v1")
         val EQUALIZER_PRESET = stringPreferencesKey("equalizer_preset")
         val FOLDER_SORT_MODE = stringPreferencesKey("folder_sort_mode")
         val FOLDER_SORT_ASC = booleanPreferencesKey("folder_sort_asc")
@@ -828,6 +831,18 @@ class MediaLibraryStore(private val context: Context) {
 
     suspend fun setFavoriteFiles(filePaths: Set<String>) {
         context.dataStore.edit { it[Keys.FAVORITE_FILES] = json.encodeToString(filePaths) }
+    }
+
+    suspend fun getFavoriteTitles(): Map<String, String> {
+        val raw = context.dataStore.data.first()[Keys.FAVORITE_TITLES] ?: return emptyMap()
+        return runCatching { json.decodeFromString<Map<String, String>>(raw) }.getOrDefault(emptyMap())
+    }
+
+    suspend fun setFavoriteTitle(path: String, title: String) {
+        if (title.isBlank()) return
+        val current = getFavoriteTitles().toMutableMap()
+        current[path] = title
+        context.dataStore.edit { it[Keys.FAVORITE_TITLES] = json.encodeToString(current) }
     }
 
     var activePlayQueue: com.freedom.player.core.data.model.PlayQueue? = null

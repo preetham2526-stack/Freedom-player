@@ -236,6 +236,7 @@ internal fun StudioCatalogBottomSheet(
                     StudioToken("hw_decoder", StudioTokenType.ACTION, "HW Decoder", size = StudioTokenSize.M),
                     StudioToken("cast", StudioTokenType.ACTION, "Cast", size = StudioTokenSize.M),
                     StudioToken("subtitles", StudioTokenType.ACTION, "Subtitles", size = StudioTokenSize.M),
+                    StudioToken("quality", StudioTokenType.ACTION, "Quality", size = StudioTokenSize.M),
                     StudioToken("bookmark", StudioTokenType.ACTION, "Bookmark", size = StudioTokenSize.M),
                     StudioToken("audio_track", StudioTokenType.ACTION, "Audio Track", size = StudioTokenSize.M),
                     StudioToken("screenshot", StudioTokenType.ACTION, "Screenshot", size = StudioTokenSize.M),

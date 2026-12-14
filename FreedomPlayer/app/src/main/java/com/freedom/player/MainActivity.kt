@@ -90,9 +90,16 @@ class MainActivity : ComponentActivity() {
             NetworkStorageManager.clearActiveBrowsingState(applicationContext)
         }
 
-        // Handle incoming "Open With" intent (Jellyfin, file managers, browsers)
-        val isExternalFromIntent = intent?.action == Intent.ACTION_VIEW && intent.data != null
-        val resolvedPath = if (isExternalFromIntent) MediaIntentResolver.resolveMediaUri(this, intent!!.data!!) else null
+        // Handle incoming "Open With" or "Share" intent (Jellyfin, file managers, browsers, YouTube)
+        val sharedYtUrl = MediaIntentResolver.extractShareUrl(intent)
+        val isViewIntent = intent?.action == Intent.ACTION_VIEW && intent.data != null
+        val isExternalFromIntent = isViewIntent || sharedYtUrl != null
+        val resolvedPath = when {
+            sharedYtUrl != null -> sharedYtUrl
+            isViewIntent -> MediaIntentResolver.resolveMediaUri(this, intent!!.data!!)
+            else -> null
+        }
+        val isYouTubeLaunch = com.freedom.player.core.network.youtube.YouTubeUrlParser.isYouTubeUrl(resolvedPath)
         val isRemoteUri = com.freedom.player.core.network.NetworkPrivacyGate.isRemoteUri(resolvedPath)
         val shouldBlockForPrivacy = if (isExternalFromIntent && isRemoteUri) {
             val initialSettings = mediaStore.getInitialAppSettings()
@@ -120,13 +127,17 @@ class MainActivity : ComponentActivity() {
             null
         }
 
-        val initialScreen: Screen = if (isExternalFromIntent && !shouldBlockForPrivacy) {
+        val initialScreen: Screen = if (isExternalFromIntent && !shouldBlockForPrivacy && !isYouTubeLaunch) {
             val title = MediaIntentResolver.extractVideoTitle(this, intent)
             val startPos = MediaIntentResolver.extractStartPosition(intent)
             val subs = MediaIntentResolver.extractSubtitleUrls(intent)
             Screen.Player(title, resolvedPath, startPos, subs)
         } else {
             Screen.Browser
+        }
+
+        if (isExternalFromIntent && (shouldBlockForPrivacy || isYouTubeLaunch)) {
+            externalIntentState.value = intent
         }
 
         // Initialize MPV Engine (synchronous for direct video launches; deferred past initial UI render on normal launch)

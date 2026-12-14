@@ -1212,6 +1212,7 @@ fun MorpheThemePaletteDialog(
         listOf(
             MorpheThemeItem("dark", "Cinema Dark (Default)", "Deep slate navy with calm Cinema Azure accent", Color(0xFF0B0E14), Color(0xFF161B26), Color(0xFF0A84FF)),
             MorpheThemeItem("oled", "Pure Black (OLED)", "Pure black for maximum OLED battery saving", Color(0xFF000000), Color(0xFF0C0D10), Color(0xFF0A84FF)),
+            MorpheThemeItem("monochrome", "Studio Monochrome", "Obsidian black & crisp silver-white studio palette", Color(0xFF090A0C), Color(0xFF121418), Color(0xFFF3F4F6)),
             MorpheThemeItem("charcoal", "Studio Charcoal", "Dark graphite charcoal with balanced cool blue", Color(0xFF141416), Color(0xFF1D1E22), Color(0xFF60A5FA)),
             MorpheThemeItem("warm", "Warm Sepia", "Cozy warm tone with soft gold amber", Color(0xFF141210), Color(0xFF1D1916), Color(0xFFE5A93C)),
             MorpheThemeItem("fossify", "Fossify Slate", "Deep graphite canvas with teal-slate chrome & sky accent", Color(0xFF121417), Color(0xFF1A1D21), Color(0xFF3498DB)),
@@ -1225,6 +1226,7 @@ fun MorpheThemePaletteDialog(
 
     val normalizedKey = when (selectedThemeKey.lowercase()) {
         "oled" -> "oled"
+        "monochrome", "studio_monochrome" -> "monochrome"
         "charcoal", "deus", "jellybeans" -> "charcoal"
         "warm", "sepia", "gruvbox", "solarized", "gotham" -> "warm"
         "fossify", "fossify_slate" -> "fossify"

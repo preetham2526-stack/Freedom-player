@@ -54,6 +54,7 @@ internal fun StudioActionDisc(
     activeColor: Color? = null,
     solidActive: Boolean = false,
     contentAlpha: Float = 1.0f,
+    suppressIconShadow: Boolean = false,
     content: @Composable (iconSize: Dp, iconTint: Color) -> Unit
 ) {
     val isHero = LocalStudioIsHero.current
@@ -165,6 +166,9 @@ internal fun StudioActionDisc(
                     content(specs.iconSize, effectiveTint)
                 }
             } else {
+                val invertBgModifier = if (visuals.isInvertActive) {
+                    Modifier.background(visuals.indicatorColor, CircleShape)
+                } else Modifier
                 val haloModifier = if (visuals.isHaloRingActive) {
                     Modifier.border(1.5.dp, visuals.indicatorColor, CircleShape)
                 } else Modifier
@@ -173,10 +177,11 @@ internal fun StudioActionDisc(
                     modifier = Modifier
                         .requiredSize(specs.buttonSize)
                         .clip(CircleShape)
+                        .then(invertBgModifier)
                         .then(haloModifier),
                     contentAlignment = Alignment.Center
                 ) {
-                    val hasIconShadow = LocalPlayerIconShadow.current && !visuals.isInvertActive
+                    val hasIconShadow = !suppressIconShadow && LocalPlayerIconShadow.current && !visuals.isInvertActive
                     if (hasIconShadow) {
                         // Layer 1: Downward 1.2dp 70% black grounding silhouette underlay
                         Box(modifier = Modifier.offset(x = 0.dp, y = PlayerShadowTokens.IconShadowOffset)) {
@@ -453,6 +458,114 @@ internal fun RenderStudioActionButton(
                     contentDescription = "Cast",
                     colorFilter = ColorFilter.tint(tint),
                     modifier = Modifier.size(iconSize)
+                )
+            }
+        }
+        "quality" -> {
+            val ytSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(state.videoPath)
+            // Hide Quality token automatically on local/non-YouTube videos (shown in Studio edit/preview mode)
+            if (ytSession == null && !token.isSimulatingActive) {
+                return
+            }
+            val activeHeight = ytSession?.activeQuality?.height ?: 1080
+            val badgeText = when (token.qualityDisplayMode) {
+                "tier" -> when {
+                    activeHeight >= 2160 -> "4K"
+                    activeHeight >= 1440 -> "2K"
+                    activeHeight >= 1080 -> "FHD"
+                    activeHeight >= 720 -> "HD"
+                    else -> "SD"
+                }
+                else -> if (activeHeight > 0) activeHeight.toString() else "Auto"
+            }
+
+            fun openQualityPicker() {
+                state.activeMenuPage = PlaybackMenuPage.YOUTUBE_QUALITY
+                state.threeDotMenuOpen = true
+            }
+
+            fun cycleQuality() {
+                if (ytSession == null || ytSession.resolved.qualities.isEmpty()) return
+                val nextIdx = (ytSession.activeQualityIndex + 1) % ytSession.resolved.qualities.size
+                state.onSelectYouTubeQuality?.invoke(nextIdx)
+            }
+
+            fun resetTo360p() {
+                if (ytSession == null || ytSession.resolved.qualities.isEmpty()) return
+                val targetIdx = ytSession.resolved.qualities.indexOfFirst { it.height <= 360 }
+                    .takeIf { it >= 0 } ?: (ytSession.resolved.qualities.size - 1)
+                state.onSelectYouTubeQuality?.invoke(targetIdx)
+            }
+
+            val onSingleTap: () -> Unit = {
+                if (ytSession != null) {
+                    when (token.tapActionId) {
+                        "cycle" -> cycleQuality()
+                        "disabled" -> { /* No-op */ }
+                        else -> openQualityPicker()
+                    }
+                }
+            }
+
+            val onLongPress: (() -> Unit)? = when (token.longPressActionId) {
+                "disabled" -> null
+                "cycle" -> { { if (ytSession != null) cycleQuality() } }
+                "open_panel" -> { { if (ytSession != null) openQualityPicker() } }
+                else -> { { if (ytSession != null) resetTo360p() } }
+            }
+
+            val resolvedHasPill = StudioPillSizing.isTokenPillVisible(token, isGlass)
+            val studioConfig = LocalStudioLayoutConfig.current
+            val customPillSpec = token.customPillSpec
+            val activePillSpec = (if (token.pillContainerMode == StudioPillContainerMode.CUSTOM && customPillSpec != null) {
+                customPillSpec.toUiPillSpec()
+            } else {
+                studioConfig.resolveMasterPillSpec().toUiPillSpec()
+            })
+            val isQualityActive = ((ytSession?.activeQuality?.height ?: 0) > 360)
+            val resolvedVisuals = StudioActiveStateResolver.resolveActiveVisuals(
+                token = token,
+                spec = activePillSpec,
+                hasPill = resolvedHasPill,
+                isActive = isQualityActive,
+                isToggleable = true,
+                isAvailable = true,
+                themeAccent = LocalFreedomColors.current.playerAccent
+            )
+            val textShadow = if (!resolvedHasPill && !resolvedVisuals.isInvertActive) LocalPlayerTextShadow.current else null
+            val scaleFactor = LocalStudioScaleFactor.current
+            val resolvedWeight = when (token.fontWeightTier) {
+                "thin" -> FontWeight.Thin
+                "light" -> FontWeight.Light
+                "normal" -> FontWeight.Normal
+                "medium" -> FontWeight.Medium
+                "semibold" -> FontWeight.SemiBold
+                "extrabold" -> FontWeight.ExtraBold
+                else -> FontWeight.Bold
+            }
+
+            StudioActionDisc(
+                token = token,
+                isGlass = isGlass,
+                onClick = onSingleTap,
+                onLongClick = onLongPress,
+                active = isQualityActive || token.isSimulatingActive,
+                isToggleable = true,
+                contentAlpha = 1.0f,
+                suppressIconShadow = true
+            ) { iconSize, iconTint ->
+                val fontSize = ((token.fontSizeSp ?: (iconSize.value * 0.46f)) * scaleFactor)
+                    .coerceIn(8f, 22f).sp
+                BasicText(
+                    text = badgeText,
+                    style = TextStyle(
+                        color = iconTint,
+                        fontSize = fontSize,
+                        fontWeight = resolvedWeight,
+                        shadow = textShadow
+                    ),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -2447,6 +2560,15 @@ internal fun executeStudioAction(
         }
         "background_play" -> {
             state.toggleBackgroundPlay()
+        }
+        "quality" -> {
+            val ytSession = com.freedom.player.core.network.youtube.YouTubeSessionStore.getSession(state.videoPath)
+            if (ytSession != null) {
+                state.activeMenuPage = PlaybackMenuPage.YOUTUBE_QUALITY
+                state.threeDotMenuOpen = true
+            } else {
+                state.showToast("Quality selection is available for YouTube streams")
+            }
         }
         "hw_decoder" -> {
             state.activeMenuPage = PlaybackMenuPage.DECODER

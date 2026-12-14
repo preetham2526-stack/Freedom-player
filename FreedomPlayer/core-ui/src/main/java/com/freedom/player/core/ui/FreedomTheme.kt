@@ -174,6 +174,22 @@ fun getFreedomColors(
             outlineVariant = Color(0x18FFFFFF),
             onSurfaceVariant = Color(0xFF9CA3AF)
         )
+        "monochrome", "studio_monochrome" -> FreedomColors(
+            background = Color(0xFF090A0C),
+            surface = Color(0xFF121418),
+            surfaceContainerLow = Color(0xFF0E1014),
+            surfaceContainer = Color(0xFF13151A),
+            surfaceContainerHigh = Color(0xFF1A1D24),
+            searchBarBackground = Color(0xFF121418),
+            navBarColor = Color(0xFF0B0C0F),
+            folderColor = Color(0xFF9CA3AF),
+            text = Color(0xFFF3F4F6),
+            textSecondary = Color(0xFF7D8593),
+            accent = Color(0xFFF3F4F6),
+            playerAccent = Color(0xFFF3F4F6),
+            outlineVariant = Color(0x14FFFFFF),
+            onSurfaceVariant = Color(0xFF7D8593)
+        )
         "warm", "sepia", "gruvbox", "solarized", "gotham" -> FreedomColors(
             background = Color(0xFF141210),
             surface = Color(0xFF1D1916),

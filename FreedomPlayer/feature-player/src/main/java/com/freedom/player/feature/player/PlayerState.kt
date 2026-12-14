@@ -35,6 +35,9 @@ class PlayerState(
         internal set
 
     var pendingPersistentBackgroundPlayEnable by mutableStateOf(false)
+    var onSelectYouTubeQuality: ((Int) -> Unit)? = null
+    var onSelectYouTubeRelatedVideo: ((com.freedom.player.core.network.youtube.YouTubeSearchItem) -> Unit)? = null
+    var resolvingRelatedVideoId by mutableStateOf<String?>(null)
 
     fun updateEffectiveSettings(newSettings: com.freedom.player.core.data.AppSettings) {
         effectiveSettings = newSettings
@@ -929,6 +932,13 @@ class PlayerState(
     override fun event(eventId: Int) {
         if (eventId == MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED) {
             mainHandler.post {
+                val activePath = runCatching { MPVLib.getPropertyString("path") }.getOrNull() ?: videoPath
+                val ytAudio = com.freedom.player.core.network.youtube.YouTubeSessionStore.getAudioUrlForPath(activePath)
+                if (!ytAudio.isNullOrBlank() && com.freedom.player.core.network.NetworkPrivacyGate.isAllowed()) {
+                    runCatching {
+                        MPVLib.command(arrayOf("audio-add", ytAudio, "select"))
+                    }
+                }
                 val nativePaused = MPVLib.getPropertyBoolean("pause") ?: false
                 isPlaying = !nativePaused
                 val mediaTitle = MPVLib.getPropertyString("media-title")

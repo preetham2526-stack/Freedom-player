@@ -44,6 +44,10 @@ import com.freedom.player.core.data.WatchState
 import com.freedom.player.core.data.isNetworkPath
 import com.freedom.player.core.network.fcast.FCastController
 import com.freedom.player.core.network.fcast.FCastReceiverManager
+import com.freedom.player.core.network.youtube.YouTubeExtractorService
+import com.freedom.player.core.network.youtube.YouTubeResolvedVideo
+import com.freedom.player.core.network.youtube.YouTubeSessionStore
+import com.freedom.player.core.network.youtube.YouTubeUrlParser
 import com.freedom.player.core.ui.components.IncomingCastBanner
 import com.freedom.player.core.playback.MpvInitializer
 import com.freedom.player.core.ui.FreedomTheme
@@ -511,11 +515,28 @@ fun MainAppHost(
             }
         }
         val networkStorageManager = remember { NetworkStorageManager.getInstance(context.applicationContext) }
+        fun registerYouTubeStreamMappings(resolved: YouTubeResolvedVideo) {
+            networkStorageManager.registerStreamMapping(
+                streamUri = resolved.canonicalUrl,
+                serverId = "youtube",
+                remotePath = resolved.canonicalUrl,
+                title = resolved.title
+            )
+            resolved.qualities.forEach { q ->
+                networkStorageManager.registerStreamMapping(
+                    streamUri = q.videoUrl,
+                    serverId = "youtube",
+                    remotePath = resolved.canonicalUrl,
+                    title = resolved.title
+                )
+            }
+        }
         val livePrivacyMode by com.freedom.player.core.network.NetworkPrivacyGate.isPrivacyMode.collectAsState()
         LaunchedEffect(appSettings.privacyMode, livePrivacyMode) {
             if (appSettings.privacyMode || livePrivacyMode) {
                 castController?.stopCasting()
                 networkStorageManager.stopActiveLoopbackServers()
+                YouTubeSessionStore.clear()
                 val activePath = activePlayerParams?.videoPath ?: (currentScreen as? Screen.Player)?.videoPath
                 if (activePath != null && com.freedom.player.core.network.NetworkPrivacyGate.isRemoteUri(activePath)) {
                     runCatching {
@@ -559,17 +580,59 @@ fun MainAppHost(
                 ).show()
                 return
             }
+            if (YouTubeUrlParser.isYouTubeUrl(path) && YouTubeSessionStore.getSession(path) == null) {
+                android.widget.Toast.makeText(
+                    context,
+                    "Extracting YouTube stream...",
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+                scope.launch {
+                    val res = YouTubeExtractorService.resolveVideo(
+                        urlOrId = path,
+                        preferredMaxHeight = appSettings.youtubeDefaultQualityHeight,
+                        preferredCodec = appSettings.youtubePreferredCodec
+                    )
+                    res.onSuccess { resolved ->
+                        val session = YouTubeSessionStore.registerResolvedVideo(resolved)
+                        registerYouTubeStreamMappings(resolved)
+                        val q = session.activeQuality
+                        if (q != null) {
+                            playVideo(
+                                title = resolved.title,
+                                path = q.videoUrl,
+                                startInPortrait = startInPortrait,
+                                startInYouTubePortrait = startInYouTubePortrait,
+                                forcePlay = forcePlay,
+                                mediaId = mediaId,
+                                dateModifiedMs = dateModifiedMs,
+                                explicitStartPositionMs = explicitStartPositionMs,
+                                preserveWatchHistory = preserveWatchHistory
+                            )
+                        }
+                    }.onFailure { err ->
+                        android.widget.Toast.makeText(
+                            context,
+                            err.message ?: "Failed to load YouTube video",
+                            android.widget.Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+                return
+            }
             MpvInitializer.ensureInitialized(context.applicationContext)
             isExternalLaunch = false
             scope.launch {
-                val watchState = mediaStore.getWatchState(path)
+                val ytSession = YouTubeSessionStore.getSession(path)
+                val watchKey = ytSession?.let { "yt:${it.resolved.videoId}" } ?: path
+                val watchState = mediaStore.getWatchState(watchKey)
                 val currentSettings = mediaStore.getAppSettings()
                 val isNetwork = isNetworkPath(path)
                 val networkSubs = if (isNetwork) networkStorageManager.consumeStreamSubtitles(path) else emptyList()
                 suspend fun recordStart(durMs: Long) {
                     if (preserveWatchHistory) return
                     if (isNetwork) {
-                        networkStorageManager.recordPlaybackStartedForUri(path, durMs)
+                        val effectiveDurMs = if (durMs > 0L) durMs else (ytSession?.resolved?.durationMs ?: 0L)
+                        networkStorageManager.recordPlaybackStartedForUri(path, effectiveDurMs)
                     } else {
                         mediaStore.recordPlaybackStart(path, title, durMs)
                     }
@@ -754,7 +817,9 @@ fun MainAppHost(
                         MpvInitializer.ensureInitialized(context.applicationContext)
                         isExternalLaunch = false
                         scope.launch {
-                            val watchState = mediaStore.getWatchState(path)
+                            val ytSession = YouTubeSessionStore.getSession(path)
+                val watchKey = ytSession?.let { "yt:${it.resolved.videoId}" } ?: path
+                val watchState = mediaStore.getWatchState(watchKey)
                             val currentSettings = mediaStore.getAppSettings()
                             val isNetwork = isNetworkPath(path)
                             val networkSubs = if (isNetwork) networkStorageManager.consumeStreamSubtitles(path) else emptyList()
@@ -857,16 +922,20 @@ fun MainAppHost(
 
         LaunchedEffect(externalIntentState.value) {
             val incoming = externalIntentState.value
-            if (incoming?.action == Intent.ACTION_VIEW && incoming.data != null) {
+            val sharedYtUrl = MediaIntentResolver.extractShareUrl(incoming)
+            val isView = incoming?.action == Intent.ACTION_VIEW && incoming.data != null
+            if (isView || sharedYtUrl != null) {
                 isExternalLaunch = true
-                val title = MediaIntentResolver.extractVideoTitle(context, incoming)
-                val path = MediaIntentResolver.resolveMediaUri(context, incoming.data!!)
+                val title = if (sharedYtUrl != null) "YouTube Video" else MediaIntentResolver.extractVideoTitle(context, incoming)
+                val path = sharedYtUrl ?: MediaIntentResolver.resolveMediaUri(context, incoming!!.data!!)
                 val startPos = MediaIntentResolver.extractStartPosition(incoming)
                 val subs = MediaIntentResolver.extractSubtitleUrls(incoming)
 
                 val isRemote = com.freedom.player.core.network.NetworkPrivacyGate.isRemoteUri(path)
                 if (isRemote && appSettings.privacyMode) {
                     pendingRemoteIntent = PendingRemoteIntent(title, path, startPos, subs)
+                } else if (YouTubeUrlParser.isYouTubeUrl(path)) {
+                    playVideo(title, path, startInPortrait = true, startInYouTubePortrait = true, explicitStartPositionMs = startPos)
                 } else {
                     activePlayerParams = ActivePlayerParams(title, path, startPos, externalSubtitleUrls = subs)
                     slidingPlayerState.expandImmediate()
@@ -1065,7 +1134,20 @@ fun MainAppHost(
                                 },
                                 initialSettings = appSettings,
                                 isMiniPlayerVisible = isMiniPlayerVisible,
-                                onBottomNavVisibilityChanged = { isBottomNavVisible = it }
+                                onBottomNavVisibilityChanged = { isBottomNavVisible = it },
+                                onPlayYouTubeVideo = { resolved ->
+                                    val session = YouTubeSessionStore.registerResolvedVideo(resolved)
+                                    registerYouTubeStreamMappings(resolved)
+                                    val q = session.activeQuality
+                                    if (q != null) {
+                                        playVideo(
+                                            title = resolved.title,
+                                            path = q.videoUrl,
+                                            startInPortrait = true,
+                                            startInYouTubePortrait = true
+                                        )
+                                    }
+                                }
                             )
                         },
                         playerContent = { _ ->
@@ -1503,7 +1585,11 @@ fun MainAppHost(
                                                 mediaStore.setAppSettings(updated)
                                             }
                                             MpvInitializer.ensureInitialized(context.applicationContext)
-                                            currentScreen = Screen.Player(target.title, target.path, target.startPos, target.subs)
+                                            if (YouTubeUrlParser.isYouTubeUrl(target.path)) {
+                                                playVideo(target.title, target.path, startInPortrait = true, startInYouTubePortrait = true, explicitStartPositionMs = target.startPos)
+                                            } else {
+                                                currentScreen = Screen.Player(target.title, target.path, target.startPos, target.subs)
+                                            }
                                         }
                                         .padding(vertical = 12.dp),
                                     contentAlignment = Alignment.Center

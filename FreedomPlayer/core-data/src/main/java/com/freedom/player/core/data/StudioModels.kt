@@ -525,6 +525,11 @@ object StudioActionRegistry {
                 StudioActionOption("open_sheet", "Open Track Picker", "Summon bottom sheet to pick or load subtitle"),
                 StudioActionOption("disabled", "Disabled", "Ignore single tap")
             )
+            "quality" -> listOf(
+                StudioActionOption("default", "Open Quality Picker", "Open YouTube video quality side panel"),
+                StudioActionOption("cycle", "Cycle Next Quality", "Step through available stream resolutions"),
+                StudioActionOption("disabled", "Disabled", "Ignore single tap")
+            )
             "mute" -> listOf(
                 StudioActionOption("default", "Toggle Mute", "Mute or unmute audio"),
                 StudioActionOption("open_eq", "Open Equalizer", "Jump to audio equalizer"),
@@ -745,6 +750,12 @@ object StudioActionRegistry {
                 StudioActionOption("default", "Open Subtitles Side Panel", "Default 3-dot subtitles menu"),
                 StudioActionOption("open_online", "Search Subtitles Online", "Jump directly to online subtitle search"),
                 StudioActionOption("open_picker", "Open Track Picker", "Summon bottom sheet track selector"),
+                StudioActionOption("disabled", "Disabled", "No long press action")
+            )
+            "quality" -> listOf(
+                StudioActionOption("default", "Reset to 360p", "Switch stream to default 360p quality"),
+                StudioActionOption("cycle", "Cycle Next Quality", "Step through available stream resolutions"),
+                StudioActionOption("open_panel", "Open Quality Picker", "Open YouTube video quality side panel"),
                 StudioActionOption("disabled", "Disabled", "No long press action")
             )
             "mute" -> listOf(
@@ -996,7 +1007,7 @@ object StudioActionRegistry {
     }
 
     fun supportsMorphFill(canonicalId: String): Boolean {
-        return canonicalId !in setOf("speed", "hw_decoder", "aspect_ratio", "loop", "audio_track", "video_rotation_flip")
+        return canonicalId !in setOf("speed", "hw_decoder", "aspect_ratio", "loop", "audio_track", "video_rotation_flip", "quality")
     }
 
     fun defaultActiveIndicatorStyle(canonicalId: String, hasEffectivePill: Boolean): String {
@@ -1010,7 +1021,7 @@ object StudioActionRegistry {
     fun isStatefulAction(canonicalId: String): Boolean {
         return canonicalId in setOf(
             "subtitles", "mute", "lock", "loop", "speed", "cast",
-            "hw_decoder", "background_play", "aspect_ratio", "equalizer", "audio_track", "bookmark", "chapters", "video_rotation_flip", "dropdown_chevron", "quick_actions", "play_pause", "shuffle", "floating_pin"
+            "hw_decoder", "background_play", "aspect_ratio", "equalizer", "audio_track", "bookmark", "chapters", "video_rotation_flip", "dropdown_chevron", "quick_actions", "play_pause", "shuffle", "floating_pin", "quality"
         )
     }
 }
@@ -1031,6 +1042,7 @@ object StudioNestedToolsCatalog {
         "background_play" to "Background Play",
         "cast" to "Cast Screen",
         "subtitles" to "Subtitles (CC)",
+        "quality" to "Video Quality",
         "hw_decoder" to "HW Decoder",
         "bookmark" to "Bookmarks",
         "chapters" to "Chapters Panel",
@@ -1533,6 +1545,7 @@ data class StudioToken(
     val tapActionId: String? = null,
     val longPressActionId: String? = null,
     val isSimulatingActive: Boolean = false,
+    val qualityDisplayMode: String = "numbers", // "numbers" (1080/720/480/360) or "tier" (4K/FHD/HD/SD)
     val inactiveIconVariant: String = StudioInactiveIconVariant.CLEAN,
     val baseId: String = "", // Canonical action/semantic catalog ID
     val nestedTokenIds: List<String> = emptyList(), // Configured nested tool IDs for compound tokens
@@ -3294,6 +3307,7 @@ object StudioCatalog {
         val CAST = StudioToken(id = "cast", label = "Cast to TV", size = StudioTokenSize.M)
         val HW_DECODER = StudioToken(id = "hw_decoder", label = "HW Decoder", size = StudioTokenSize.M)
         val SUBTITLES = StudioToken(id = "subtitles", label = "Subtitles (CC)", size = StudioTokenSize.M)
+        val QUALITY = StudioToken(id = "quality", label = "Quality", size = StudioTokenSize.M)
         val AUDIO_TRACK = StudioToken(id = "audio_track", label = "Audio Track", size = StudioTokenSize.M)
         val ASPECT_RATIO = StudioToken(id = "aspect_ratio", label = "Aspect Ratio", size = StudioTokenSize.M)
         val ROTATE = StudioToken(id = "rotate", label = "Rotate Screen", size = StudioTokenSize.M)
@@ -3330,7 +3344,7 @@ object StudioCatalog {
 
         val ALL = listOf(
             BACK, VIDEO_TITLE, OVERFLOW_MENU, LOCK, CAST, HW_DECODER,
-            SUBTITLES, AUDIO_TRACK, ASPECT_RATIO, ROTATE, BOOKMARK,
+            SUBTITLES, QUALITY, AUDIO_TRACK, ASPECT_RATIO, ROTATE, BOOKMARK,
             CHAPTERS, CHAPTER_PILL, EQUALIZER, PIP, BACKGROUND_PLAY, SCREENSHOT,
             VIDEO_ROTATION_FLIP, INTERFACE_LAYOUT, MEDIA_INFO, SHARE,
             DROPDOWN_CHEVRON, QUICK_ACTIONS, FLOATING_PIN, SUPER_BUTTON, ISLAND_CONTAINER

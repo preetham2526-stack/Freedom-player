@@ -96,8 +96,9 @@ internal fun RemoteBaseModal(
             Column(
                 modifier = Modifier
                     .fillMaxWidth(0.88f)
-                    .clip(RoundedCornerShape(28.dp))
+                    .clip(RoundedCornerShape(24.dp))
                     .background(colors.surfaceContainerHigh)
+                    .border(0.8.dp, colors.outlineVariant, RoundedCornerShape(24.dp))
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,

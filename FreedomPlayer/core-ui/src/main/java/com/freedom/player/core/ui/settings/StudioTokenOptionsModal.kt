@@ -80,6 +80,7 @@ internal fun StudioTokenOptionsModal(
             "back" -> "Back Button"
             "overflow_menu" -> "Menu (⋮)"
             "subtitles" -> "Subtitles"
+            "quality" -> "Quality"
             "cast" -> "Cast"
             "aspect_ratio" -> "Aspect Ratio"
             "loop" -> "Loop"

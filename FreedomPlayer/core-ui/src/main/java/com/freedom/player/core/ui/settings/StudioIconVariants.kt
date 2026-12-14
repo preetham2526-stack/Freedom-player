@@ -38,6 +38,7 @@ object StudioIconVariants {
             "back" -> R.drawable.ic_m3_back
             "overflow_menu" -> R.drawable.ic_m3_overflow
             "subtitles" -> R.drawable.ic_m3_subtitles_outline
+            "quality" -> R.drawable.ic_m3_tune
             "cast" -> R.drawable.ic_m3_cast
             "aspect_ratio" -> R.drawable.ic_m3_aspect_ratio
             "loop" -> R.drawable.ic_m3_loop
@@ -78,6 +79,7 @@ object StudioIconVariants {
             "back" -> R.drawable.ic_sharp_back
             "overflow_menu" -> R.drawable.ic_sharp_overflow
             "subtitles" -> R.drawable.ic_sharp_subtitles_outline
+            "quality" -> R.drawable.ic_m3_tune
             "cast" -> R.drawable.ic_sharp_cast
             "aspect_ratio" -> R.drawable.ic_sharp_aspect_ratio
             "loop" -> R.drawable.ic_sharp_loop

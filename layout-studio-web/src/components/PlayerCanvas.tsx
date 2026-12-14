@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Crosshair, Eye, EyeOff, Shield, Smartphone, Sparkles, Subtitles, ZoomIn } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Crosshair, Eye, EyeOff, Image as ImageIcon, Shield, Smartphone, Sparkles, Subtitles, X, ZoomIn } from 'lucide-react';
 import type {
   StudioLayoutConfig,
   StudioPillSpec,
@@ -56,6 +56,27 @@ export const PlayerCanvas: React.FC<PlayerCanvasProps> = ({
   const [showSubtitles, setShowSubtitles] = useState(true);
   const [simulateActive, setSimulateActive] = useState(false);
   const [dragOver, setDragOver] = useState<{ sectionId: string; insertIndex: number } | null>(null);
+  const [traceUrl, setTraceUrl] = useState<string | null>(null);
+  const [traceVisible, setTraceVisible] = useState(true);
+  const [traceOpacity, setTraceOpacity] = useState(0.45);
+  const [traceFit, setTraceFit] = useState<'contain' | 'cover'>('contain');
+  const traceInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (traceUrl) URL.revokeObjectURL(traceUrl);
+    };
+  }, [traceUrl]);
+
+  const loadTraceFile = (file: File | undefined) => {
+    if (!file || !file.type.startsWith('image/')) return;
+    const nextUrl = URL.createObjectURL(file);
+    setTraceUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return nextUrl;
+    });
+    setTraceVisible(true);
+  };
 
   const device = DEVICE_PRESETS.find((d) => d.id === deviceId) ?? DEVICE_PRESETS[0];
   const masterPill = resolveMasterPillSpec(config);
@@ -552,6 +573,70 @@ export const PlayerCanvas: React.FC<PlayerCanvasProps> = ({
         >
           <Sparkles size={13} /> Active State
         </button>
+
+        {/* Tracing Paper Controls */}
+        <input
+          ref={traceInputRef}
+          type="file"
+          accept="image/*"
+          style={{ display: 'none' }}
+          onChange={(e) => {
+            loadTraceFile(e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />
+        <button
+          className={`studio-btn ${traceUrl ? 'studio-btn-primary' : ''}`}
+          style={{ padding: '4px 9px', fontSize: 11 }}
+          title="Load a player screenshot underneath to trace over"
+          onClick={() => traceInputRef.current?.click()}
+        >
+          <ImageIcon size={13} /> {traceUrl ? 'Change Trace' : 'Trace Image'}
+        </button>
+        {traceUrl && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'var(--bg-surface)', padding: '2px 7px', borderRadius: 7, border: '1px solid var(--border-subtle)' }}>
+            <button
+              className="studio-btn"
+              style={{ padding: '2px 6px', fontSize: 11 }}
+              title={traceVisible ? 'Hide Trace Image' : 'Show Trace Image'}
+              onClick={() => setTraceVisible((v) => !v)}
+            >
+              {traceVisible ? <Eye size={12} /> : <EyeOff size={12} />}
+            </button>
+            <input
+              type="range"
+              min={10}
+              max={100}
+              step={5}
+              value={Math.round(traceOpacity * 100)}
+              onChange={(e) => setTraceOpacity(Number(e.target.value) / 100)}
+              title={`Trace Opacity: ${Math.round(traceOpacity * 100)}%`}
+              style={{ width: 64, accentColor: 'var(--accent)' }}
+            />
+            <span style={{ fontSize: 10, color: 'var(--text-secondary)', minWidth: 28 }}>
+              {Math.round(traceOpacity * 100)}%
+            </span>
+            <button
+              className="studio-btn"
+              style={{ padding: '2px 6px', fontSize: 10 }}
+              title="Toggle Fit (Contain / Cover)"
+              onClick={() => setTraceFit((f) => (f === 'contain' ? 'cover' : 'contain'))}
+            >
+              {traceFit === 'contain' ? 'Fit' : 'Fill'}
+            </button>
+            <button
+              className="studio-btn studio-btn-danger"
+              style={{ padding: 2 }}
+              title="Clear Trace Image"
+              onClick={() => {
+                if (traceUrl) URL.revokeObjectURL(traceUrl);
+                setTraceUrl(null);
+              }}
+            >
+              <X size={12} />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Viewport */}
@@ -570,6 +655,19 @@ export const PlayerCanvas: React.FC<PlayerCanvasProps> = ({
         }}
       >
         <div
+          onDragOver={(e) => {
+            if (e.dataTransfer.types.includes('Files')) {
+              e.preventDefault();
+            }
+          }}
+          onDrop={(e) => {
+            const file = e.dataTransfer.files?.[0];
+            if (file && file.type.startsWith('image/')) {
+              e.preventDefault();
+              e.stopPropagation();
+              loadTraceFile(file);
+            }
+          }}
           style={{
             width: device.widthDp,
             height: device.heightDp,
@@ -585,6 +683,23 @@ export const PlayerCanvas: React.FC<PlayerCanvasProps> = ({
             flexShrink: 0,
           }}
         >
+          {/* Tracing Paper Screenshot Layer */}
+          {traceUrl && traceVisible && (
+            <img
+              src={traceUrl}
+              alt="Tracing reference"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                objectFit: traceFit,
+                opacity: traceOpacity,
+                pointerEvents: 'none',
+                zIndex: 0,
+              }}
+            />
+          )}
           {/* Simulated Video Frame */}
           <div
             style={{

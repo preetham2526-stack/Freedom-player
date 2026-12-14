@@ -515,6 +515,7 @@ class NetworkStorageManager private constructor(context: Context) {
         val raw = networkPrefs.getString("network_watch_states_json", null) ?: return emptyMap()
         return try {
             json.decodeFromString<Map<String, RemoteWatchState>>(raw)
+                .filterKeys { !it.startsWith("https:") && !it.startsWith("http:") }
         } catch (_: Exception) {
             emptyMap()
         }
@@ -523,7 +524,8 @@ class NetworkStorageManager private constructor(context: Context) {
     private fun loadLastPlayedVideo(): LastPlayedNetworkVideo? {
         val raw = networkPrefs.getString("network_last_played_json", null) ?: return null
         return try {
-            json.decodeFromString<LastPlayedNetworkVideo>(raw)
+            val loaded = json.decodeFromString<LastPlayedNetworkVideo>(raw)
+            if (loaded.serverId == "https" || loaded.serverId == "http") null else loaded
         } catch (_: Exception) {
             null
         }
@@ -613,7 +615,8 @@ class NetworkStorageManager private constructor(context: Context) {
                 positionMs = if (isFinished) 0L else positionMs,
                 durationMs = finalDur,
                 lastPlayedAtMs = System.currentTimeMillis(),
-                isFinished = isFinished
+                isFinished = isFinished,
+                title = title.ifBlank { existing?.title ?: "" }
             )
             val newMap = _watchStates.value.toMutableMap()
             newMap[key] = updated
@@ -738,7 +741,10 @@ class NetworkStorageManager private constructor(context: Context) {
                 id = remotePath,
                 serverId = serverId,
                 serverType = profile?.type ?: ServerType.SMB,
-                name = entry.value.title.ifBlank { remotePath.trimEnd('/', '\\').substringAfterLast('/').substringAfterLast('\\') },
+                name = entry.value.title.ifBlank {
+                    if (serverId == "youtube") "YouTube Video"
+                    else remotePath.trimEnd('/', '\\').substringAfterLast('/').substringAfterLast('\\')
+                },
                 path = remotePath,
                 durationMs = entry.value.durationMs
             )

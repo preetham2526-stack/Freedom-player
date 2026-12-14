@@ -124,8 +124,9 @@ fun AddServerDialog(
             Box(
                 modifier = Modifier
                     .fillMaxWidth(0.92f)
-                    .clip(RoundedCornerShape(28.dp))
+                    .clip(RoundedCornerShape(24.dp))
                     .background(colors.surfaceContainerHigh)
+                    .border(0.8.dp, colors.outlineVariant, RoundedCornerShape(24.dp))
                     .clickable(enabled = false) {}
                     .padding(22.dp)
             ) {
@@ -142,12 +143,13 @@ fun AddServerDialog(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // Segmented Protocol Selector Tabs (M3E Pill)
+                    // Segmented Protocol Selector Tabs (Hairline Studio Pill)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(CircleShape)
-                            .background(colors.surfaceContainer)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(colors.surfaceContainerLow)
+                            .border(0.8.dp, colors.outlineVariant, RoundedCornerShape(12.dp))
                             .padding(4.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
@@ -163,7 +165,7 @@ fun AddServerDialog(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(CircleShape)
+                                    .clip(RoundedCornerShape(9.dp))
                                     .background(if (isSelected) colors.accent else Color.Transparent)
                                     .clickable { selectedType = type }
                                     .padding(horizontal = 6.dp, vertical = 8.dp),
@@ -529,8 +531,9 @@ private fun InputField(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(colors.surfaceContainer)
+                .clip(RoundedCornerShape(12.dp))
+                .background(colors.surfaceContainerLow)
+                .border(0.8.dp, colors.outlineVariant, RoundedCornerShape(12.dp))
                 .padding(horizontal = 14.dp, vertical = 11.dp),
             contentAlignment = Alignment.CenterStart
         ) {

@@ -41,7 +41,7 @@ fun SettingsThemeSection(
                                         MorphePreferenceRow(
                                             title = "App Theme",
                                             settingId = "app_theme",
-                                            description = "Cinema Dark, OLED, Charcoal, Warm Sepia, Fossify, Plum, Sapphire, Emerald, Crimson, Light",
+                                            description = "Cinema Dark, OLED, Studio Monochrome, Charcoal, Warm Sepia, Fossify, Plum, Sapphire, Emerald, Crimson, Light",
                                             trailingValue = appSettings.appTheme.uppercase(),
                                             showChevron = true,
                                             onClick = { onShowThemeDialog() }

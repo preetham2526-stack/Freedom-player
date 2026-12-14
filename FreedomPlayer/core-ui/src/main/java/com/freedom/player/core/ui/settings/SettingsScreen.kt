@@ -907,7 +907,9 @@ fun SettingsScreen(
                                             onShowClearNetworkCacheDialog = { dialogState.showClearNetworkCacheDialog = true },
                                             onShowResetNetworkPrefsDialog = { dialogState.showResetNetworkPrefsDialog = true },
                                             onShowBottomNavConfigDialog = { dialogState.showBottomNavConfigDialog = true },
-                                            onShowBadgeColorDialog = { dialogState.showBadgeColorSettingsDialog = true }
+                                            onShowBadgeColorDialog = { dialogState.showBadgeColorSettingsDialog = true },
+                                            onShowYoutubeQualityDialog = { dialogState.showYoutubeQualityDialog = true },
+                                            onShowYoutubeCodecDialog = { dialogState.showYoutubeCodecDialog = true }
                                         )
                                     }
 

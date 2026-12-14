@@ -17,7 +17,11 @@ describe('studioCodec & factory preset round-trips', () => {
       const parsedFromJson = importFromJson(jsonOut);
       expect(parsedFromJson).not.toBeNull();
       expect(parsedFromJson!.name).toBe(item.preset.name);
-      expect(parsedFromJson!.config.sections.length).toBeGreaterThan(0);
+      if (item.id !== 'blank_canvas') {
+        expect(parsedFromJson!.config.sections.length).toBeGreaterThan(0);
+      } else {
+        expect(parsedFromJson!.config.sections.length).toBe(0);
+      }
 
       const shareStr = exportToString(item.preset);
       expect(shareStr.startsWith('FPLAYER-LAYOUT:v1:')).toBe(true);
@@ -29,7 +33,7 @@ describe('studioCodec & factory preset round-trips', () => {
   });
 
   it('filters out scrim_ tokens from sections in withEnforcedIndestructibles', () => {
-    const base = BUNDLED_FACTORY_PRESETS[3].preset.config;
+    const base = BUNDLED_FACTORY_PRESETS[0].preset.config;
     const dirty = {
       ...base,
       sections: [
